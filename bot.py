@@ -170,12 +170,28 @@ def run(cfg: dict):
         start_equity = float(account.equity)
         timeframe = TIMEFRAMES[cfg["timeframe"]]
         last_candle = {}
+        from datetime import datetime, timezone
+        trade_day = datetime.now(timezone.utc).date()
+        trades_today = 0
+        last_trade_epoch = 0.0
+        max_trades_per_day = max(1, int(cfg.get("max_trades_per_day", 8)))
+        daily_trade_target = max(1, int(cfg.get("daily_trade_target", 6)))
+        min_trade_interval = max(0, int(cfg.get("min_seconds_between_trades", 900)))
+        logging.info("Daily trade target=%s; hard cap=%s (target is not a forced minimum)",
+                     daily_trade_target, max_trades_per_day)
 
         while True:
             account = mt5.account_info()
             if account is None:
                 logging.error("Lost account info; stopping.")
                 break
+            current_day = datetime.now(timezone.utc).date()
+            if current_day != trade_day:
+                trade_day = current_day
+                start_equity = float(account.equity)
+                trades_today = 0
+                last_trade_epoch = 0.0
+                logging.info("New UTC trading day; daily counters reset.")
             if daily_loss_exceeded(start_equity, float(account.equity),
                                    float(cfg["daily_loss_limit_pct"])):
                 logging.critical("Daily equity-loss limit reached; stopping the bot.")
@@ -208,6 +224,12 @@ def run(cfg: dict):
                             logging.info("%s: AI features unavailable; technical strategies remain active", symbol)
                     else:
                         logging.info("%s: no trained ML model; using rule-based strategy ensemble", symbol)
+
+                if trades_today >= max_trades_per_day:
+                    logging.info("Daily trade safety cap reached (%s); no more entries today.", max_trades_per_day)
+                    continue
+                if time.time() - last_trade_epoch < min_trade_interval:
+                    continue
 
                 strategy_cfg = cfg.get("strategies", {})
                 analysis = analyze_market(
@@ -259,6 +281,10 @@ def run(cfg: dict):
                              info.digits, tp, volume, float(df.iloc[-2].rsi))
                 if demo_orders:
                     if submit_demo_order(symbol, side, volume, sl, tp, cfg):
+                        trades_today += 1
+                        last_trade_epoch = time.time()
+                        logging.info("Daily trades: %s/%s (target %s; hard cap %s)",
+                                     trades_today, max_trades_per_day, daily_trade_target, max_trades_per_day)
                         refreshed = mt5.positions_get()
                         bot_positions = [p for p in (refreshed or ())
                                          if p.magic == int(cfg.get("magic", 28122026))]
