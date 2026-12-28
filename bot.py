@@ -17,6 +17,7 @@ import MetaTrader5 as mt5
 import pandas as pd
 
 from ai_engine import load_model, predict_latest
+from strategy_engine import analyze_market
 
 TIMEFRAMES = {
     "M1": mt5.TIMEFRAME_M1, "M5": mt5.TIMEFRAME_M5,
@@ -196,38 +197,38 @@ def run(cfg: dict):
                 if last_candle.get(symbol) == candle_time:
                     continue
                 last_candle[symbol] = candle_time
+                ai_prediction = None
                 if ai_enabled:
                     ai_model = ai_models.get(symbol)
-                    if ai_model is None:
-                        continue
-                    prediction = predict_latest(pd.DataFrame(rates), ai_model)
-                    if prediction is None:
-                        logging.info("%s: AI features unavailable; skipping candle", symbol)
-                        continue
-                    label = prediction["label"]
-                    confidence = prediction["confidence"]
-                    min_confidence = float(ai_cfg.get("min_confidence", 0.62))
-                    if label == 0 or confidence < min_confidence:
-                        logging.info("%s: AI abstained (class=%s confidence=%.3f)",
-                                     symbol, label, confidence)
-                        continue
-                    side = "BUY" if label == 1 else "SELL"
-                    if bool(ai_cfg.get("require_technical_confirmation", True)):
-                        last = df.iloc[-2]
-                        trend_ok = (
-                            (side == "BUY" and last.ema20 > last.ema50 and last.macd_hist > 0) or
-                            (side == "SELL" and last.ema20 < last.ema50 and last.macd_hist < 0)
-                        )
-                        if not trend_ok:
-                            logging.info("%s: AI %s rejected by technical confirmation", symbol, side)
-                            continue
-                    atr = float(df.iloc[-2].atr)
-                    logging.info("%s: AI decision=%s confidence=%.3f", symbol, side, confidence)
-                else:
-                    signal = get_signal(df)
-                    if not signal:
-                        continue
-                    side, _, atr = signal
+                    if ai_model is not None:
+                        prediction = predict_latest(pd.DataFrame(rates), ai_model)
+                        if prediction is not None:
+                            ai_prediction = prediction
+                        else:
+                            logging.info("%s: AI features unavailable; technical strategies remain active", symbol)
+                    else:
+                        logging.info("%s: no trained ML model; using rule-based strategy ensemble", symbol)
+
+                strategy_cfg = cfg.get("strategies", {})
+                analysis = analyze_market(
+                    df,
+                    ai_prediction=ai_prediction,
+                    min_score=float(strategy_cfg.get("min_score", 4.0)),
+                    min_edge=float(strategy_cfg.get("min_edge", 1.5)),
+                )
+                if analysis is None or analysis["side"] == "NEUTRAL":
+                    if analysis:
+                        logging.info("%s: NEUTRAL | buy=%.2f sell=%.2f edge=%.2f",
+                                     symbol, analysis["buy_score"], analysis["sell_score"], analysis["edge"])
+                    continue
+                side = analysis["side"]
+                atr = float(analysis["atr"])
+                logging.info(
+                    "%s: CONSENSUS %s | buy=%.2f sell=%.2f edge=%.2f RSI=%.1f strategies=%s",
+                    symbol, side, analysis["buy_score"], analysis["sell_score"],
+                    analysis["edge"], analysis["rsi"],
+                    json.dumps(analysis["strategies"], ensure_ascii=False),
+                )
                 info = mt5.symbol_info(symbol)
                 tick = mt5.symbol_info_tick(symbol)
                 if info is None or tick is None:
