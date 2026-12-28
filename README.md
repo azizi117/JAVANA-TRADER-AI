@@ -11,7 +11,7 @@ An independent, local-first AI-assisted trading research prototype for MetaTrade
 - **Risk engine:** ATR-based stop/target, broker-aware position sizing, spread ceiling, position limits, and a session equity-loss stop.
 - **Execution guard:** order execution is disabled by default; if explicitly enabled, only an MT5 DEMO account is accepted.
 
-This is a trainable baseline ML system, not a human-level general intelligence or a guaranteed profitable strategy. It does not currently use an LLM to decide trades, live news feeds, or external sentiment APIs. Those should be added only as separately validated modules, never as unchecked trade authority.
+This is a trainable baseline ML system, not a human-level general intelligence or a guaranteed profitable strategy. An optional GPT market reviewer now checks each non-neutral technical signal through the OpenAI Responses API. GPT is advisory-only: it can approve or veto the proposed technical direction, but it cannot originate orders, change position sizing, or bypass risk controls. The review fails closed when the API key is missing or the API request fails. It uses completed candle data only and does not fetch live news or external sentiment.
 
 ## Daily trading activity target
 
@@ -37,7 +37,7 @@ The ML model is optional for this ensemble: if a trained model is absent, techni
 
 **Prototype / paper mode.** The AI model must be trained on historical data before AI signals can be produced. Missing models cause the corresponding symbol to be skipped safely.
 
-## Requirements
+## GPT market review setup\n\nThe example configuration enables the advisory GPT review. Set the API key as an environment variable on the machine running the bot; never place it in `config.json`, source code, the browser, or GitHub:\n\n- PowerShell (current terminal): `$env:OPENAI_API_KEY="your-key"`\n- Windows (persist for new terminals): `setx OPENAI_API_KEY "your-key"`\n\nThe default API model is `gpt-6.2-sol`; override it with `gpt_review.model` after checking model availability for your API project. API usage is billed separately from a ChatGPT subscription. If the key is absent, GPT review fails closed and the bot skips candidate entries. The GPT reviewer is not a guarantee of accuracy and is not trained on your personal trading history.\n\n## Requirements
 
 - Windows desktop or Windows VPS with MetaTrader 5 installed and logged into a demo account.
 - Python 3.10+ (64-bit recommended).
