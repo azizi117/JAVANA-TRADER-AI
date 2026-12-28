@@ -13,6 +13,10 @@ An independent, local-first AI-assisted trading research prototype for MetaTrade
 
 This is a trainable baseline ML system, not a human-level general intelligence or a guaranteed profitable strategy. It does not currently use an LLM to decide trades, live news feeds, or external sentiment APIs. Those should be added only as separately validated modules, never as unchecked trade authority.
 
+## Daily trading activity target
+
+The example configuration sets a target of 6 trades per UTC day and a hard safety cap of 8. This is a target for monitoring, **not a forced minimum**: the bot must never lower signal quality or bypass risk filters to reach six trades. It also enforces a 15-minute minimum interval between entries. Daily counters reset at UTC midnight. The current counter is in-memory and resets if the process restarts; persistent trade-history reconciliation is still future work.
+
 ## Multi-strategy market analysis
 
 The MT5 bot now combines independent rule-based votes in `strategy_engine.py`:
