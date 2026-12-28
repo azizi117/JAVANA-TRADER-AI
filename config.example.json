@@ -19,5 +19,9 @@
     "min_confidence": 0.62,
     "require_technical_confirmation": true,
     "model_path_template": "models/{symbol}_{timeframe}.joblib"
+  },
+  "strategies": {
+    "min_score": 4,
+    "min_edge": 1.5
   }
 }
