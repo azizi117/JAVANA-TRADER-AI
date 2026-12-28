@@ -13,6 +13,22 @@ An independent, local-first AI-assisted trading research prototype for MetaTrade
 
 This is a trainable baseline ML system, not a human-level general intelligence or a guaranteed profitable strategy. It does not currently use an LLM to decide trades, live news feeds, or external sentiment APIs. Those should be added only as separately validated modules, never as unchecked trade authority.
 
+## Multi-strategy market analysis
+
+The MT5 bot now combines independent rule-based votes in `strategy_engine.py`:
+
+- EMA trend regime and fresh EMA crossover
+- RSI + MACD momentum
+- 20-bar range breakout
+- RSI extreme / reversal-candle mean reversion
+- Bullish and bearish engulfing candle patterns
+- Tick-volume confirmation (tick volume is only a proxy in decentralized FX)
+- Optional trained ML classifier vote when a model is available and confidence is sufficient
+
+The engine reports BUY, SELL, or NEUTRAL with separate buy/sell scores and per-strategy explanations. Default thresholds are `min_score=4.0` and `min_edge=1.5` in `config.example.json`. Conflicting or weak votes produce NEUTRAL. Signals use the last completed candle, not the still-forming candle.
+
+The ML model is optional for this ensemble: if a trained model is absent, technical strategy votes still run. The scores are heuristic vote weights, **not probabilities or expected returns**. These rules are starting hypotheses; validate them with realistic costs, walk-forward tests, and demo forward-testing before relying on them.
+
 ## Current stage
 
 **Prototype / paper mode.** The AI model must be trained on historical data before AI signals can be produced. Missing models cause the corresponding symbol to be skipped safely.
