@@ -18,6 +18,7 @@ import pandas as pd
 
 from ai_engine import load_model, predict_latest
 from strategy_engine import analyze_market
+from openai_brain import review_signal
 
 TIMEFRAMES = {
     "M1": mt5.TIMEFRAME_M1, "M5": mt5.TIMEFRAME_M5,
@@ -244,6 +245,16 @@ def run(cfg: dict):
                                      symbol, analysis["buy_score"], analysis["sell_score"], analysis["edge"])
                     continue
                 side = analysis["side"]
+                gpt_cfg = cfg.get("gpt_review", {})
+                if gpt_cfg.get("enabled", True):
+                    approved, rationale = review_signal(
+                        symbol, cfg["timeframe"], side, df.iloc[:-1],
+                        model=str(gpt_cfg.get("model", "gpt-6.2-sol")),
+                    )
+                    logging.info("%s: GPT review %s | %s",
+                                 symbol, "APPROVED" if approved else "BLOCKED", rationale)
+                    if not approved:
+                        continue
                 atr = float(analysis["atr"])
                 logging.info(
                     "%s: CONSENSUS %s | buy=%.2f sell=%.2f edge=%.2f RSI=%.1f strategies=%s",
