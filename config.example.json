@@ -16,8 +16,8 @@
   "max_volume": 0.1,
   "ai": {
     "enabled": true,
-    "model_path": "models/market_model.joblib",
     "min_confidence": 0.62,
-    "require_technical_confirmation": true
+    "require_technical_confirmation": true,
+    "model_path_template": "models/{symbol}_{timeframe}.joblib"
   }
 }
