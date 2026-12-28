@@ -11,7 +11,7 @@ An independent, local-first AI-assisted trading research prototype for MetaTrade
 - **Risk engine:** ATR-based stop/target, broker-aware position sizing, spread ceiling, position limits, and a session equity-loss stop.
 - **Execution guard:** order execution is disabled by default; if explicitly enabled, only an MT5 DEMO account is accepted.
 
-This is a trainable baseline ML system, not a human-level general intelligence or a guaranteed profitable strategy. An optional GPT market reviewer now checks each non-neutral technical signal through the OpenAI Responses API. GPT is advisory-only: it can approve or veto the proposed technical direction, but it cannot originate orders, change position sizing, or bypass risk controls. The review fails closed when the API key is missing or the API request fails. It uses completed candle data only and does not fetch live news or external sentiment.
+This is a trainable baseline ML system, not a human-level general intelligence or a guaranteed profitable strategy. The default configuration is **free-only**: the paid OpenAI API brain is disabled and no API key is required. A separate scheduled scanner (`free_market_scan.py`) reads public Binance hourly candles for BTC, ETH and SOL, calculates EMA/RSI/MACD/ATR, and publishes analysis-only signals to `data/latest.json`. It never places orders. Its confidence field is a heuristic strength score, not a calibrated probability.
 
 ## Daily trading activity target
 
@@ -35,9 +35,9 @@ The ML model is optional for this ensemble: if a trained model is absent, techni
 
 ## Current stage
 
-**Prototype / paper mode.** The AI model must be trained on historical data before AI signals can be produced. Missing models cause the corresponding symbol to be skipped safely.
+**Prototype / analysis-only mode.** The free scheduled crypto scanner produces rule-based market signals from public hourly candles. The separate MT5 bot and its trainable ML model still require a compatible local MT5 terminal and historical data.
 
-## GPT market review setup\n\nThe example configuration enables the advisory GPT review. Set the API key as an environment variable on the machine running the bot; never place it in `config.json`, source code, the browser, or GitHub:\n\n- PowerShell (current terminal): `$env:OPENAI_API_KEY="your-key"`\n- Windows (persist for new terminals): `setx OPENAI_API_KEY "your-key"`\n\nThe default API model is `gpt-6.2-sol`; override it with `gpt_review.model` after checking model availability for your API project. API usage is billed separately from a ChatGPT subscription. If the key is absent, GPT review fails closed and the bot skips candidate entries. The GPT reviewer is not a guarantee of accuracy and is not trained on your personal trading history.\n\n## Requirements
+## Free scheduled scanner\n\nGitHub Actions runs the public-data crypto scanner on a 30-minute schedule and on manual dispatch. The dashboard reads its latest report. Scheduled Actions can be delayed and have usage limits; this is not a 24/7 trading process. The scanner currently covers spot market data for BTCUSDT, ETHUSDT and SOLUSDT from Binance public endpoints. It does not connect to a broker, trade, or analyze forex.\n\nTo run it manually: `python3 free_market_scan.py`. No API key, paid service, VPS, or extra Python package is required for this scanner.\n\n## Requirements
 
 - Windows desktop or Windows VPS with MetaTrader 5 installed and logged into a demo account.
 - Python 3.10+ (64-bit recommended).
@@ -67,7 +67,7 @@ Each symbol/timeframe needs its own model. Do not mix unrelated instruments or t
 
 The AI model predicts directional classes; it does not forecast exact prices. Technical confirmation and risk filters can reject a prediction. ATR stop distance and 2R target are prototype defaults, not optimal settings.
 
-This is a local Python process, not a hosted always-on service or finished GUI. Historical backtesting, walk-forward automation, economic-calendar/news analysis, portfolio correlation controls, persistent daily risk accounting, broker-specific filling-mode selection, monitoring, and a web dashboard remain future work.
+The MT5 execution bot remains a separate local Windows/MT5 component and is not run by GitHub Pages or the scheduled free scanner. GitHub Actions is a periodic bounded job, not an always-on server. This phone-managed free edition provides crypto market analysis and signal display only; no automatic MT5 execution, forex feed, or guaranteed returns.
 
 Forex and crypto symbols are available only when the connected MT5 broker offers them. Crypto may be offered as CFDs, which are not the same as holding spot cryptocurrency.
 
