@@ -30,6 +30,11 @@ def main():
     args = parser.parse_args()
 
     raw = pd.read_csv(args.csv)
+    if "time" in raw.columns:
+        raw = raw.sort_values("time").drop_duplicates("time", keep="last").reset_index(drop=True)
+    # MT5 exports include the currently forming candle as the final row.
+    if len(raw) > 0:
+        raw = raw.iloc[:-1].copy()
     required = {"open", "high", "low", "close"}
     missing = required - set(raw.columns)
     if missing:
@@ -54,7 +59,12 @@ def main():
     # Remove the final horizon rows, whose future labels do not exist.
     dataset = dataset.iloc[:-args.horizon]
     split = int(len(dataset) * 0.8)
-    train, test = dataset.iloc[:split], dataset.iloc[split:]
+    # Purge the final horizon-labelled rows from training so their future
+    # outcome window cannot overlap the first test observations.
+    train_end = max(1, split - args.horizon)
+    train, test = dataset.iloc[:train_end], dataset.iloc[split:]
+    if test.empty:
+        raise ValueError("Not enough rows left for a holdout after the horizon purge.")
     if train["target"].nunique() < 2:
         raise ValueError("Training period has fewer than two target classes; collect more varied data.")
 
@@ -71,6 +81,7 @@ def main():
           round(balanced_accuracy_score(test["target"], predictions), 4))
     print(classification_report(test["target"], predictions, zero_division=0))
     print("Holdout rows:", len(test), "| Train rows:", len(train))
+    print("NOTE: Holdout metrics are historical diagnostics, not evidence of future profitability.")
 
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
