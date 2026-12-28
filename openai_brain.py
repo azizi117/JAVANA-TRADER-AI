@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Advisory-only OpenAI market-signal reviewer for JAVANA Trader.
+"""Primary GPT market decision engine for JAVANA Trader.
 
-This module can veto a technical signal; it cannot create or execute orders.
-The API key is read only from the server/terminal environment.
+GPT proposes BUY/SELL/NEUTRAL from supplied completed candles. It cannot
+execute orders or alter the deterministic risk limits in bot.py. Fail closed.
 """
 from __future__ import annotations
 
 import json
 import logging
+import math
 import os
 import urllib.error
 import urllib.request
@@ -15,40 +16,46 @@ import urllib.request
 API_URL = "https://api.openai.com/v1/responses"
 
 
-def review_signal(symbol: str, timeframe: str, proposed_side: str, frame,
-                  model: str = "gpt-6.2-sol") -> tuple[bool, str]:
-    """Return (approved, explanation). Fail closed if the API is unavailable."""
+def decide_market(symbol: str, timeframe: str, frame,
+                  technical_context: dict | None = None,
+                  ml_prediction: dict | None = None,
+                  model: str = "gpt-6.2-sol") -> dict:
+    """Return a validated GPT decision; missing API or malformed output => NEUTRAL."""
     api_key = os.environ.get("OPENAI_API_KEY", "").strip()
     if not api_key:
-        return False, "OPENAI_API_KEY is not configured; GPT review is unavailable."
+        return {"action": "NEUTRAL", "confidence": 0.0,
+                "rationale": "OPENAI_API_KEY is not configured.", "risk_flags": ["api_key_missing"]}
 
     cols = [c for c in ("time", "open", "high", "low", "close", "tick_volume",
                         "ema20", "ema50", "rsi", "macd_hist", "atr") if c in frame.columns]
-    candles = frame[cols].tail(40).copy()
+    candles = frame[cols].tail(60).copy()
     candles = candles.astype(object).where(candles.notna(), None)
     if "time" in candles.columns:
         candles["time"] = candles["time"].astype(str)
     payload = {
         "symbol": symbol,
         "timeframe": timeframe,
-        "proposed_direction": proposed_side,
-        "completed_candles_only": True,
-        "candles": candles.where(candles.notna(), None).to_dict(orient="records"),
+        "candles_are_completed": True,
+        "candles": candles.to_dict(orient="records"),
+        "technical_strategy_consensus": technical_context,
+        "trained_ml_prediction": ml_prediction,
     }
     instructions = (
-        "You are a cautious market-risk reviewer. Review the supplied completed-candle "
-        "snapshot for consistency with the proposed direction. This is uncertain market "
-        "analysis, not a prediction guarantee. Do not invent news or external facts. "
-        "Return ONLY valid JSON with keys approved (boolean), direction (BUY, SELL, or NEUTRAL), "
-        "and rationale (string, at most 240 characters). Approve only if the proposed direction "
-        "is supported by the supplied data; otherwise reject. Never recommend leverage or "
-        "increase risk. You cannot place orders."
+        "You are the primary analytical decision engine for a cautious trading research bot. "
+        "Analyze only the supplied completed-candle data and the supplied technical/ML context. "
+        "Do not claim access to live news, order books, macro calendars, or data not supplied. "
+        "Choose BUY, SELL, or NEUTRAL. Prefer NEUTRAL when evidence is mixed, stale, insufficient, "
+        "or uncertain. Never force a trade to meet a daily quota. Do not promise profit. "
+        "Do not set leverage, position size, or override risk limits. The host application alone "
+        "calculates position size, stop loss and take profit and checks spread, exposure and loss "
+        "limits. Return only JSON with action (BUY/SELL/NEUTRAL), confidence (number 0..1), "
+        "rationale (max 300 chars), and risk_flags (array of short strings)."
     )
     body = json.dumps({
         "model": model,
         "instructions": instructions,
         "input": json.dumps(payload, separators=(",", ":"), default=str),
-        "max_output_tokens": 180,
+        "max_output_tokens": 260,
         "store": False,
     }).encode("utf-8")
     request = urllib.request.Request(
@@ -57,25 +64,36 @@ def review_signal(symbol: str, timeframe: str, proposed_side: str, frame,
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=25) as response:
+        with urllib.request.urlopen(request, timeout=30) as response:
             result = json.loads(response.read().decode("utf-8"))
-        text_parts = []
+        parts = []
         for item in result.get("output", []):
             if item.get("type") == "message":
                 for part in item.get("content", []):
                     if part.get("type") == "output_text":
-                        text_parts.append(part.get("text", ""))
-        raw = "\n".join(text_parts).strip()
-        decision = json.loads(raw)
-        approved = (
-            decision.get("approved") is True
-            and decision.get("direction") == proposed_side
-        )
-        rationale = str(decision.get("rationale", "No rationale returned"))[:240]
-        return approved, rationale
+                        parts.append(part.get("text", ""))
+        decision = json.loads("\n".join(parts).strip())
+        action = decision.get("action")
+        confidence = float(decision.get("confidence", 0))
+        if action not in {"BUY", "SELL", "NEUTRAL"} or not math.isfinite(confidence):
+            raise ValueError("Invalid action or confidence")
+        confidence = min(1.0, max(0.0, confidence))
+        flags = decision.get("risk_flags", [])
+        if not isinstance(flags, list):
+            raise ValueError("risk_flags must be an array")
+        return {
+            "action": action,
+            "confidence": confidence,
+            "rationale": str(decision.get("rationale", "No rationale returned"))[:300],
+            "risk_flags": [str(flag)[:80] for flag in flags[:8]],
+        }
     except (urllib.error.URLError, TimeoutError, ValueError, KeyError, TypeError) as exc:
-        logging.error("GPT market review failed for %s: %s", symbol, exc)
-        return False, f"GPT review unavailable; signal blocked ({type(exc).__name__})."
+        logging.error("GPT decision failed for %s: %s", symbol, exc)
+        return {"action": "NEUTRAL", "confidence": 0.0,
+                "rationale": f"GPT unavailable; fail-closed ({type(exc).__name__}).",
+                "risk_flags": ["gpt_unavailable"]}
     except Exception as exc:
-        logging.exception("Unexpected GPT review error for %s", symbol)
-        return False, f"GPT review error; signal blocked ({type(exc).__name__})."
+        logging.exception("Unexpected GPT decision error for %s", symbol)
+        return {"action": "NEUTRAL", "confidence": 0.0,
+                "rationale": f"GPT error; fail-closed ({type(exc).__name__}).",
+                "risk_flags": ["gpt_error"]}
