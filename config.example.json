@@ -28,8 +28,8 @@
   "max_trades_per_day": 8,
   "min_seconds_between_trades": 900,
   "gpt_brain": {
-    "enabled": true,
-    "model": "gpt-6.2-sol",
+    "enabled": false,
+    "model": "",
     "min_confidence": 0.7
   }
 }
