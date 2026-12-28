@@ -217,7 +217,7 @@ def run(cfg: dict):
                 if ai_enabled:
                     ai_model = ai_models.get(symbol)
                     if ai_model is not None:
-                        prediction = predict_latest(pd.DataFrame(rates), ai_model)
+                        prediction = predict_latest(pd.DataFrame(rates[:-1]), ai_model)  # exclude MT5's still-forming candle
                         if prediction is not None:
                             ai_prediction = prediction
                         else:
