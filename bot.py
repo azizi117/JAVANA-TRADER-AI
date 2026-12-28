@@ -155,13 +155,17 @@ def run(cfg: dict):
         demo_orders = bool(cfg.get("enable_demo_orders", False) and account.trade_mode == 0)
         ai_cfg = cfg.get("ai", {})
         ai_enabled = bool(ai_cfg.get("enabled", True))
-        ai_model = None
+        ai_models = {}
         if ai_enabled:
-            ai_model = load_model(ai_cfg.get("model_path", "models/market_model.joblib"))
-            if ai_model is None:
-                logging.critical("AI model not found. Train it with train_ai.py first; trading signals are disabled.")
-            else:
-                logging.info("Machine-learning decision engine loaded.")
+            model_template = ai_cfg.get("model_path_template", "models/{symbol}_{timeframe}.joblib")
+            for configured_symbol in cfg["symbols"]:
+                model_path = model_template.format(symbol=configured_symbol, timeframe=cfg["timeframe"])
+                ai_models[configured_symbol] = load_model(model_path)
+                if ai_models[configured_symbol] is None:
+                    logging.warning("%s: AI model missing at %s; this symbol will be skipped",
+                                    configured_symbol, model_path)
+                else:
+                    logging.info("%s: symbol-specific AI model loaded", configured_symbol)
         start_equity = float(account.equity)
         timeframe = TIMEFRAMES[cfg["timeframe"]]
         last_candle = {}
@@ -193,6 +197,7 @@ def run(cfg: dict):
                     continue
                 last_candle[symbol] = candle_time
                 if ai_enabled:
+                    ai_model = ai_models.get(symbol)
                     if ai_model is None:
                         continue
                     prediction = predict_latest(pd.DataFrame(rates), ai_model)
