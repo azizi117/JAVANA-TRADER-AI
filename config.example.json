@@ -23,5 +23,8 @@
   "strategies": {
     "min_score": 4,
     "min_edge": 1.5
-  }
+  },
+  "daily_trade_target": 6,
+  "max_trades_per_day": 8,
+  "min_seconds_between_trades": 900
 }
