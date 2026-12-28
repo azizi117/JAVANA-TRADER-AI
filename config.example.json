@@ -1,0 +1,14 @@
+{
+  "symbols": ["EURUSD", "BTCUSD"],
+  "timeframe": "M15",
+  "bars": 300,
+  "poll_seconds": 5,
+  "risk_per_trade_pct": 0.25,
+  "daily_loss_limit_pct": 1.0,
+  "max_open_positions": 2,
+  "max_spread_points": 80,
+  "magic": 28122026,
+  "deviation_points": 20,
+  "enable_demo_orders": false,
+  "max_volume": 0.10
+}
