@@ -16,6 +16,8 @@ from pathlib import Path
 import MetaTrader5 as mt5
 import pandas as pd
 
+from ai_engine import load_model, predict_latest
+
 TIMEFRAMES = {
     "M1": mt5.TIMEFRAME_M1, "M5": mt5.TIMEFRAME_M5,
     "M15": mt5.TIMEFRAME_M15, "M30": mt5.TIMEFRAME_M30,
@@ -151,6 +153,15 @@ def run(cfg: dict):
         if account.trade_mode != 0:
             logging.warning("Connected account is not marked DEMO. Signal-only mode enforced.")
         demo_orders = bool(cfg.get("enable_demo_orders", False) and account.trade_mode == 0)
+        ai_cfg = cfg.get("ai", {})
+        ai_enabled = bool(ai_cfg.get("enabled", True))
+        ai_model = None
+        if ai_enabled:
+            ai_model = load_model(ai_cfg.get("model_path", "models/market_model.joblib"))
+            if ai_model is None:
+                logging.critical("AI model not found. Train it with train_ai.py first; trading signals are disabled.")
+            else:
+                logging.info("Machine-learning decision engine loaded.")
         start_equity = float(account.equity)
         timeframe = TIMEFRAMES[cfg["timeframe"]]
         last_candle = {}
@@ -181,10 +192,37 @@ def run(cfg: dict):
                 if last_candle.get(symbol) == candle_time:
                     continue
                 last_candle[symbol] = candle_time
-                signal = get_signal(df)
-                if not signal:
-                    continue
-                side, _, atr = signal
+                if ai_enabled:
+                    if ai_model is None:
+                        continue
+                    prediction = predict_latest(pd.DataFrame(rates), ai_model)
+                    if prediction is None:
+                        logging.info("%s: AI features unavailable; skipping candle", symbol)
+                        continue
+                    label = prediction["label"]
+                    confidence = prediction["confidence"]
+                    min_confidence = float(ai_cfg.get("min_confidence", 0.62))
+                    if label == 0 or confidence < min_confidence:
+                        logging.info("%s: AI abstained (class=%s confidence=%.3f)",
+                                     symbol, label, confidence)
+                        continue
+                    side = "BUY" if label == 1 else "SELL"
+                    if bool(ai_cfg.get("require_technical_confirmation", True)):
+                        last = df.iloc[-2]
+                        trend_ok = (
+                            (side == "BUY" and last.ema20 > last.ema50 and last.macd_hist > 0) or
+                            (side == "SELL" and last.ema20 < last.ema50 and last.macd_hist < 0)
+                        )
+                        if not trend_ok:
+                            logging.info("%s: AI %s rejected by technical confirmation", symbol, side)
+                            continue
+                    atr = float(df.iloc[-2].atr)
+                    logging.info("%s: AI decision=%s confidence=%.3f", symbol, side, confidence)
+                else:
+                    signal = get_signal(df)
+                    if not signal:
+                        continue
+                    side, _, atr = signal
                 info = mt5.symbol_info(symbol)
                 tick = mt5.symbol_info_tick(symbol)
                 if info is None or tick is None:
