@@ -1,50 +1,63 @@
 # JAVANA TRADER AI
 
-An independent, local-first trading research and execution prototype for MetaTrader 5. This repository is separate from the JAVANA social website.
+An independent, local-first AI-assisted trading research prototype for MetaTrader 5. This repository is separate from the JAVANA social website.
+
+## AI architecture in this prototype
+
+- **Feature engineering:** returns, candle range/body, EMA spread, RSI, MACD momentum, ATR-normalized volatility, and tick-volume change.
+- **Machine learning:** a separate gradient-boosting classifier for each symbol/timeframe. It estimates BUY / SELL / NEUTRAL classes from historical candles.
+- **Confidence gate:** predictions below the configured confidence threshold are rejected.
+- **Technical confirmation:** by default, AI direction must agree with EMA trend and MACD momentum.
+- **Risk engine:** ATR-based stop/target, broker-aware position sizing, spread ceiling, position limits, and a session equity-loss stop.
+- **Execution guard:** order execution is disabled by default; if explicitly enabled, only an MT5 DEMO account is accepted.
+
+This is a trainable baseline ML system, not a human-level general intelligence or a guaranteed profitable strategy. It does not currently use an LLM to decide trades, live news feeds, or external sentiment APIs. Those should be added only as separately validated modules, never as unchecked trade authority.
 
 ## Current stage
 
-**Prototype / paper mode.** The bot reads market candles from a locally running MT5 terminal, calculates EMA, RSI, MACD and ATR, then logs qualified signals. It does not place orders by default.
-
-## Safety defaults
-
-- `enable_demo_orders` is `false` in the example configuration.
-- If demo execution is explicitly enabled, the program refuses to send orders unless MT5 reports an account in DEMO mode (`trade_mode == 0`).
-- There is no real-account execution mode.
-- Never commit broker passwords, tokens, account credentials, or personal data.
-- Risk limits are safeguards, not guarantees against gaps, slippage, rejected orders, outages, or broker errors.
+**Prototype / paper mode.** The AI model must be trained on historical data before AI signals can be produced. Missing models cause the corresponding symbol to be skipped safely.
 
 ## Requirements
 
 - Windows desktop or Windows VPS with MetaTrader 5 installed and logged into a demo account.
 - Python 3.10+ (64-bit recommended).
-- Dependencies listed in `requirements.txt`.
+- Dependencies in `requirements.txt`.
 
-## Setup
+## Setup and train the AI
 
 1. Copy `config.example.json` to `config.json`.
-2. Adjust symbols to the exact names shown in the broker's MT5 Market Watch.
+2. Adjust symbols and timeframe to the exact names available in the broker's MT5 Market Watch.
 3. Install dependencies: `python -m pip install -r requirements.txt`.
-4. Open MT5 and sign in to a demo account.
-5. Run: `python bot.py --config config.json`.
+4. Open MT5 and sign in. For initial work, use a demo account.
+5. Export historical candles: `python export_mt5_data.py --config config.json --bars 30000`.
+6. Train one model per symbol using its exported CSV. Example:
+   `python train_ai.py --csv data/EURUSD_M15.csv --output models/EURUSD_M15.joblib`
+   Repeat for each configured symbol, matching the filename template in `config.json`.
+7. Run the bot: `python bot.py --config config.json`.
 
-Keep `enable_demo_orders` set to `false` for initial testing. The first milestone is verifying data access and reviewing paper signals.
+Keep `enable_demo_orders` set to `false`. Start by reviewing paper signals and the training script's chronological holdout report.
 
-## Prototype strategy
+## Model design
 
-- Trend: EMA 20 / EMA 50 crossover.
-- Momentum filters: RSI and MACD histogram.
-- Stop distance: 1.5 × ATR(14); target distance: 2 × stop distance.
-- Position sizing uses MT5's profit calculator and a configured risk percentage.
-- Filters include maximum spread, one bot position per symbol, maximum open positions, and an equity-loss stop for the running session.
+The training script creates labels from the future price move relative to current ATR, then uses a chronological 80/20 split (not a random shuffle) to reduce time leakage. It reports balanced accuracy and a class report on the holdout segment. A good-looking holdout score is not proof of future performance: repeat testing across multiple market regimes, use walk-forward validation, include realistic spread/commission/slippage, and monitor out-of-sample results.
 
-The strategy evaluates completed candles only. It is experimental and makes no profit promise.
+Each symbol/timeframe needs its own model. Do not mix unrelated instruments or timeframes into one model without a deliberate, validated dataset design.
 
-## Limitations / roadmap
+## Strategy and limitations
 
-This is currently a command-line prototype, not a finished hosted service or GUI. Historical backtesting, walk-forward validation, news filters, portfolio correlation checks, persistent daily risk accounting, robust broker-specific filling-mode selection, monitoring, and a web dashboard remain future work.
+The AI model predicts directional classes; it does not forecast exact prices. Technical confirmation and risk filters can reject a prediction. ATR stop distance and 2R target are prototype defaults, not optimal settings.
 
-Forex and crypto symbols are available only when the connected MT5 broker offers them. Crypto may be offered as CFDs and is not the same as holding spot cryptocurrency.
+This is a local Python process, not a hosted always-on service or finished GUI. Historical backtesting, walk-forward automation, economic-calendar/news analysis, portfolio correlation controls, persistent daily risk accounting, broker-specific filling-mode selection, monitoring, and a web dashboard remain future work.
+
+Forex and crypto symbols are available only when the connected MT5 broker offers them. Crypto may be offered as CFDs, which are not the same as holding spot cryptocurrency.
+
+## Safety and privacy
+
+- `enable_demo_orders` is `false` in the example configuration.
+- If demo execution is explicitly enabled, the program refuses to send orders unless MT5 reports `trade_mode == 0` (DEMO).
+- There is no real-account execution mode.
+- Never commit broker passwords, tokens, account credentials, or personal data.
+- Risk limits are safeguards, not guarantees against gaps, slippage, rejected orders, outages, or broker errors.
 
 ## Project independence
 
