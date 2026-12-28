@@ -31,7 +31,7 @@ The MT5 bot now combines independent rule-based votes in `strategy_engine.py`:
 
 The engine reports BUY, SELL, or NEUTRAL with separate buy/sell scores and per-strategy explanations. Default thresholds are `min_score=4.0` and `min_edge=1.5` in `config.example.json`. Conflicting or weak votes produce NEUTRAL. Signals use the last completed candle, not the still-forming candle.
 
-The ML model is optional for this ensemble: if a trained model is absent, technical strategy votes still run. The scores are heuristic vote weights, **not probabilities or expected returns**. These rules are starting hypotheses; validate them with realistic costs, walk-forward tests, and demo forward-testing before relying on them.
+The ML model is optional for this ensemble: if a trained model is absent, technical strategy votes still run. The bot passes only completed MT5 candles to model inference; the currently forming candle is excluded. The scores are heuristic vote weights, **not probabilities or expected returns**. These rules are starting hypotheses; validate them with realistic costs, walk-forward tests, and demo forward-testing before relying on them.
 
 ## Current stage
 
@@ -50,9 +50,9 @@ The ML model is optional for this ensemble: if a trained model is absent, techni
 3. Install dependencies: `python -m pip install -r requirements.txt`.
 4. Open MT5 and sign in. For initial work, use a demo account.
 5. Export historical candles: `python export_mt5_data.py --config config.json --bars 30000`.
-6. Train one model per symbol using its exported CSV. Example:
-   `python train_ai.py --csv data/EURUSD_M15.csv --output models/EURUSD_M15.joblib`
-   Repeat for each configured symbol, matching the filename template in `config.json`.
+6. Train a separate real ML model for every configured symbol automatically:
+   `python train_all.py --config config.json`
+   This reads each `data/{symbol}_{timeframe}.csv`, trains a gradient-boosting classifier, writes a model and JSON diagnostics under `models/`, and skips symbols without sufficient history. You can also train one symbol manually with `python train_ai.py --csv data/EURUSD_M15.csv --output models/EURUSD_M15.joblib`.
 7. Run the bot: `python bot.py --config config.json`.
 
 Keep `enable_demo_orders` set to `false`. Start by reviewing paper signals and the training script's chronological holdout report.
