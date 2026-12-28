@@ -18,7 +18,7 @@ import pandas as pd
 
 from ai_engine import load_model, predict_latest
 from strategy_engine import analyze_market
-from openai_brain import review_signal
+from openai_brain import decide_market
 
 TIMEFRAMES = {
     "M1": mt5.TIMEFRAME_M1, "M5": mt5.TIMEFRAME_M5,
@@ -239,23 +239,25 @@ def run(cfg: dict):
                     min_score=float(strategy_cfg.get("min_score", 4.0)),
                     min_edge=float(strategy_cfg.get("min_edge", 1.5)),
                 )
-                if analysis is None or analysis["side"] == "NEUTRAL":
-                    if analysis:
-                        logging.info("%s: NEUTRAL | buy=%.2f sell=%.2f edge=%.2f",
-                                     symbol, analysis["buy_score"], analysis["sell_score"], analysis["edge"])
-                    continue
-                side = analysis["side"]
-                gpt_cfg = cfg.get("gpt_review", {})
+                gpt_cfg = cfg.get("gpt_brain", {})
                 if gpt_cfg.get("enabled", True):
-                    approved, rationale = review_signal(
-                        symbol, cfg["timeframe"], side, df.iloc[:-1],
+                    decision = decide_market(
+                        symbol, cfg["timeframe"], df.iloc[:-1],
+                        technical_context=analysis,
+                        ml_prediction=ai_prediction,
                         model=str(gpt_cfg.get("model", "gpt-6.2-sol")),
                     )
-                    logging.info("%s: GPT review %s | %s",
-                                 symbol, "APPROVED" if approved else "BLOCKED", rationale)
-                    if not approved:
+                    side = decision["action"]
+                    logging.info("%s: GPT PRIMARY %s confidence=%.2f | %s | flags=%s",
+                                 symbol, side, decision["confidence"],
+                                 decision["rationale"], decision["risk_flags"])
+                    if side not in {"BUY", "SELL"} or decision["confidence"] < float(gpt_cfg.get("min_confidence", 0.70)):
                         continue
-                atr = float(analysis["atr"])
+                else:
+                    if analysis is None or analysis["side"] == "NEUTRAL":
+                        continue
+                    side = analysis["side"]
+                atr = float(analysis["atr"] if analysis is not None else df.iloc[-2].atr)
                 logging.info(
                     "%s: CONSENSUS %s | buy=%.2f sell=%.2f edge=%.2f RSI=%.1f strategies=%s",
                     symbol, side, analysis["buy_score"], analysis["sell_score"],
