@@ -25,6 +25,7 @@ def review_signal(symbol: str, timeframe: str, proposed_side: str, frame,
     cols = [c for c in ("time", "open", "high", "low", "close", "tick_volume",
                         "ema20", "ema50", "rsi", "macd_hist", "atr") if c in frame.columns]
     candles = frame[cols].tail(40).copy()
+    candles = candles.astype(object).where(candles.notna(), None)
     if "time" in candles.columns:
         candles["time"] = candles["time"].astype(str)
     payload = {
