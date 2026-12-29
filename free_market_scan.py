@@ -473,6 +473,8 @@ def telegram_send(message: str) -> bool:
 
 def signal_message(s: dict) -> str:
     side = "🟢 خرید (BUY)" if s["signal"] == "BUY" else "🔴 فروش (SELL)"
+    iran_now = datetime.now(ZoneInfo("Asia/Tehran"))
+    iran_timestamp = iran_now.strftime("%Y/%m/%d | %H:%M:%S")
     # Use bold Unicode numerals so Telegram displays the key trade levels with
     # stronger visual weight without adding HTML/Markdown parsing requirements.
     bold_digits = str.maketrans("0123456789", "𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵")
@@ -481,6 +483,7 @@ def signal_message(s: dict) -> str:
 
     return (
         "👑 JAVANA TRADER AI\n\n"
+        f"🕒 زمان ارسال (ایران): {iran_timestamp}\n\n"
         f"{side} | {s['symbol']}\n\n"
         f"💎 ورود: {prominent(s['entry'])}\n"
         f"🛑 حد ضرر: {prominent(s['stop_loss'])}\n"
