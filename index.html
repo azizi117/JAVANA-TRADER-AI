@@ -22,7 +22,7 @@
 <div class="card"><div class="metric-label">معاملات باز</div><div class="metric" id="openCount">۰</div><div class="sub">در حساب آزمایشی</div></div>
 <div class="card"><div class="metric-label">وضعیت موتور AI</div><div class="metric" style="font-size:17px;color:var(--gold)">نیازمند آموزش مدل</div><div class="sub">مدل ML واقعی پس از دریافت داده تاریخی MT5 ساخته می‌شود</div></div>
 </section>
-<div class="section" id="markets"><h2>بازارهای منتخب</h2><small>قیمت رمزارزها از منبع عمومی؛ فارکس نیازمند MT5</small></div>
+<div class="section" id="markets"><h2>بازارهای منتخب</h2><small>قیمت رمزارز و فارکس از فید عمومی بازار</small></div>
 <section class="market"><div class="card"><div class="chart-head"><div class="pair">BTC / USDT<small>Bitcoin · بازار رمزارز</small></div><div><div class="price" id="btcPrice">در حال دریافت…</div><small class="sub" id="btcChange">Binance public ticker</small></div></div>
 <div class="chart"><canvas id="chart"></canvas></div><div class="chart-foot"><span class="chip active">BTC/USDT</span><span class="chip">نمای نمودار نمونه</span><span class="chip">۱ دقیقه</span></div></div>
 <div class="card"><div class="section" style="margin:0 0 8px"><h2>لیست دارایی‌ها</h2><small>به‌روزرسانی خودکار</small></div><div class="asset-list">
@@ -37,7 +37,7 @@
 <div class="section" id="liveSignals"><h2>جستجوی هوشمند بهترین سیگنال</h2><small>تحلیل زنده · بدون معامله خودکار</small></div>
 <section class="card" id="signalFinder" style="border-color:#72572f">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-  <div><div class="eyebrow">LIVE MARKET SCANNER</div><h2 style="font-size:18px;margin:8px 0">پیدا کردن بهترین موقعیت خرید یا فروش</h2><div class="sub">۵ رمزارز · تایم‌فریم ۱۵ دقیقه و تأیید روند یک‌ساعته · تحلیل داده تازه</div></div>
+  <div><div class="eyebrow">LIVE MARKET SCANNER</div><h2 style="font-size:18px;margin:8px 0">پیدا کردن بهترین موقعیت خرید یا فروش</h2><div class="sub">۵ رمزارز + ۵ جفت‌ارز فارکس · تایم‌فریم ۱۵ دقیقه و تأیید روند یک‌ساعته</div></div>
   <button id="searchSignalBtn" onclick="searchBestSignal()" style="border:0;border-radius:12px;padding:13px 20px;background:linear-gradient(135deg,#f0cb82,#b77b2d);color:#17120a;font-weight:bold;font-size:13px">⌕ جستجوی سیگنال</button>
  </div>
  <div id="signalStatus" class="sub" style="margin-top:14px">برای شروع، دکمهٔ جستجوی سیگنال را بزن. نتیجه معمولاً در چند ثانیه آماده می‌شود و حداکثر ۱۰ ثانیه منتظر داده می‌ماند.</div>
@@ -76,7 +76,7 @@
 <div id="demoStatus" class="demo-status">برای شروع، حساب دمو را بساز. کلید حساب فقط در حافظه مرورگر همین دستگاه نگهداری می‌شود.</div>
 <div class="section" style="margin:18px 0 8px"><h2>معاملات باز دمو</h2><button class="demo-btn" style="background:#27344b;color:#e8c783" onclick="refreshDemo()">به‌روزرسانی</button></div>
 <div class="table-wrap"><table class="table" style="min-width:650px"><thead><tr><th>نماد</th><th>جهت</th><th>حجم</th><th>قیمت ورود</th><th>قیمت فعلی</th><th>سود/زیان</th><th>اقدام</th></tr></thead><tbody id="positionsBody"><tr><td class="empty" colspan="7">حساب دمو هنوز ساخته نشده است.</td></tr></tbody></table></div></section>
-<div class="notice">توجه: این وب‌سایت در حال حاضر رابط کاربری پیش‌نمایش است. قیمت‌های لحظه‌ای و اسکن دوره‌ای رمزارز از API عمومی دریافت می‌شوند؛ اسکن رایگان هر ۳۰ دقیقه اجرا می‌شود و ممکن است به‌دلیل محدودیت زمان‌بندی GitHub با تأخیر انجام شود. نمودار فعلی نمایشی است. اتصال زنده فارکس و اجرای MT5 نیازمند ترمینال سازگار است. هیچ معامله واقعی از این صفحه انجام نمی‌شود.</div>
+<div class="notice">توجه: این وب‌سایت در حال حاضر رابط کاربری پیش‌نمایش است. قیمت‌های لحظه‌ای و اسکن دوره‌ای رمزارز از API عمومی دریافت می‌شوند؛ اسکن رایگان هر ۳۰ دقیقه اجرا می‌شود و ممکن است به‌دلیل محدودیت زمان‌بندی GitHub با تأخیر انجام شود. نمودار فعلی نمایشی است. قیمت فارکس از فید عمومیِ شاخصی است؛ اجرای MT5 واقعی همچنان نیازمند ترمینال سازگار است. هیچ معامله واقعی از این صفحه انجام نمی‌شود.</div>
 <div class="footer">JAVANA TRADER AI · Independent project · Built for research and demo testing</div>
 </main></div>
 <script>
@@ -114,7 +114,7 @@ function draw(){
 }
 function ema(a,p){const k=2/(p+1),out=[a[0]];for(let i=1;i<a.length;i++)out.push(a[i]*k+out[i-1]*(1-k));return out}
 function metrics(raw){
- const bars=raw.map(x=>Array.isArray(x)?({o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}):(!x.isOpen?({o:+x.open,h:+x.high,l:+x.low,c:+x.close,v:+(x.tickVolume||x.volume||0)}):null)).filter(Boolean);
+ const bars=raw.filter((x,i)=>Array.isArray(x)?i<raw.length-1:!x.isOpen).map(x=>Array.isArray(x)?({o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}):({o:+x.open,h:+x.high,l:+x.low,c:+x.close,v:+(x.tickVolume||x.volume||0)}));
  if(bars.length<60)throw Error('تعداد کندل کافی نیست');
  const c=bars.map(x=>x.c),e20=ema(c,20),e50=ema(c,50),e12=ema(c,12),e26=ema(c,26);
  const dif=e12.map((x,i)=>x-e26[i]),sig=ema(dif,9),hist=dif.map((x,i)=>x-sig[i]);
@@ -153,7 +153,7 @@ async function searchBestSignal(){
    const response=await fetch(url,{signal:controller.signal,cache:'no-store'});
    if(!response.ok)throw Error(symbol+' '+interval+' unavailable');
    const payload=await response.json();
-   return {symbol,name,market,interval,data:metrics(market==='CRYPTO'?payload:payload.bars||[])};
+   return {symbol,name,market,interval,data:metrics(market==='CRYPTO'?payload:(payload.bars||[]).slice().reverse())};
   }));
   const settled=await Promise.allSettled(jobs);
   const good=settled.filter(x=>x.status==='fulfilled').map(x=>x.value);
