@@ -1,14 +1,13 @@
 name: Telegram signal queue delivery
 
 on:
-  push:
+  workflow_run:
+    workflows:
+      - Free crypto market scan
+    types:
+      - completed
     branches:
       - main
-    paths:
-      - "send_telegram_queue.py"
-      - ".github/workflows/telegram-queue.yml"
-  schedule:
-    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,6 +19,7 @@ concurrency:
 
 jobs:
   deliver:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
