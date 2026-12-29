@@ -149,39 +149,7 @@ def telegram_send_photo(signal: dict, photo_path: str) -> bool:
                 photo_error = str(exc)
         except Exception:
             photo_error = str(exc)
-    print("Telegram chart send failed; trying text fallback. Reason: " + photo_error[:500])
-
-    # A text message keeps the signal deliverable even when chart upload fails.
-    from urllib.parse import urlencode
-    text_request = Request(
-        f"{TELEGRAM_API}/bot{token}/sendMessage",
-        data=urlencode({
-            "chat_id": TELEGRAM_CHAT_ID,
-            "text": caption,
-            "disable_web_page_preview": "true",
-        }).encode("utf-8"),
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-        method="POST",
-    )
-    try:
-        with urlopen(text_request, timeout=45) as response:
-            result = json.loads(response.read().decode("utf-8"))
-        if result.get("ok"):
-            print("Telegram text fallback sent; message_id=" +
-                  str(result.get("result", {}).get("message_id", "")))
-            return True
-        print("Telegram text fallback rejected: " +
-              str(result.get("description", "unknown error"))[:500])
-    except Exception as exc:
-        try:
-            from urllib.error import HTTPError
-            if isinstance(exc, HTTPError):
-                detail = exc.read().decode("utf-8", errors="replace")
-                print("Telegram text fallback HTTP error: " + detail[:500])
-            else:
-                print("Telegram text fallback failed: " + str(exc)[:500])
-        except Exception:
-            print("Telegram text fallback failed: " + str(exc)[:500])
+    print("Telegram chart send failed; signal retained for retry (no text-only fallback). Reason: " + photo_error[:500])
     return False
 
 
@@ -250,8 +218,8 @@ def main() -> None:
                 create_signal_chart(signal, chart_path)
                 delivered_ok = telegram_send_photo(signal, chart_path)
             except Exception as chart_error:
-                print("Chart creation failed; switching to text-only recovery:", str(chart_error)[:500])
-                delivered_ok = telegram_send_text(signal)
+                print("Chart creation failed; signal retained for retry (no text-only send):", str(chart_error)[:500])
+                delivered_ok = False
             if not delivered_ok:
                 raise SystemExit("Telegram delivery failed; queue item retained for retry.")
         finally:
