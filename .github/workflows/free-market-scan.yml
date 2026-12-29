@@ -19,13 +19,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Run free public-data scanner
+      - name: Run free public-data scanner and Telegram notifications
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python3 free_market_scan.py
       - name: Commit latest scan for dashboard
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/latest.json
+          git add data/latest.json data/telegram_state.json
           if git diff --cached --quiet; then
             echo "No report changes to commit."
           else
