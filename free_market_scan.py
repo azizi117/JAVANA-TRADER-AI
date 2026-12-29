@@ -11,8 +11,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
-TIMEFRAMES = ("15m", "1h", "4h")
+SYMBOLS = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "XRPUSDT", "SOLUSDT", "ADAUSDT", "DOGEUSDT", "LINKUSDT", "AVAXUSDT", "LTCUSDT"]
+TIMEFRAMES = ("5m", "15m", "1h", "4h")
 BASE = "https://api.binance.com/api/v3/klines"
 TELEGRAM_API = "https://api.telegram.org"
 TELEGRAM_CHAT_ID = "@JavanaTraderSignal"
@@ -150,18 +150,29 @@ def analyze(symbol: str) -> dict:
     votes = {tf: score_timeframe(frames[tf]) for tf in TIMEFRAMES}
     primary_buy, primary_sell, buy_reasons, sell_reasons = votes["1h"]
     higher_buy, higher_sell, _, _ = votes["4h"]
-    lower_buy, lower_sell, _, _ = votes["15m"]
+    middle_buy, middle_sell, _, _ = votes["15m"]
+    fast_buy, fast_sell, _, _ = votes["5m"]
 
-    side, reason = "NEUTRAL", "تأیید کافی بین تایم‌فریم‌ها وجود ندارد؛ از ورود صرف‌نظر شود"
-    # The 1h chart is the setup; 4h trend must agree; 15m confirms timing.
-    if (primary_buy >= MIN_SCORE and primary_buy - primary_sell >= MIN_EDGE
-            and higher_buy > higher_sell and lower_buy >= lower_sell):
-        side = "BUY"
-        reason = " | ".join(buy_reasons[:5]) + "؛ روند ۴ساعته و تایم‌فریم ۱۵دقیقه تأیید می‌کنند"
-    elif (primary_sell >= MIN_SCORE and primary_sell - primary_buy >= MIN_EDGE
-            and higher_sell > higher_buy and lower_sell >= lower_buy):
-        side = "SELL"
-        reason = " | ".join(sell_reasons[:5]) + "؛ روند ۴ساعته و تایم‌فریم ۱۵دقیقه تأیید می‌کنند"
+    side, tier = "NEUTRAL", "NONE"
+    reason = "تأیید کافی وجود ندارد؛ از ورود صرف‌نظر شود"
+    buy_edge = primary_buy - primary_sell
+    sell_edge = primary_sell - primary_buy
+    if (primary_buy >= 5 and buy_edge >= 2 and higher_buy > higher_sell
+            and middle_buy >= middle_sell):
+        side, tier = "BUY", "STRONG"
+        reason = " | ".join(buy_reasons[:5]) + "؛ روند ۴ساعته و ۱۵دقیقه تأیید می‌کنند"
+    elif (primary_sell >= 5 and sell_edge >= 2 and higher_sell > higher_buy
+            and middle_sell >= middle_buy):
+        side, tier = "SELL", "STRONG"
+        reason = " | ".join(sell_reasons[:5]) + "؛ روند ۴ساعته و ۱۵دقیقه تأیید می‌کنند"
+    elif (primary_buy >= 4 and buy_edge >= 1 and middle_buy > middle_sell
+            and not (higher_sell - higher_buy >= 2) and fast_sell - fast_buy < 3):
+        side, tier = "BUY", "MODERATE"
+        reason = " | ".join(buy_reasons[:4]) + "؛ فرصت متوسط، تأیید روند بلندمدت کامل نیست"
+    elif (primary_sell >= 4 and sell_edge >= 1 and middle_sell > middle_buy
+            and not (higher_buy - higher_sell >= 2) and fast_buy - fast_sell < 3):
+        side, tier = "SELL", "MODERATE"
+        reason = " | ".join(sell_reasons[:4]) + "؛ فرصت متوسط، تأیید روند بلندمدت کامل نیست"
 
     m = frames["1h"]
     entry = m["price"]
@@ -173,21 +184,23 @@ def analyze(symbol: str) -> dict:
     quality = min(100, round(raw_score / 8 * 100))
     if side == "NEUTRAL":
         quality = 0
+    elif tier == "MODERATE":
+        quality = min(74, quality)
     return {
         "symbol": symbol, "interval": "1h", "timeframes": frames,
         "price": entry, "change_24h_pct": round((entry / m["close_24h_ago"] - 1) * 100, 3),
         "ema20": round(m["ema20"], 8), "ema50": round(m["ema50"], 8),
         "rsi14": round(m["rsi"], 2), "macd_hist": m["macd_hist"],
-        "atr14": m["atr"], "signal": side, "quality_score": quality,
-        "heuristic_confidence": quality / 100, "buy_score": primary_buy,
-        "sell_score": primary_sell, "entry": entry, "stop_loss": stop,
-        "target1": target1, "target2": target2, "risk_reward_1": 1.5,
-        "risk_reward_2": 2.5, "adx_proxy": round(m["adx_proxy"], 2),
+        "atr14": m["atr"], "signal": side, "tier": tier,
+        "quality_score": quality, "heuristic_confidence": quality / 100,
+        "buy_score": primary_buy, "sell_score": primary_sell,
+        "entry": entry, "stop_loss": stop, "target1": target1, "target2": target2,
+        "risk_reward_1": 1.5, "risk_reward_2": 2.5,
+        "adx_proxy": round(m["adx_proxy"], 2),
         "volume_ratio": round(m["volume_ratio"], 2),
         "reason": reason, "candle_time": m["candle_time"],
         "completed_candle_only": True
     }
-
 
 def telegram_send(message: str) -> bool:
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -215,7 +228,7 @@ def signal_message(s: dict) -> str:
     return (
         "📊 JAVANA TRADER AI | تحلیل چندتایم‌فریمی\n\n"
         f"💹 نماد: {s['symbol']}\n⏱ تایم‌فریم اصلی: 1H | تأیید: 15M + 4H\n"
-        f"📍 جهت: {side}\n💰 قیمت مرجع: {s['entry']:.8g}\n"
+        f"📍 جهت: {side} | سطح: {"قوی" if s.get("tier") == "STRONG" else "متوسط"}\n💰 قیمت مرجع: {s['entry']:.8g}\n"
         f"🛑 حد ضرر تخمینی: {s['stop_loss']:.8g}\n"
         f"🎯 هدف ۱ (1.5R): {s['target1']:.8g}\n🎯 هدف ۲ (2.5R): {s['target2']:.8g}\n"
         f"📈 RSI: {s['rsi14']} | ADX proxy: {s['adx_proxy']}\n"
@@ -239,6 +252,9 @@ def main() -> None:
         "source": "Binance public market-data API",
         "mode": "FREE_MULTI_TIMEFRAME_SIGNAL_ONLY",
         "interval": "1h", "timeframes": list(TIMEFRAMES),
+        "coverage": {"symbols_scanned": len(SYMBOLS), "signals_found": sum(1 for x in results if x["signal"] in ("BUY", "SELL")),
+                     "strong": sum(1 for x in results if x.get("tier") == "STRONG"),
+                     "moderate": sum(1 for x in results if x.get("tier") == "MODERATE")},
         "signals": results, "errors": errors,
         "disclaimer": "تحلیل الگوریتمی چندتایم‌فریمی است؛ امتیاز کیفیت احتمال برد نیست؛ هیچ سفارش یا معامله‌ای ارسال نشده است."
     }
