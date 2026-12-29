@@ -382,6 +382,143 @@ def signal_message(s: dict) -> str:
     )
 
 
+def load_signal_history() -> dict:
+    try:
+        with open("data/signal_history.json", "r", encoding="utf-8") as handle:
+            value = json.load(handle)
+        if isinstance(value, dict) and isinstance(value.get("records"), list):
+            return value
+    except (FileNotFoundError, json.JSONDecodeError):
+        pass
+    return {"version": 1, "records": []}
+
+
+def save_signal_history(history: dict) -> None:
+    with open("data/signal_history.json", "w", encoding="utf-8") as handle:
+        json.dump(history, handle, ensure_ascii=False, indent=2)
+
+
+def tracking_bars(record: dict) -> list[dict]:
+    market = record["market"]
+    symbol = record["symbol"]
+    if market == "FOREX":
+        return fetch_forex_klines(symbol, "5m", 300)
+    if market.startswith("TOOBIT_"):
+        return fetch_toobit_klines(symbol, "5m", 300)
+    return fetch_klines(symbol, "5m", 300)
+
+
+def evaluate_open_record(record: dict, bars: list[dict]) -> tuple[str, str] | None:
+    side = record["side"]
+    entry_time = int(record["opened_at_ms"])
+    stop = float(record["stop_loss"])
+    target1 = float(record["target1"])
+    target2 = float(record["target2"])
+    for bar in bars:
+        if int(bar["time"]) < entry_time:
+            continue
+        if side == "BUY":
+            stop_hit = float(bar["low"]) <= stop
+            tp1_hit = float(bar["high"]) >= target1
+            tp2_hit = float(bar["high"]) >= target2
+        else:
+            stop_hit = float(bar["high"]) >= stop
+            tp1_hit = float(bar["low"]) <= target1
+            tp2_hit = float(bar["low"]) <= target2
+        # OHLC cannot reveal which level was hit first within one candle.
+        # Resolve simultaneous stop/target touches conservatively as a stop.
+        if stop_hit and (tp1_hit or tp2_hit):
+            return "LOSS", "حد ضرر و هدف در یک کندل لمس شدند؛ برای احتیاط حد ضرر اول فرض شد"
+        if stop_hit:
+            return "LOSS", "حد ضرر (SL) فعال شد"
+        if tp2_hit:
+            return "WIN_TP2", "هدف دوم (TP2) لمس شد"
+        if tp1_hit:
+            return "WIN_TP1", "هدف اول (TP1) لمس شد"
+    return None
+
+
+def performance_summary(records: list[dict]) -> dict:
+    closed = [r for r in records if r.get("status") in ("LOSS", "WIN_TP1", "WIN_TP2")]
+    wins = sum(1 for r in closed if r["status"].startswith("WIN"))
+    losses = sum(1 for r in closed if r["status"] == "LOSS")
+    return {
+        "tracked_total": len(records),
+        "open": sum(1 for r in records if r.get("status") == "OPEN"),
+        "closed": len(closed),
+        "wins": wins,
+        "losses": losses,
+        "tp1": sum(1 for r in closed if r.get("status") == "WIN_TP1"),
+        "tp2": sum(1 for r in closed if r.get("status") == "WIN_TP2"),
+        "expired": sum(1 for r in records if r.get("status") == "EXPIRED"),
+        "win_rate_pct": round(wins / len(closed) * 100, 2) if closed else None,
+        "method": "closed signal outcomes from completed 5m OHLC candles; not account P&L"
+    }
+
+
+def outcome_message(record: dict, status: str, detail: str) -> str:
+    label = "🟢 نتیجه مثبت" if status.startswith("WIN") else "🔴 حد ضرر"
+    return (
+        "📊 JAVANA TRADER AI | نتیجه سیگنال\\n"
+        f"{label} | {record['market']}\\n"
+        f"نماد: {record['symbol']} | جهت: {record['side']}\\n"
+        f"ورود مرجع: {record['entry']:.8g}\\n"
+        f"نتیجه: {detail}\\n"
+        f"قیمت هدف ۱: {record['target1']:.8g} | هدف ۲: {record['target2']:.8g}\\n"
+        "یادآوری: نتیجه بر اساس کندل OHLC فید عمومی است؛ سود خالص حساب، کارمزد و لغزش قیمت محاسبه نشده است."
+    )
+
+
+def update_signal_history(history: dict, new_signals: list[dict]) -> None:
+    records = history.setdefault("records", [])
+    now_ms = int(time.time() * 1000)
+    # Check each open alert against completed 5-minute candles since its entry.
+    for record in records:
+        if record.get("status") != "OPEN":
+            continue
+        if now_ms - int(record["opened_at_ms"]) > 24 * 60 * 60 * 1000:
+            record["status"] = "EXPIRED"
+            record["closed_at"] = datetime.now(timezone.utc).isoformat()
+            record["outcome_note"] = "پس از ۲۴ ساعت بدون برخورد تأییدشده به هدف یا حد ضرر منقضی شد"
+            continue
+        try:
+            bars = tracking_bars(record)
+            outcome = evaluate_open_record(record, bars)
+            if outcome:
+                status, detail = outcome
+                record["status"] = status
+                record["closed_at"] = datetime.now(timezone.utc).isoformat()
+                record["outcome_note"] = detail
+                telegram_send(outcome_message(record, status, detail))
+        except Exception as exc:
+            print(f"Outcome check failed for {record.get('market')} {record.get('symbol')}: {str(exc)[:180]}")
+
+    existing_ids = {r.get("signal_id") for r in records}
+    for signal in new_signals:
+        signal_id = f"{signal['market']}:{signal['symbol']}:{signal['signal']}:{signal['candle_time']}"
+        if signal_id in existing_ids:
+            continue
+        opened_at_ms = int(signal["candle_time"]) + 60 * 60 * 1000
+        records.append({
+            "signal_id": signal_id,
+            "market": signal["market"],
+            "symbol": signal["symbol"],
+            "side": signal["signal"],
+            "entry": float(signal["entry"]),
+            "stop_loss": float(signal["stop_loss"]),
+            "target1": float(signal["target1"]),
+            "target2": float(signal["target2"]),
+            "opened_at_ms": opened_at_ms,
+            "opened_at": datetime.fromtimestamp(opened_at_ms / 1000, timezone.utc).isoformat(),
+            "status": "OPEN",
+            "quality_score": signal.get("quality_score")
+        })
+        existing_ids.add(signal_id)
+    # Bound repository history growth while retaining recent closed outcomes.
+    if len(records) > 2000:
+        history["records"] = records[-2000:]
+
+
 def main() -> None:
     results, errors = [], []
     try:
@@ -436,8 +573,6 @@ def main() -> None:
         "disclaimer": "امتیاز کیفیت، امتیاز هم‌گرایی قواعد است و احتمال برد نیست؛ داده حجم فیدها ممکن است قابل‌مقایسه نباشد؛ هیچ سفارش یا معامله‌ای ارسال نشده است."
     }
     os.makedirs("data", exist_ok=True)
-    with open("data/latest.json", "w", encoding="utf-8") as handle:
-        json.dump(payload, handle, ensure_ascii=False, indent=2)
 
     try:
         with open(STATE_PATH, "r", encoding="utf-8") as handle:
@@ -453,16 +588,26 @@ def main() -> None:
             reverse=True
         )[:10]
     }
+    sent_signals = []
     for signal in results:
         key = signal["market"] + ":" + signal["symbol"]
         direction = signal["signal"] + ":" + signal.get("tier", "NONE")
         old_direction = previous.get(key, "NEUTRAL")
         if direction.startswith(("BUY:", "SELL:")) and direction != old_direction:
-            # Keep all opportunities in latest.json, but avoid flooding Telegram on first scan.
-            if key not in notify_keys or telegram_send(signal_message(signal)):
+            # Only mark a signal as notified and track it after Telegram confirms delivery.
+            if key in notify_keys and telegram_send(signal_message(signal)):
                 current[key] = direction
+                sent_signals.append(signal)
         elif direction.startswith("NEUTRAL:"):
             current[key] = "NEUTRAL"
+
+    history = load_signal_history()
+    update_signal_history(history, sent_signals)
+    save_signal_history(history)
+    payload["performance"] = performance_summary(history.get("records", []))
+    payload["performance"]["note"] = "آمار فقط مربوط به سیگنال‌های ارسالی ربات است؛ سود خالص حساب معاملاتی نیست."
+    with open("data/latest.json", "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
     with open(STATE_PATH, "w", encoding="utf-8") as handle:
         json.dump(current, handle, ensure_ascii=False, indent=2)
 
