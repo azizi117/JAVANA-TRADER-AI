@@ -209,6 +209,24 @@ def indicators(bars: list[dict]) -> dict:
     volume_ratio = volumes[-1] / max(volume_avg, 1e-12)
     rsi = rsi_wilder(closes)
     close = closes[-1]
+    # Bollinger Bands (20, 2) and stochastic oscillator (14, 3).
+    bb_window = closes[-20:]
+    bb_mid = sum(bb_window) / 20
+    bb_std = math.sqrt(sum((x - bb_mid) ** 2 for x in bb_window) / 20)
+    bb_upper, bb_lower = bb_mid + 2 * bb_std, bb_mid - 2 * bb_std
+    stoch_values = []
+    for i in range(max(13, len(bars) - 8), len(bars)):
+        lo, hi = min(lows[i - 13:i + 1]), max(highs[i - 13:i + 1])
+        stoch_values.append(100 * (closes[i] - lo) / max(hi - lo, 1e-12))
+    stoch_k = stoch_values[-1]
+    stoch_d = sum(stoch_values[-3:]) / min(3, len(stoch_values))
+    prev_open, prev_close = bars[-2]["open"], bars[-2]["close"]
+    bullish_engulfing = (close > bars[-1]["open"] and prev_close < prev_open
+                         and bars[-1]["open"] <= prev_close and close >= prev_open)
+    bearish_engulfing = (close < bars[-1]["open"] and prev_close > prev_open
+                         and bars[-1]["open"] >= prev_close and close <= prev_open)
+    bullish_ema_pullback = lows[-1] <= e20[-1] and close > e20[-1] and close > bars[-1]["open"]
+    bearish_ema_pullback = highs[-1] >= e20[-1] and close < e20[-1] and close < bars[-1]["open"]
     recent_highs, recent_lows = highs[-51:-1], lows[-51:-1]
     resistance = max(recent_highs)
     support = min(recent_lows)
@@ -219,6 +237,10 @@ def indicators(bars: list[dict]) -> dict:
     return {
         "price": close, "close_24h_ago": closes[-25], "ema20": e20[-1], "ema50": e50[-1], "ema200": e200[-1],
         "rsi": rsi, "macd_hist": macd_hist, "atr": atr, "atr_pct": atr / close * 100,
+        "bb_upper": bb_upper, "bb_lower": bb_lower, "bb_mid": bb_mid,
+        "stoch_k": stoch_k, "stoch_d": stoch_d,
+        "bullish_engulfing": bullish_engulfing, "bearish_engulfing": bearish_engulfing,
+        "bullish_ema_pullback": bullish_ema_pullback, "bearish_ema_pullback": bearish_ema_pullback,
         "adx_proxy": dx, "plus_di": plus_di, "minus_di": minus_di,
         "volume_ratio": volume_ratio, "candle_time": bars[-1]["time"],
         "previous_high": max(highs[-21:-1]), "previous_low": min(lows[-21:-1]),
@@ -261,6 +283,24 @@ def score_timeframe(m: dict) -> tuple[int, int, list[str], list[str]]:
         buy += 1; buy_reasons.append("شکست سقف ۲۰ کندل")
     if m["close"] < m["previous_low"]:
         sell += 1; sell_reasons.append("شکست کف ۲۰ کندل")
+    # Additional independent setups: Bollinger breakout, stochastic turn,
+    # engulfing candle, and EMA20 pullback continuation.
+    if m["close"] > m["bb_upper"] and m["volume_ratio"] >= 1.1:
+        buy += 1; buy_reasons.append("شکست باند بالایی بولینگر با حجم")
+    elif m["close"] < m["bb_lower"] and m["volume_ratio"] >= 1.1:
+        sell += 1; sell_reasons.append("شکست باند پایینی بولینگر با حجم")
+    if m["stoch_k"] > m["stoch_d"] and m["stoch_k"] < 35:
+        buy += 1; buy_reasons.append("تقاطع صعودی استوکاستیک در ناحیه پایین")
+    elif m["stoch_k"] < m["stoch_d"] and m["stoch_k"] > 65:
+        sell += 1; sell_reasons.append("تقاطع نزولی استوکاستیک در ناحیه بالا")
+    if m["bullish_engulfing"]:
+        buy += 1; buy_reasons.append("الگوی کندلی پوشای صعودی")
+    if m["bearish_engulfing"]:
+        sell += 1; sell_reasons.append("الگوی کندلی پوشای نزولی")
+    if m["bullish_ema_pullback"]:
+        buy += 1; buy_reasons.append("پولبک صعودی به EMA20")
+    if m["bearish_ema_pullback"]:
+        sell += 1; sell_reasons.append("پولبک نزولی به EMA20")
     return buy, sell, buy_reasons, sell_reasons
 
 
@@ -391,6 +431,12 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
         "quality_method": "rule-based confluence score; not win probability",
         "quality_components": {"direction_edge": direction_edge, "higher_timeframe_alignment": higher_edge if side == "BUY" else -higher_edge if side == "SELL" else 0, "middle_timeframe_alignment": middle_edge if side == "BUY" else -middle_edge if side == "SELL" else 0, "fast_timeframe_counter_pressure": fast_penalty},
         "buy_score": primary_buy, "sell_score": primary_sell,
+        "strategy_signals": {
+            "bollinger_breakout": "BUY" if m["close"] > m["bb_upper"] and m["volume_ratio"] >= 1.1 else "SELL" if m["close"] < m["bb_lower"] and m["volume_ratio"] >= 1.1 else "NONE",
+            "stochastic": "BUY" if m["stoch_k"] > m["stoch_d"] and m["stoch_k"] < 35 else "SELL" if m["stoch_k"] < m["stoch_d"] and m["stoch_k"] > 65 else "NONE",
+            "engulfing": "BUY" if m["bullish_engulfing"] else "SELL" if m["bearish_engulfing"] else "NONE",
+            "ema20_pullback": "BUY" if m["bullish_ema_pullback"] else "SELL" if m["bearish_ema_pullback"] else "NONE"
+        },
         "entry": entry, "stop_loss": stop, "target1": target1, "target2": target2,
         "risk_reward_1": 1.5, "risk_reward_2": 2.5,
         "risk_template": risk_template(entry, stop, target1, target2),
