@@ -42,6 +42,48 @@
       "opened_at": "2026-12-29T20:00:00+00:00",
       "status": "OPEN",
       "quality_score": 95
+    },
+    {
+      "signal_id": "TOOBIT_FUTURES:1000BONK-SWAP-USDT:SELL:1798570800000",
+      "market": "TOOBIT_FUTURES",
+      "symbol": "1000BONK-SWAP-USDT",
+      "side": "SELL",
+      "entry": 0.001864,
+      "stop_loss": 0.001899357142857143,
+      "target1": 0.0018109642857142858,
+      "target2": 0.0017756071428571428,
+      "opened_at_ms": 1798574400000,
+      "opened_at": "2026-12-29T20:00:00+00:00",
+      "status": "OPEN",
+      "quality_score": 95
+    },
+    {
+      "signal_id": "TOOBIT_FUTURES:1000FLOKI-SWAP-USDT:SELL:1798570800000",
+      "market": "TOOBIT_FUTURES",
+      "symbol": "1000FLOKI-SWAP-USDT",
+      "side": "SELL",
+      "entry": 0.01443,
+      "stop_loss": 0.014638928571428572,
+      "target1": 0.014116607142857143,
+      "target2": 0.013907678571428573,
+      "opened_at_ms": 1798574400000,
+      "opened_at": "2026-12-29T20:00:00+00:00",
+      "status": "OPEN",
+      "quality_score": 95
+    },
+    {
+      "signal_id": "TOOBIT_FUTURES:1000SHIB-SWAP-USDT:SELL:1798570800000",
+      "market": "TOOBIT_FUTURES",
+      "symbol": "1000SHIB-SWAP-USDT",
+      "side": "SELL",
+      "entry": 0.003035,
+      "stop_loss": 0.003076785714285714,
+      "target1": 0.0029723214285714283,
+      "target2": 0.002930535714285714,
+      "opened_at_ms": 1798574400000,
+      "opened_at": "2026-12-29T20:00:00+00:00",
+      "status": "OPEN",
+      "quality_score": 95
     }
   ]
 }
