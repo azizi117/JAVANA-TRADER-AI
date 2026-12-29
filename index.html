@@ -37,11 +37,11 @@
 <div class="section" id="liveSignals"><h2>جستجوی هوشمند بهترین سیگنال</h2><small>تحلیل زنده · بدون معامله خودکار</small></div>
 <section class="card" id="signalFinder" style="border-color:#72572f">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-  <div><div class="eyebrow">LIVE MARKET SCANNER</div><h2 style="font-size:18px;margin:8px 0">پیدا کردن بهترین موقعیت خرید یا فروش</h2><div class="sub">۵ رمزارز + ۵ جفت‌ارز فارکس · تایم‌فریم ۱۵ دقیقه و تأیید روند یک‌ساعته</div></div>
+  <div><div class="eyebrow">LIVE MARKET SCANNER</div><h2 style="font-size:18px;margin:8px 0">پیدا کردن بهترین موقعیت خرید یا فروش</h2><div class="sub">۵ رمزارز + ۵ جفت‌ارز فارکس · چنداستراتژی پرایس‌اکشن و تأیید روند یک‌ساعته</div></div>
   <button id="searchSignalBtn" onclick="searchBestSignal()" style="border:0;border-radius:12px;padding:13px 20px;background:linear-gradient(135deg,#f0cb82,#b77b2d);color:#17120a;font-weight:bold;font-size:13px">⌕ جستجوی سیگنال</button>
  </div>
  <div id="signalStatus" class="sub" style="margin-top:14px">برای شروع، دکمهٔ جستجوی سیگنال را بزن. نتیجه معمولاً در چند ثانیه آماده می‌شود و حداکثر ۱۰ ثانیه منتظر داده می‌ماند.</div>
- <div id="signalResult" style="margin-top:14px"></div>
+ <div id="signalResult" style="margin-top:14px"></div><div class="sub" style="margin-top:12px;line-height:2">استراتژی‌های بررسی‌شده: <b>ساختار بازار BOS/CHOCH</b> · <b>شکار نقدینگی و شکست جعلی</b> · <b>پوشای کندلی</b> · <b>FVG</b> · <b>واگرایی RSI</b> · <b>پولبک EMA</b> · <b>VWAP</b> · حمایت و مقاومت · EMA/RSI/MACD/ATR و حجم. سیگنال فقط با حداقل دو تأیید پرایس‌اکشن و هم‌جهتی روند یک‌ساعته نمایش داده می‌شود.</div>
  <div class="sub" style="margin-top:12px;line-height:1.9">این ابزار فقط دادهٔ عمومی بازار را تحلیل می‌کند؛ سیگنال تضمین سود نیست و سفارش خرید یا فروش ارسال نمی‌کند. اگر داده کامل یا هم‌جهت نباشد، نتیجه «بدون ورود» خواهد بود.</div>
 </section>
 <div class="section" id="ai"><h2>مرکز هوش مصنوعی</h2><small>وضعیت واقعی اجزای فعلی پروژه</small></div>
@@ -136,7 +136,35 @@ function metrics(raw){
  if(hist.at(-1)>prevHist&&hist.at(-1)>0){buy++;whyBuy.push('شتاب MACD رو به افزایش')}
  if(hist.at(-1)<prevHist&&hist.at(-1)<0){sell++;whySell.push('شتاب نزولی MACD')}
  if(volRatio>=1.15){if(buy>sell){buy++;whyBuy.push('حجم بالاتر از میانگین')}else if(sell>buy){sell++;whySell.push('حجم بالاتر از میانگین')}}
- return {price:last,ema20:e20.at(-1),ema50:e50.at(-1),rsi,atr,volRatio,floor,ceiling,nearFloor,nearCeiling,bullReject,bearReject,breakUp,breakDown,buy,sell,trend,whyBuy,whySell};
+ const lastIdx=bars.length-1, prevBar=bars[lastIdx-1], thirdBar=bars[lastIdx-2], recentBars=bars.slice(-21,-1);
+ const recentHigh=Math.max(...recentBars.map(x=>x.h)),recentLow=Math.min(...recentBars.map(x=>x.l));
+ const swingHighs=[],swingLows=[];
+ for(let i=Math.max(2,bars.length-32);i<bars.length-2;i++){
+  if(bars[i].h>bars[i-1].h&&bars[i].h>bars[i-2].h&&bars[i].h>bars[i+1].h&&bars[i].h>bars[i+2].h)swingHighs.push(bars[i].h);
+  if(bars[i].l<bars[i-1].l&&bars[i].l<bars[i-2].l&&bars[i].l<bars[i+1].l&&bars[i].l<bars[i+2].l)swingLows.push(bars[i].l);
+ }
+ const lastSwingHigh=swingHighs.at(-1)??recentHigh,lastSwingLow=swingLows.at(-1)??recentLow;
+ const bosUp=last>lastSwingHigh&&prevClose<=lastSwingHigh,bosDown=last<lastSwingLow&&prevClose>=lastSwingLow;
+ const chochUp=trend==='SELL'&&bosUp,chochDown=trend==='BUY'&&bosDown;
+ const sweepUp=lastBar.l<recentLow&&lastBar.c>recentLow,sweepDown=lastBar.h>recentHigh&&lastBar.c<recentHigh;
+ const prevBull=prevBar.c>prevBar.o,prevBear=prevBar.c<prevBar.o,curBull=lastBar.c>lastBar.o,curBear=lastBar.c<lastBar.o;
+ const engulfBull=prevBear&&curBull&&lastBar.o<=prevBar.c&&lastBar.c>=prevBar.o;
+ const engulfBear=prevBull&&curBear&&lastBar.o>=prevBar.c&&lastBar.c<=prevBar.o;
+ const fvgBull=lastBar.l>thirdBar.h,fvgBear=lastBar.h<thirdBar.l;
+ const rsiAt=i=>{let up=0,dn=0;for(let j=i-13;j<=i;j++){const d=c[j]-c[j-1];up+=Math.max(0,d);dn+=Math.max(0,-d)}return dn===0?100:100-100/(1+(up/14)/(dn/14))};
+ const rsiNow=rsiAt(lastIdx),rsiOld=rsiAt(lastIdx-6);
+ const bullDiv=lastBar.l<Math.min(...bars.slice(-8,-2).map(x=>x.l))&&rsiNow>rsiOld+3;
+ const bearDiv=lastBar.h>Math.max(...bars.slice(-8,-2).map(x=>x.h))&&rsiNow<rsiOld-3;
+ const vwapBars=bars.slice(-20),vwapDen=vwapBars.reduce((z,x)=>z+x.v,0),vwap=vwapDen?vwapBars.reduce((z,x)=>z+((x.h+x.l+x.c)/3)*x.v,0)/vwapDen:last;
+ const aboveVwap=last>vwap,belowVwap=last<vwap;
+ const pullbackBull=trend==='BUY'&&lastBar.l<=e20.at(-1)+atr*.2&&last>e20.at(-1);
+ const pullbackBear=trend==='SELL'&&lastBar.h>=e20.at(-1)-atr*.2&&last<e20.at(-1);
+ const buyFlags=[bosUp,chochUp,sweepUp,engulfBull,fvgBull,bullDiv,pullbackBull,aboveVwap],sellFlags=[bosDown,chochDown,sweepDown,engulfBear,fvgBear,bearDiv,pullbackBear,belowVwap];
+ const buyWeights=[2,2,3,1,1,2,1,1],sellWeights=[2,2,3,1,1,2,1,1];
+ const pro={bosUp,bosDown,chochUp,chochDown,sweepUp,sweepDown,engulfBull,engulfBear,fvgBull,fvgBear,bullDiv,bearDiv,pullbackBull,pullbackBear,aboveVwap,belowVwap,vwap,buyConfirmations:buyFlags.filter(Boolean).length,sellConfirmations:sellFlags.filter(Boolean).length,buyScore:buyFlags.reduce((z,x,i)=>z+(x?buyWeights[i]:0),0),sellScore:sellFlags.reduce((z,x,i)=>z+(x?sellWeights[i]:0),0)};
+ pro.buyReasons=[bosUp?'شکست ساختار صعودی (BOS)':null,chochUp?'تغییر کاراکتر صعودی (CHOCH)':null,sweepUp?'جمع‌آوری نقدینگی زیر کف':null,engulfBull?'الگوی پوشای صعودی':null,fvgBull?'شکاف ارزش منصفانه صعودی (FVG)':null,bullDiv?'واگرایی مثبت RSI':null,pullbackBull?'پولبک به EMA20':null,aboveVwap?'قیمت بالای VWAP':null].filter(Boolean);
+ pro.sellReasons=[bosDown?'شکست ساختار نزولی (BOS)':null,chochDown?'تغییر کاراکتر نزولی (CHOCH)':null,sweepDown?'جمع‌آوری نقدینگی بالای سقف':null,engulfBear?'الگوی پوشای نزولی':null,fvgBear?'شکاف ارزش منصفانه نزولی (FVG)':null,bearDiv?'واگرایی منفی RSI':null,pullbackBear?'پولبک به EMA20':null,belowVwap?'قیمت پایین VWAP':null].filter(Boolean);
+ return {price:last,ema20:e20.at(-1),ema50:e50.at(-1),rsi,atr,volRatio,floor,ceiling,nearFloor,nearCeiling,bullReject,bearReject,breakUp,breakDown,buy,sell,trend,whyBuy,whySell,pro};
 }
 const WATCH=[['BTCUSDT','BTC / USDT','CRYPTO'],['ETHUSDT','ETH / USDT','CRYPTO'],['SOLUSDT','SOL / USDT','CRYPTO'],['BNBUSDT','BNB / USDT','CRYPTO'],['XRPUSDT','XRP / USDT','CRYPTO'],['EURUSD','EUR / USD','FOREX'],['GBPUSD','GBP / USD','FOREX'],['USDJPY','USD / JPY','FOREX'],['AUDUSD','AUD / USD','FOREX'],['USDCHF','USD / CHF','FOREX']];
 function money(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n<1?6:2})}
@@ -164,11 +192,13 @@ async function searchBestSignal(){
    if(!p['15m']||!p['1h'])continue;
    const m=p['15m'],h=p['1h'];
    for(const side of ['BUY','SELL']){
-    const score=m[side.toLowerCase()]+(h.trend===side?2:h.trend==='FLAT'?0:-2);
     const aligned=h.trend===side;
-    const levelConfirmed=side==='BUY'?(m.nearFloor||m.bullReject||m.breakUp):(m.nearCeiling||m.bearReject||m.breakDown);
-    if(score>=5&&aligned&&levelConfirmed&&m.rsi>25&&m.rsi<75&&m.atr>0){
-     candidates.push({symbol,name:p.name,side,score,m,h,confidence:Math.min(90,Math.round(score/9*100))});
+    const proScore=side==='BUY'?m.pro.buyScore:m.pro.sellScore;
+    const confirmations=side==='BUY'?m.pro.buyConfirmations:m.pro.sellConfirmations;
+    const levelConfirmed=side==='BUY'?(m.nearFloor||m.bullReject||m.breakUp||m.pro.sweepUp||m.pro.bosUp):(m.nearCeiling||m.bearReject||m.breakDown||m.pro.sweepDown||m.pro.bosDown);
+    const score=m[side.toLowerCase()]+(aligned?2:0)+proScore;
+    if(score>=8&&aligned&&confirmations>=2&&levelConfirmed&&m.rsi>25&&m.rsi<75&&m.atr>0){
+     candidates.push({symbol,name:p.name,side,score,m,h,confirmations,proReasons:side==='BUY'?m.pro.buyReasons:m.pro.sellReasons});
     }
    }
   }
@@ -182,7 +212,7 @@ async function searchBestSignal(){
    const m=best.m,entry=m.price,sl=best.side==='BUY'?entry-1.5*m.atr:entry+1.5*m.atr,tp1=best.side==='BUY'?entry+2*m.atr:entry-2*m.atr,tp2=best.side==='BUY'?entry+3*m.atr:entry-3*m.atr;
    const direction=best.side==='BUY'?'خرید (BUY)':'فروش (SELL)',klass=best.side==='BUY'?'signal-buy':'signal-sell';
    status.textContent='بهترین موقعیت از میان '+Object.keys(bySymbol).length+' نماد · تحلیل در '+elapsed+' ثانیه';
-   result.innerHTML='<div class="card" style="border-color:'+(best.side==='BUY'?'#23694e':'#713b45')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><div class="sub">بهترین فرصت شناسایی‌شده</div><h2 style="font-size:22px;margin:7px 0">'+best.name+'</h2></div><span class="signal-action '+klass+'">'+direction+'</span></div><div class="signal-grid"><div class="signal-metric"><small>قیمت ورود پیشنهادی</small><strong>'+money(entry)+'</strong></div><div class="signal-metric"><small>حد ضرر محاسباتی</small><strong>'+money(sl)+'</strong></div><div class="signal-metric"><small>هدف اول · TP1</small><strong>'+money(tp1)+'</strong></div><div class="signal-metric"><small>هدف دوم · TP2</small><strong>'+money(tp2)+'</strong></div><div class="signal-metric"><small>RSI · ۱۵ دقیقه</small><strong>'+m.rsi.toFixed(1)+'</strong></div><div class="signal-metric"><small>امتیاز الگوریتم</small><strong>'+best.score+'/9</strong></div><div class="signal-metric"><small>تأیید روند ۱ساعته</small><strong class="up">هم‌جهت</strong></div><div class="signal-metric"><small>ATR · ۱۵ دقیقه</small><strong>'+money(m.atr)+'</strong></div><div class="signal-metric"><small>کف حمایتی اخیر</small><strong>'+money(m.floor)+'</strong></div><div class="signal-metric"><small>سقف مقاومتی اخیر</small><strong>'+money(m.ceiling)+'</strong></div></div><div class="signal-reason"><b>دلایل:</b> '+(best.side==='BUY'?m.whyBuy:m.whySell).join(' · ')+'؛ تأیید کف/سقف: '+(best.side==='BUY'?(m.bullReject?'واکنش صعودی به کف':m.breakUp?'شکست سقف':'نزدیکی به کف حمایتی'):(m.bearReject?'واکنش نزولی به سقف':m.breakDown?'شکست کف':'نزدیکی به سقف مقاومتی'))+'؛ روند یک‌ساعته نیز '+(best.side==='BUY'?'صعودی':'نزولی')+' است.</div><div class="sub" style="margin-top:10px">امتیاز، سنجهٔ داخلی هم‌جهتی اندیکاتورهاست و احتمال برد نیست. قیمت ورود و سطوح صرفاً برآورد تحلیلی‌اند؛ پیش از هر تصمیم، اسپرد و شرایط لحظه‌ای را بررسی کن.</div></div>';
+   result.innerHTML='<div class="card" style="border-color:'+(best.side==='BUY'?'#23694e':'#713b45')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><div class="sub">بهترین فرصت شناسایی‌شده</div><h2 style="font-size:22px;margin:7px 0">'+best.name+'</h2></div><span class="signal-action '+klass+'">'+direction+'</span></div><div class="signal-grid"><div class="signal-metric"><small>قیمت ورود پیشنهادی</small><strong>'+money(entry)+'</strong></div><div class="signal-metric"><small>حد ضرر محاسباتی</small><strong>'+money(sl)+'</strong></div><div class="signal-metric"><small>هدف اول · TP1</small><strong>'+money(tp1)+'</strong></div><div class="signal-metric"><small>هدف دوم · TP2</small><strong>'+money(tp2)+'</strong></div><div class="signal-metric"><small>RSI · ۱۵ دقیقه</small><strong>'+m.rsi.toFixed(1)+'</strong></div><div class="signal-metric"><small>امتیاز اجماع چنداستراتژی</small><strong>'+best.score+'</strong></div><div class="signal-metric"><small>تأیید روند ۱ساعته</small><strong class="up">هم‌جهت</strong></div><div class="signal-metric"><small>ATR · ۱۵ دقیقه</small><strong>'+money(m.atr)+'</strong></div><div class="signal-metric"><small>کف حمایتی اخیر</small><strong>'+money(m.floor)+'</strong></div><div class="signal-metric"><small>سقف مقاومتی اخیر</small><strong>'+money(m.ceiling)+'</strong></div></div><div class="signal-reason"><b>دلایل:</b> '+(best.side==='BUY'?m.whyBuy:m.whySell).concat(best.proReasons).join(' · ')+'؛ تأیید کف/سقف: '+(best.side==='BUY'?(m.bullReject?'واکنش صعودی به کف':m.breakUp?'شکست سقف':'نزدیکی به کف حمایتی'):(m.bearReject?'واکنش نزولی به سقف':m.breakDown?'شکست کف':'نزدیکی به سقف مقاومتی'))+'؛ روند یک‌ساعته نیز '+(best.side==='BUY'?'صعودی':'نزولی')+' است.</div><div class="sub" style="margin-top:10px">امتیاز، سنجهٔ داخلی هم‌جهتی اندیکاتورهاست و احتمال برد نیست. قیمت ورود و سطوح صرفاً برآورد تحلیلی‌اند؛ پیش از هر تصمیم، اسپرد و شرایط لحظه‌ای را بررسی کن.</div></div>';
   }
   if(good.length<20){const fails=settled.filter(x=>x.status==='rejected').length;status.textContent+=' · '+fails+' درخواست ناموفق'}
  }catch(e){
@@ -198,13 +228,8 @@ const DEMO_KEY_SLOT='javana_trader_demo_key_v1';
 const demoKey=()=>{try{return localStorage.getItem(DEMO_KEY_SLOT)||''}catch(e){return ''}};
 const demoHeaders=()=>({'Content-Type':'application/json','X-Demo-Key':demoKey()});
 async function demoRequest(path,opts={}){const r=await fetch(DEMO_API+path,{...opts,headers:{...demoHeaders(),...(opts.headers||{})}});let d={};if(r.status!==204){try{d=await r.json()}catch(e){}}if(!r.ok)throw Error(d.message||d.error||('خطای سرور '+r.status));return d}
-function demoMoney(n){return '
- $('brainState').textContent='حالت تحلیل دستی فعال است';
- $('brainConsensus').textContent='برای یافتن فرصت، جستجوی سیگنال را بزن';
- $('brainExplain').textContent='موتور جستجو ۵ رمزارز و ۵ جفت‌ارز فارکس را در تایم‌فریم ۱۵ دقیقه بررسی و روند یک‌ساعته را برای تأیید استفاده می‌کند. معامله خودکار غیرفعال است.';
-}
-loadPrices();loadForexPrices();setInterval(loadPrices,5000);setInterval(loadForexPrices,5000);setInterval(()=>{if(demoKey())refreshDemo()},10000);draw();window.addEventListener('resize',draw);
-</script></body></html>+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function demoMoney(n){return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+
 async function createDemoAccount(){const b=$('createDemoBtn');b.disabled=true;try{if(demoKey()){await refreshDemo();$('demoStatus').textContent='حساب دمو قبلی در همین مرورگر بازیابی شد.';return}const r=await fetch(DEMO_API+'/accounts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({balance:10000,leverage:100,stopOutLevel:50,name:'JAVANA personal demo'})});const d=await r.json();if(!r.ok)throw Error(d.message||'ساخت حساب دمو ناموفق بود');if(!d.accountKey)throw Error('کلید حساب از سرویس دریافت نشد');localStorage.setItem(DEMO_KEY_SLOT,d.accountKey);$('demoStatus').textContent='حساب دمو ساخته شد؛ موجودی مجازی ۱۰٬۰۰۰ دلار و اهرم ۱:۱۰۰. کلید حساب در همین مرورگر ذخیره شد.';await refreshDemo()}catch(e){$('demoStatus').textContent='خطا: '+e.message}finally{b.disabled=false}}
 async function refreshDemo(){if(!demoKey()){$('demoStatus').textContent='ابتدا حساب دمو را بساز.';return}try{const [a,p]=await Promise.all([demoRequest('/account'),demoRequest('/positions')]);const x=a.account||a;$('demoBalance').textContent=demoMoney(x.balance);$('demoEquity').textContent=demoMoney(x.equity);$('demoFloating').textContent=demoMoney(x.floatingProfit);$('demoFloating').className=x.floatingProfit>=0?'up':'down';$('demoFreeMargin').textContent=demoMoney(x.freeMargin);$('createDemoBtn').textContent='حساب دمو فعال است';$('demoStatus').textContent='حساب متصل · اهرم ۱:'+x.leverage+' · معاملات باز: '+(x.openPositions||0);const list=Array.isArray(p)?p:(p.positions||[]);$('positionsBody').innerHTML=list.map(z=>'<tr><td>'+z.symbol+'</td><td class="'+(z.side==='buy'?'up':'down')+'">'+(z.side==='buy'?'خرید':'فروش')+'</td><td>'+z.volume+'</td><td>'+Number(z.openPrice).toLocaleString('en-US')+'</td><td>'+Number(z.currentPrice).toLocaleString('en-US')+'</td><td class="'+(z.profit>=0?'up':'down')+'">'+demoMoney(z.profit)+'</td><td><button class="close-demo" onclick="closeDemoPosition('+Number(z.id)+')">بستن</button></td></tr>').join('')||'<tr><td class="empty" colspan="7">معامله بازی وجود ندارد.</td></tr>'}catch(e){$('demoStatus').textContent='خطا در دریافت حساب: '+e.message+' · اگر کلید معتبر نیست، حساب جدید بساز.'}}
 async function placeDemoOrder(side){if(!demoKey()){await createDemoAccount();if(!demoKey())return}const symbol=$('demoSymbol').value,volume=Number($('demoVolume').value),sl=Number($('demoSL').value),tp=Number($('demoTP').value);if(!Number.isFinite(volume)||volume<=0){$('demoStatus').textContent='حجم لات معتبر وارد کن.';return}const body={symbol,side,volume,comment:'JAVANA demo only'};if(sl>0)body.stopLoss=sl;if(tp>0)body.takeProfit=tp;try{$('demoStatus').textContent='در حال ثبت سفارش آزمایشی…';const d=await demoRequest('/orders',{method:'POST',body:JSON.stringify(body)});$('demoStatus').textContent='سفارش دمو ثبت شد · '+symbol+' · '+(side==='buy'?'خرید':'فروش')+' · قیمت ورود '+(d.position?.openPrice??'در انتظار اجرا');await refreshDemo()}catch(e){$('demoStatus').textContent='سفارش رد شد: '+e.message}}
