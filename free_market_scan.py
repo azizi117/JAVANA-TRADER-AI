@@ -593,10 +593,16 @@ def main() -> None:
             reverse=True
         )[:10]
     }
-    sent_signals = []
-    last_signal_sent_at = None
-    sent_count = 0
-    # Prioritize the strongest signals and space channel posts by at least five minutes.
+    # Queue new alerts for a dedicated 5-minute Telegram delivery workflow.
+    queue_path = "data/telegram_queue.json"
+    try:
+        with open(queue_path, "r", encoding="utf-8") as handle:
+            queue_data = json.load(handle)
+        if not isinstance(queue_data, dict) or not isinstance(queue_data.get("items"), list):
+            queue_data = {"version": 1, "items": []}
+    except (FileNotFoundError, json.JSONDecodeError):
+        queue_data = {"version": 1, "items": []}
+    queued_ids = {item.get("signal_id") for item in queue_data["items"]}
     candidates = sorted(
         (x for x in results if x["signal"] in ("BUY", "SELL")
          and x["market"] + ":" + x["symbol"] in notify_keys
@@ -604,21 +610,24 @@ def main() -> None:
         key=lambda x: (x.get("quality_score", 0), x.get("tier") == "STRONG"),
         reverse=True
     )
+    queued_signals = []
     for signal in candidates:
-        if sent_count >= 6:
-            break
-        if last_signal_sent_at is not None:
-            wait_seconds = 300 - (time.time() - last_signal_sent_at)
-            if wait_seconds > 0:
-                print(f"Rate limit: waiting {wait_seconds:.0f}s before next Telegram signal.")
-                time.sleep(wait_seconds)
+        signal_id = f"{signal['market']}:{signal['symbol']}:{signal['signal']}:{signal['candle_time']}"
+        if signal_id in queued_ids:
+            continue
+        queue_data["items"].append({
+            "signal_id": signal_id,
+            "queued_at": datetime.now(timezone.utc).isoformat(),
+            "signal": signal
+        })
+        queued_ids.add(signal_id)
         key = signal["market"] + ":" + signal["symbol"]
-        direction = signal["signal"] + ":" + signal.get("tier", "NONE")
-        if telegram_send(signal_message(signal)):
-            current[key] = direction
-            sent_signals.append(signal)
-            sent_count += 1
-            last_signal_sent_at = time.time()
+        current[key] = signal["signal"] + ":" + signal.get("tier", "NONE")
+        queued_signals.append(signal)
+    # Keep the queue bounded while preserving FIFO order.
+    queue_data["items"] = queue_data["items"][:500]
+    with open(queue_path, "w", encoding="utf-8") as handle:
+        json.dump(queue_data, handle, ensure_ascii=False, indent=2)
 
     for signal in results:
         key = signal["market"] + ":" + signal["symbol"]
@@ -626,7 +635,7 @@ def main() -> None:
             current[key] = "NEUTRAL"
 
     history = load_signal_history()
-    update_signal_history(history, sent_signals)
+    update_signal_history(history, queued_signals)
     save_signal_history(history)
     payload["performance"] = performance_summary(history.get("records", []))
     payload["performance"]["note"] = "آمار فقط مربوط به سیگنال‌های ارسالی ربات است؛ سود خالص حساب معاملاتی نیست."
