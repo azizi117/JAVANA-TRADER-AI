@@ -91,49 +91,98 @@ def create_signal_chart(signal: dict, output_path: str) -> None:
 
 
 def telegram_send_photo(signal: dict, photo_path: str) -> bool:
+    """Try chart delivery first; fall back to a plain text signal if Telegram rejects the photo."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     if not token:
         print("Telegram skipped: TELEGRAM_BOT_TOKEN secret is not configured.")
         return False
-    boundary = "----Javana" + uuid.uuid4().hex
+
     caption = signal_message(signal)
-    fields = {
+    boundary = "----Javana" + uuid.uuid4().hex
+    chunks = []
+    for key, value in {
         "chat_id": TELEGRAM_CHAT_ID,
         "caption": caption[:1024],
-    }
-    chunks = []
-    for key, value in fields.items():
+    }.items():
         chunks.extend([
-            f"--{boundary}\r\n".encode(),
-            f'Content-Disposition: form-data; name="{key}"\r\n\r\n'.encode(),
-            str(value).encode("utf-8") + b"\r\n",
+            f"--{boundary}\\r\\n".encode(),
+            f'Content-Disposition: form-data; name="{key}"\\r\\n\\r\\n'.encode(),
+            str(value).encode("utf-8") + b"\\r\\n",
         ])
     with open(photo_path, "rb") as photo:
         chunks.extend([
-            f"--{boundary}\r\n".encode(),
-            b'Content-Disposition: form-data; name="photo"; filename="javana-signal.png"\r\n',
-            b"Content-Type: image/png\r\n\r\n",
+            f"--{boundary}\\r\\n".encode(),
+            b'Content-Disposition: form-data; name="photo"; filename="javana-signal.png"\\r\\n',
+            b"Content-Type: image/png\\r\\n\\r\\n",
             photo.read(),
-            b"\r\n",
+            b"\\r\\n",
         ])
-    chunks.append(f"--{boundary}--\r\n".encode())
-    body = b"".join(chunks)
+    chunks.append(f"--{boundary}--\\r\\n".encode())
     request = Request(
-        f"{TELEGRAM_API}/bot{token}/sendPhoto", data=body,
+        f"{TELEGRAM_API}/bot{token}/sendPhoto",
+        data=b"".join(chunks),
         headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
         method="POST",
     )
+
+    photo_error = ""
     try:
         with urlopen(request, timeout=45) as response:
             result = json.loads(response.read().decode("utf-8"))
-        if not result.get("ok"):
-            raise RuntimeError(result.get("description", "Telegram rejected chart"))
-        print("Telegram chart signal sent; message_id=" +
-              str(result.get("result", {}).get("message_id", "")))
-        return True
+        if result.get("ok"):
+            print("Telegram chart signal sent; message_id=" +
+                  str(result.get("result", {}).get("message_id", "")))
+            return True
+        photo_error = str(result.get("description", "Telegram rejected chart"))
     except Exception as exc:
-        print(f"Telegram chart send failed: {str(exc)[:240]}")
-        return False
+        # HTTPError carries Telegram's JSON response body; expose the reason, never the bot token.
+        try:
+            from urllib.error import HTTPError
+            if isinstance(exc, HTTPError):
+                detail = exc.read().decode("utf-8", errors="replace")
+                try:
+                    parsed = json.loads(detail)
+                    photo_error = str(parsed.get("description", detail))
+                except json.JSONDecodeError:
+                    photo_error = detail or str(exc)
+            else:
+                photo_error = str(exc)
+        except Exception:
+            photo_error = str(exc)
+    print("Telegram chart send failed; trying text fallback. Reason: " + photo_error[:500])
+
+    # A text message keeps the signal deliverable even when chart upload fails.
+    from urllib.parse import urlencode
+    text_request = Request(
+        f"{TELEGRAM_API}/bot{token}/sendMessage",
+        data=urlencode({
+            "chat_id": TELEGRAM_CHAT_ID,
+            "text": caption,
+            "disable_web_page_preview": "true",
+        }).encode("utf-8"),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    try:
+        with urlopen(text_request, timeout=45) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        if result.get("ok"):
+            print("Telegram text fallback sent; message_id=" +
+                  str(result.get("result", {}).get("message_id", "")))
+            return True
+        print("Telegram text fallback rejected: " +
+              str(result.get("description", "unknown error"))[:500])
+    except Exception as exc:
+        try:
+            from urllib.error import HTTPError
+            if isinstance(exc, HTTPError):
+                detail = exc.read().decode("utf-8", errors="replace")
+                print("Telegram text fallback HTTP error: " + detail[:500])
+            else:
+                print("Telegram text fallback failed: " + str(exc)[:500])
+        except Exception:
+            print("Telegram text fallback failed: " + str(exc)[:500])
+    return False
 
 
 def main() -> None:
