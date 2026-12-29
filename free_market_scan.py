@@ -99,10 +99,12 @@ def fetch_toobit_symbols() -> tuple[list[str], list[str]]:
                       headers={"User-Agent": "JAVANA-TRADER-AI/2.0", "Accept": "application/json"})
     with urlopen(request, timeout=20) as response:
         info = json.loads(response.read().decode("utf-8"))
+    # Keep spot universe to major quote assets to reduce illiquid/noisy markets.
     spot = sorted({
         item["symbol"] for item in info.get("symbols", [])
         if item.get("status") == "TRADING"
         and item.get("symbol")
+        and any(item["symbol"].endswith(quote) for quote in TOOBIT_SPOT_QUOTES)
     })
     futures = sorted({
         item["symbol"] for item in info.get("contracts", [])
@@ -267,25 +269,38 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
     fast_buy, fast_sell, _, _ = votes["5m"]
 
     side, tier = "NEUTRAL", "NONE"
-    reason = "تأیید کافی وجود ندارد؛ از ورود صرف‌نظر شود"
+    reason = "هم‌جهتی چندتایم‌فریمی یا کیفیت کافی وجود ندارد"
     buy_edge = primary_buy - primary_sell
     sell_edge = primary_sell - primary_buy
-    if (primary_buy >= 5 and buy_edge >= 2 and higher_buy > higher_sell
-            and middle_buy >= middle_sell):
-        side, tier = "BUY", "STRONG"
-        reason = " | ".join(buy_reasons[:5]) + "؛ روند ۴ساعته و ۱۵دقیقه تأیید می‌کنند"
-    elif (primary_sell >= 5 and sell_edge >= 2 and higher_sell > higher_buy
-            and middle_sell >= middle_buy):
-        side, tier = "SELL", "STRONG"
-        reason = " | ".join(sell_reasons[:5]) + "؛ روند ۴ساعته و ۱۵دقیقه تأیید می‌کنند"
-    elif (primary_buy >= 4 and buy_edge >= 1 and middle_buy > middle_sell
-            and not (higher_sell - higher_buy >= 2) and fast_sell - fast_buy < 3):
-        side, tier = "BUY", "MODERATE"
-        reason = " | ".join(buy_reasons[:4]) + "؛ فرصت متوسط، تأیید روند بلندمدت کامل نیست"
-    elif (primary_sell >= 4 and sell_edge >= 1 and middle_sell > middle_buy
-            and not (higher_buy - higher_sell >= 2) and fast_buy - fast_sell < 3):
-        side, tier = "SELL", "MODERATE"
-        reason = " | ".join(sell_reasons[:4]) + "؛ فرصت متوسط، تأیید روند بلندمدت کامل نیست"
+    higher_edge = higher_buy - higher_sell
+    middle_edge = middle_buy - middle_sell
+    fast_edge = fast_buy - fast_sell
+
+    # Require directional agreement on 1h, 15m and 4h; 5m is a timing guard.
+    buy_ok = (
+        primary_buy >= 5 and buy_edge >= 3
+        and higher_edge >= 1 and middle_edge >= 1
+        and fast_edge > -3
+        and 48 <= frames["1h"]["rsi"] <= 72
+        and frames["1h"]["atr_pct"] <= (3.5 if market == "FOREX" else 8.0)
+        and frames["1h"]["volume_ratio"] >= 0.25
+    )
+    sell_ok = (
+        primary_sell >= 5 and sell_edge >= 3
+        and higher_edge <= -1 and middle_edge <= -1
+        and fast_edge < 3
+        and 28 <= frames["1h"]["rsi"] <= 52
+        and frames["1h"]["atr_pct"] <= (3.5 if market == "FOREX" else 8.0)
+        and frames["1h"]["volume_ratio"] >= 0.25
+    )
+    if buy_ok:
+        side = "BUY"
+        tier = "STRONG" if buy_edge >= 4 and higher_edge >= 2 and middle_edge >= 2 else "MODERATE"
+        reason = " | ".join(buy_reasons[:5]) + "؛ تأیید هم‌جهت ۴ساعته و ۱۵دقیقه"
+    elif sell_ok:
+        side = "SELL"
+        tier = "STRONG" if sell_edge >= 4 and higher_edge <= -2 and middle_edge <= -2 else "MODERATE"
+        reason = " | ".join(sell_reasons[:5]) + "؛ تأیید هم‌جهت ۴ساعته و ۱۵دقیقه"
 
     m = frames["1h"]
     entry = m["price"]
@@ -293,19 +308,28 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
     stop = entry - stop_distance if side == "BUY" else entry + stop_distance
     target1 = entry + (1.5 * stop_distance if side == "BUY" else -1.5 * stop_distance)
     target2 = entry + (2.5 * stop_distance if side == "BUY" else -2.5 * stop_distance)
-    raw_score = max(primary_buy, primary_sell)
-    quality = min(100, round(raw_score / 8 * 100))
+    direction_edge = buy_edge if side == "BUY" else sell_edge if side == "SELL" else 0
+    trend_alignment = (max(0, higher_edge) + max(0, middle_edge) if side == "BUY"
+                       else max(0, -higher_edge) + max(0, -middle_edge) if side == "SELL" else 0)
+    fast_penalty = (max(0, -fast_edge) if side == "BUY"
+                    else max(0, fast_edge) if side == "SELL" else 0)
+    quality = min(95, 35 + direction_edge * 7 + min(12, trend_alignment * 3)
+                  + min(8, max(0, m["adx_proxy"] - 15) / 5)
+                  + min(5, max(0, m["volume_ratio"] - 1) * 3) - fast_penalty * 3)
     if side == "NEUTRAL":
         quality = 0
     elif tier == "MODERATE":
         quality = min(74, quality)
+    quality = max(0, round(quality))
     return {
         "symbol": symbol, "market": market, "interval": "1h", "timeframes": frames,
         "price": entry, "change_24h_pct": round((entry / m["close_24h_ago"] - 1) * 100, 3),
         "ema20": round(m["ema20"], 8), "ema50": round(m["ema50"], 8),
         "rsi14": round(m["rsi"], 2), "macd_hist": m["macd_hist"],
         "atr14": m["atr"], "signal": side, "tier": tier,
-        "quality_score": quality, "heuristic_confidence": quality / 100,
+        "quality_score": quality, "heuristic_confidence": None,
+        "quality_method": "rule-based confluence score; not win probability",
+        "quality_components": {"direction_edge": direction_edge, "higher_timeframe_alignment": higher_edge if side == "BUY" else -higher_edge if side == "SELL" else 0, "middle_timeframe_alignment": middle_edge if side == "BUY" else -middle_edge if side == "SELL" else 0, "fast_timeframe_counter_pressure": fast_penalty},
         "buy_score": primary_buy, "sell_score": primary_sell,
         "entry": entry, "stop_loss": stop, "target1": target1, "target2": target2,
         "risk_reward_1": 1.5, "risk_reward_2": 2.5,
@@ -391,7 +415,8 @@ def main() -> None:
             "TOOBIT_SPOT": "Toobit official public Spot REST API",
             "TOOBIT_FUTURES": "Toobit official public USDT-M REST API"
         },
-        "mode": "FREE_MULTI_TIMEFRAME_SIGNAL_ONLY",
+        "mode": "FREE_MULTI_TIMEFRAME_CONFLUENCE_SIGNAL_ONLY",
+        "signal_engine_version": "2.1-confluence",
         "interval": "1h", "timeframes": list(TIMEFRAMES),
         "markets": {
             "crypto_symbols": len(CRYPTO_SYMBOLS), "forex_pairs": len(FOREX_SYMBOLS),
@@ -408,7 +433,7 @@ def main() -> None:
             "moderate": sum(1 for x in results if x.get("tier") == "MODERATE")
         },
         "signals": results, "errors": errors,
-        "disclaimer": "تحلیل الگوریتمی چندتایم‌فریمی است؛ امتیاز کیفیت احتمال برد نیست؛ هیچ سفارش یا معامله‌ای ارسال نشده است."
+        "disclaimer": "امتیاز کیفیت، امتیاز هم‌گرایی قواعد است و احتمال برد نیست؛ داده حجم فیدها ممکن است قابل‌مقایسه نباشد؛ هیچ سفارش یا معامله‌ای ارسال نشده است."
     }
     os.makedirs("data", exist_ok=True)
     with open("data/latest.json", "w", encoding="utf-8") as handle:
