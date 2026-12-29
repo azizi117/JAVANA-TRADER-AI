@@ -29,7 +29,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: |
           python3 - <<'PY'
-          import json, os, time, urllib.request
+          import json, os, time, urllib.request, urllib.error
           from datetime import datetime, timezone
 
           repo = os.environ["REPOSITORY"]
@@ -43,12 +43,27 @@ jobs:
           }
 
           def api(url, data=None):
-              req = urllib.request.Request(
-                  url, data=data, headers=headers,
-                  method="POST" if data is not None else "GET")
-              with urllib.request.urlopen(req, timeout=25) as res:
-                  raw = res.read()
-                  return json.loads(raw) if raw else {}
+              # Retry temporary network and server errors, but stop on permanent auth/config errors.
+              last_error = None
+              for attempt in range(1, 6):
+                  try:
+                      req = urllib.request.Request(
+                          url, data=data, headers=headers,
+                          method="POST" if data is not None else "GET")
+                      with urllib.request.urlopen(req, timeout=25) as res:
+                          raw = res.read()
+                          return json.loads(raw) if raw else {}
+                  except urllib.error.HTTPError as exc:
+                      last_error = exc
+                      if exc.code not in (408, 425, 429, 500, 502, 503, 504):
+                          raise
+                  except (urllib.error.URLError, TimeoutError) as exc:
+                      last_error = exc
+                  if attempt < 5:
+                      delay = min(2 ** attempt, 20)
+                      print("Temporary API error; retry", attempt, "in", delay, "seconds")
+                      time.sleep(delay)
+              raise RuntimeError("GitHub API failed after 5 attempts: " + str(last_error))
 
           def dispatch(workflow):
               api(base + f"/actions/workflows/{workflow}/dispatches",
@@ -64,11 +79,13 @@ jobs:
 
           for workflow, stale_after in monitored.items():
               try:
-                  result = api(base + f"/actions/workflows/{workflow}/runs?per_page=20")
+                  result = api(base + f"/actions/workflows/{workflow}/runs?per_page=100")
                   runs = result.get("workflow_runs", [])
                   active = [r for r in runs if r.get("status") in ("queued", "in_progress", "pending")]
-                  completed = [r for r in runs if r.get("status") == "completed"]
-                  latest = max(completed, key=lambda r: r.get("updated_at", ""), default=None)
+                  completed = sorted(
+                      [r for r in runs if r.get("status") == "completed"],
+                      key=lambda r: r.get("run_number", 0), reverse=True)
+                  latest = completed[0] if completed else None
 
                   if active:
                       print(workflow, "already has an active run; no duplicate recovery.")
@@ -78,8 +95,19 @@ jobs:
                       stamp = datetime.fromisoformat(latest["updated_at"].replace("Z", "+00:00")).timestamp()
                       age = now - stamp
                       if latest.get("conclusion") != "success":
-                          print(workflow, "latest run failed/cancelled:", latest.get("conclusion"))
-                          dispatch(workflow)
+                          failures = 0
+                          for run in completed:
+                              if run.get("conclusion") == "success":
+                                  break
+                              if run.get("conclusion") in ("failure", "cancelled", "timed_out", "startup_failure", "action_required"):
+                                  failures += 1
+                              else:
+                                  break
+                          if failures < 50:
+                              print(workflow, "failed; recovery attempt", failures + 1, "of 50")
+                              dispatch(workflow)
+                          else:
+                              print(workflow, "reached 50 consecutive failed attempts; paused for manual diagnosis.")
                       elif age > stale_after:
                           print(workflow, "heartbeat stale:", int(age), "seconds")
                           dispatch(workflow)
