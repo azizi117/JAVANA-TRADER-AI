@@ -691,14 +691,6 @@ def main() -> None:
     except (FileNotFoundError, json.JSONDecodeError):
         previous = {}
     current = dict(previous)
-    notify_keys = {
-        item["market"] + ":" + item["symbol"]
-        for item in sorted(
-            (x for x in results if x["signal"] in ("BUY", "SELL")),
-            key=lambda x: (x.get("quality_score", 0), x.get("tier") == "STRONG"),
-            reverse=True
-        )[:10]
-    }
     # Queue new alerts for a dedicated 5-minute Telegram delivery workflow.
     queue_path = "data/telegram_queue.json"
     try:
@@ -713,7 +705,6 @@ def main() -> None:
     # The old direction-only state suppressed every later signal while a trend persisted.
     candidates = sorted(
         (x for x in results if x["signal"] in ("BUY", "SELL")
-         and x["market"] + ":" + x["symbol"] in notify_keys
          and previous.get(x["market"] + ":" + x["symbol"], "NEUTRAL")
              != f"{x['signal']}:{x.get('tier', 'NONE')}:{x['candle_time']}"),
         key=lambda x: (x.get("quality_score", 0), x.get("tier") == "STRONG"),
