@@ -41,7 +41,7 @@
   <button id="searchSignalBtn" onclick="searchBestSignal()" style="border:0;border-radius:12px;padding:13px 20px;background:linear-gradient(135deg,#f0cb82,#b77b2d);color:#17120a;font-weight:bold;font-size:13px">⌕ جستجوی سیگنال</button>
  </div>
  <div id="signalStatus" class="sub" style="margin-top:14px">برای شروع، دکمهٔ جستجوی سیگنال را بزن. نتیجه معمولاً در چند ثانیه آماده می‌شود و حداکثر ۱۰ ثانیه منتظر داده می‌ماند.</div>
- <div id="signalResult" style="margin-top:14px"></div><div class="sub" style="margin-top:12px;line-height:2">استراتژی‌های بررسی‌شده: <b>ساختار بازار BOS/CHOCH</b> · <b>شکار نقدینگی و شکست جعلی</b> · <b>پوشای کندلی</b> · <b>FVG</b> · <b>واگرایی RSI</b> · <b>پولبک EMA</b> · <b>VWAP</b> · حمایت و مقاومت · EMA/RSI/MACD/ATR و حجم. سیگنال فقط با حداقل دو تأیید پرایس‌اکشن و هم‌جهتی روند یک‌ساعته نمایش داده می‌شود.</div>
+ <div id="signalResult" style="margin-top:14px"></div><div class="sub" style="margin-top:12px;line-height:2">استراتژی‌های بررسی‌شده: <b>ساختار بازار BOS/CHOCH</b> · <b>شکار نقدینگی و شکست جعلی</b> · <b>پوشای کندلی</b> · <b>FVG</b> · <b>واگرایی RSI</b> · <b>پولبک EMA</b> · <b>VWAP</b> · <b>فیبوناچی</b> · <b>بولینگر و فشردگی نوسان</b> · <b>دانچیان</b> · <b>پین‌بار و اینسایدبار</b> · <b>ADX/DI</b> · <b>ایچیموکو</b> · حمایت و مقاومت · EMA/RSI/MACD/ATR و حجم. سیگنال فقط با حداقل دو تأیید پرایس‌اکشن و هم‌جهتی روند یک‌ساعته نمایش داده می‌شود.</div>
  <div class="sub" style="margin-top:12px;line-height:1.9">این ابزار فقط دادهٔ عمومی بازار را تحلیل می‌کند؛ سیگنال تضمین سود نیست و سفارش خرید یا فروش ارسال نمی‌کند. اگر داده کامل یا هم‌جهت نباشد، نتیجه «بدون ورود» خواهد بود.</div>
 </section>
 <div class="section" id="ai"><h2>مرکز هوش مصنوعی</h2><small>وضعیت واقعی اجزای فعلی پروژه</small></div>
@@ -159,11 +159,32 @@ function metrics(raw){
  const aboveVwap=last>vwap,belowVwap=last<vwap;
  const pullbackBull=trend==='BUY'&&lastBar.l<=e20.at(-1)+atr*.2&&last>e20.at(-1);
  const pullbackBear=trend==='SELL'&&lastBar.h>=e20.at(-1)-atr*.2&&last<e20.at(-1);
- const buyFlags=[bosUp,chochUp,sweepUp,engulfBull,fvgBull,bullDiv,pullbackBull,aboveVwap],sellFlags=[bosDown,chochDown,sweepDown,engulfBear,fvgBear,bearDiv,pullbackBear,belowVwap];
- const buyWeights=[2,2,3,1,1,2,1,1],sellWeights=[2,2,3,1,1,2,1,1];
- const pro={bosUp,bosDown,chochUp,chochDown,sweepUp,sweepDown,engulfBull,engulfBear,fvgBull,fvgBear,bullDiv,bearDiv,pullbackBull,pullbackBear,aboveVwap,belowVwap,vwap,buyConfirmations:buyFlags.filter(Boolean).length,sellConfirmations:sellFlags.filter(Boolean).length,buyScore:buyFlags.reduce((z,x,i)=>z+(x?buyWeights[i]:0),0),sellScore:sellFlags.reduce((z,x,i)=>z+(x?sellWeights[i]:0),0)};
- pro.buyReasons=[bosUp?'شکست ساختار صعودی (BOS)':null,chochUp?'تغییر کاراکتر صعودی (CHOCH)':null,sweepUp?'جمع‌آوری نقدینگی زیر کف':null,engulfBull?'الگوی پوشای صعودی':null,fvgBull?'شکاف ارزش منصفانه صعودی (FVG)':null,bullDiv?'واگرایی مثبت RSI':null,pullbackBull?'پولبک به EMA20':null,aboveVwap?'قیمت بالای VWAP':null].filter(Boolean);
- pro.sellReasons=[bosDown?'شکست ساختار نزولی (BOS)':null,chochDown?'تغییر کاراکتر نزولی (CHOCH)':null,sweepDown?'جمع‌آوری نقدینگی بالای سقف':null,engulfBear?'الگوی پوشای نزولی':null,fvgBear?'شکاف ارزش منصفانه نزولی (FVG)':null,bearDiv?'واگرایی منفی RSI':null,pullbackBear?'پولبک به EMA20':null,belowVwap?'قیمت پایین VWAP':null].filter(Boolean);
+ const buyFlags=[bosUp,chochUp,sweepUp,engulfBull,fvgBull,bullDiv,pullbackBull,aboveVwap,fibBull,bbBreakUp,donchianUp,bullPin,insideBreakUp,adxBull,ichimokuBull],sellFlags=[bosDown,chochDown,sweepDown,engulfBear,fvgBear,bearDiv,pullbackBear,belowVwap,fibBear,bbBreakDown,donchianDown,bearPin,insideBreakDown,adxBear,ichimokuBear];
+ const buyWeights=[2,2,3,1,1,2,1,1,2,2,2,1,1,2,2],sellWeights=[2,2,3,1,1,2,1,1,2,2,2,1,1,2,2];
+const rangeHigh=Math.max(...bars.slice(-52).map(x=>x.h)),rangeLow=Math.min(...bars.slice(-52).map(x=>x.l)),range=rangeHigh-rangeLow;
+ const fib382=rangeHigh-range*.382,fib50=rangeHigh-range*.5,fib618=rangeHigh-range*.618;
+ const fibZone=range>0&&Math.min(Math.abs(last-fib382),Math.abs(last-fib50),Math.abs(last-fib618))<=atr*.3;
+ const fibBull=fibZone&&trend==='BUY'&&last>fib618&&last<fib382+atr*.3;
+ const fibBear=fibZone&&trend==='SELL'&&last<fib382&&last>fib618-atr*.3;
+ const bbSlice=c.slice(-20),bbMean=bbSlice.reduce((z,x)=>z+x,0)/20,bbStd=Math.sqrt(bbSlice.reduce((z,x)=>z+(x-bbMean)**2,0)/20),bbUpper=bbMean+2*bbStd,bbLower=bbMean-2*bbStd,bbWidth=bbMean?(bbUpper-bbLower)/bbMean:0;
+ const bbWidths=[];for(let i=20;i<=c.length;i++){const q=c.slice(i-20,i),avg=q.reduce((z,x)=>z+x,0)/20,sd=Math.sqrt(q.reduce((z,x)=>z+(x-avg)**2,0)/20);bbWidths.push(avg?(4*sd)/avg:0)}
+ const squeeze=bbWidths.length>20&&bbWidth<bbWidths.slice(-20).reduce((z,x)=>z+x,0)/20*.75;
+ const bbBreakUp=last>bbUpper&&squeeze,bbBreakDown=last<bbLower&&squeeze;
+ const priorDonchianHigh=Math.max(...bars.slice(-21,-1).map(x=>x.h)),priorDonchianLow=Math.min(...bars.slice(-21,-1).map(x=>x.l));
+ const donchianUp=last>priorDonchianHigh,donchianDown=last<priorDonchianLow;
+ const pinRange=Math.max(lastBar.h-lastBar.l,1e-12),body=Math.abs(lastBar.c-lastBar.o),lowerWick=Math.min(lastBar.o,lastBar.c)-lastBar.l,upperWick=lastBar.h-Math.max(lastBar.o,lastBar.c);
+ const bullPin=lowerWick>=body*2&&lowerWick/pinRange>.55&&lastBar.c>lastBar.o,bearPin=upperWick>=body*2&&upperWick/pinRange>.55&&lastBar.c<lastBar.o;
+ const insidePrev=prevBar.h<thirdBar.h&&prevBar.l>thirdBar.l,insideBreakUp=insidePrev&&last>prevBar.h,insideBreakDown=insidePrev&&last<prevBar.l;
+ let plusDM=0,minusDM=0,trSum=0;
+ for(let i=bars.length-14;i<bars.length;i++){const cur=bars[i],pr=bars[i-1],up=cur.h-pr.h,down=pr.l-cur.l;plusDM+=up>down&&up>0?up:0;minusDM+=down>up&&down>0?down:0;trSum+=Math.max(cur.h-cur.l,Math.abs(cur.h-pr.c),Math.abs(cur.l-pr.c))}
+ const plusDI=trSum?100*plusDM/trSum:0,minusDI=trSum?100*minusDM/trSum:0,dx=plusDI+minusDI?100*Math.abs(plusDI-minusDI)/(plusDI+minusDI):0;
+ const adxStrong=dx>=20,adxBull=adxStrong&&plusDI>minusDI,adxBear=adxStrong&&minusDI>plusDI;
+ const mid=(arr,n)=>{const q=arr.slice(-n);return (Math.max(...q.map(x=>x.h))+Math.min(...q.map(x=>x.l)))/2};
+ const tenkan=mid(bars,9),kijun=mid(bars,26),spanA=(tenkan+kijun)/2,spanB=mid(bars,52),cloudTop=Math.max(spanA,spanB),cloudBottom=Math.min(spanA,spanB);
+ const ichimokuBull=last>cloudTop&&tenkan>kijun,ichimokuBear=last<cloudBottom&&tenkan<kijun;
+  const pro={bosUp,bosDown,chochUp,chochDown,sweepUp,sweepDown,engulfBull,engulfBear,fvgBull,fvgBear,bullDiv,bearDiv,pullbackBull,pullbackBear,aboveVwap,belowVwap,vwap,fib382,fib50,fib618,fibBull,fibBear,bbUpper,bbLower,bbWidth,squeeze,bbBreakUp,bbBreakDown,donchianUp,donchianDown,bullPin,bearPin,insideBreakUp,insideBreakDown,adx:dx,plusDI,minusDI,adxBull,adxBear,cloudTop,cloudBottom,ichimokuBull,ichimokuBear,buyConfirmations:buyFlags.filter(Boolean).length,sellConfirmations:sellFlags.filter(Boolean).length,buyScore:buyFlags.reduce((z,x,i)=>z+(x?buyWeights[i]:0),0),sellScore:sellFlags.reduce((z,x,i)=>z+(x?sellWeights[i]:0),0)};
+ pro.buyReasons=[bosUp?'شکست ساختار صعودی (BOS)':null,chochUp?'تغییر کاراکتر صعودی (CHOCH)':null,sweepUp?'جمع‌آوری نقدینگی زیر کف':null,engulfBull?'الگوی پوشای صعودی':null,fvgBull?'شکاف ارزش منصفانه صعودی (FVG)':null,bullDiv?'واگرایی مثبت RSI':null,pullbackBull?'پولبک به EMA20':null,aboveVwap?'قیمت بالای VWAP':null,fibBull?'حمایت فیبوناچی ۳۸ تا ۶۲٪':null,bbBreakUp?'شکست باند بولینگر پس از فشردگی':null,donchianUp?'شکست کانال دانچیان':null,bullPin?'پین‌بار صعودی':null,insideBreakUp?'شکست الگوی اینسایدبار':null,adxBull?'قدرت روند صعودی ADX':null,ichimokuBull?'تأیید ابر ایچیموکو':null].filter(Boolean);
+ pro.sellReasons=[bosDown?'شکست ساختار نزولی (BOS)':null,chochDown?'تغییر کاراکتر نزولی (CHOCH)':null,sweepDown?'جمع‌آوری نقدینگی بالای سقف':null,engulfBear?'الگوی پوشای نزولی':null,fvgBear?'شکاف ارزش منصفانه نزولی (FVG)':null,bearDiv?'واگرایی منفی RSI':null,pullbackBear?'پولبک به EMA20':null,belowVwap?'قیمت پایین VWAP':null,fibBear?'مقاومت فیبوناچی ۳۸ تا ۶۲٪':null,bbBreakDown?'شکست باند بولینگر پس از فشردگی':null,donchianDown?'شکست کانال دانچیان':null,bearPin?'پین‌بار نزولی':null,insideBreakDown?'شکست نزولی اینسایدبار':null,adxBear?'قدرت روند نزولی ADX':null,ichimokuBear?'تأیید ابر ایچیموکو':null].filter(Boolean);
  return {price:last,ema20:e20.at(-1),ema50:e50.at(-1),rsi,atr,volRatio,floor,ceiling,nearFloor,nearCeiling,bullReject,bearReject,breakUp,breakDown,buy,sell,trend,whyBuy,whySell,pro};
 }
 const WATCH=[['BTCUSDT','BTC / USDT','CRYPTO'],['ETHUSDT','ETH / USDT','CRYPTO'],['SOLUSDT','SOL / USDT','CRYPTO'],['BNBUSDT','BNB / USDT','CRYPTO'],['XRPUSDT','XRP / USDT','CRYPTO'],['EURUSD','EUR / USD','FOREX'],['GBPUSD','GBP / USD','FOREX'],['USDJPY','USD / JPY','FOREX'],['AUDUSD','AUD / USD','FOREX'],['USDCHF','USD / CHF','FOREX']];
