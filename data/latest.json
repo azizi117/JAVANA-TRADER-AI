@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-29T02:25:13.469394+00:00",
+  "source": "Binance public market-data API",
+  "mode": "FREE_CRYPTO_SCAN_SIGNAL_ONLY",
+  "interval": "1h",
+  "signals": [
+    {
+      "symbol": "BTCUSDT",
+      "interval": "1h",
+      "price": 48800.28,
+      "change_24h_pct": 0.578,
+      "ema20": 48742.859903,
+      "ema50": 48910.511902,
+      "rsi14": 64.9,
+      "macd_hist": 83.63227527742424,
+      "atr14": 358.66428571428594,
+      "signal": "NEUTRAL",
+      "heuristic_confidence": 0.0,
+      "reason": "شرایط روند و مومنتوم هم‌جهت نیست؛ ورود انجام نشود",
+      "candle_time": 1798509600000
+    },
+    {
+      "symbol": "ETHUSDT",
+      "interval": "1h",
+      "price": 1567.87,
+      "change_24h_pct": 0.557,
+      "ema20": 1558.30143,
+      "ema50": 1563.287205,
+      "rsi14": 72.16,
+      "macd_hist": 4.619360672593567,
+      "atr14": 12.975000000000007,
+      "signal": "NEUTRAL",
+      "heuristic_confidence": 0.0,
+      "reason": "شرایط روند و مومنتوم هم‌جهت نیست؛ ورود انجام نشود",
+      "candle_time": 1798509600000
+    },
+    {
+      "symbol": "SOLUSDT",
+      "interval": "1h",
+      "price": 59.86,
+      "change_24h_pct": 1.269,
+      "ema20": 59.457494,
+      "ema50": 59.63826,
+      "rsi14": 68.75,
+      "macd_hist": 0.148899075100445,
+      "atr14": 0.4964285714285711,
+      "signal": "NEUTRAL",
+      "heuristic_confidence": 0.0,
+      "reason": "شرایط روند و مومنتوم هم‌جهت نیست؛ ورود انجام نشود",
+      "candle_time": 1798509600000
+    }
+  ],
+  "errors": [],
+  "disclaimer": "تحلیل الگوریتمی آزمایشی است؛ confidence احتمال برد نیست؛ هیچ سفارش یا معامله‌ای ارسال نشده است."
+}
