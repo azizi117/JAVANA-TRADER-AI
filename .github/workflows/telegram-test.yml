@@ -1,6 +1,10 @@
 name: Telegram channel test
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/telegram-test.yml"
   workflow_dispatch:
 
 jobs:
@@ -17,7 +21,7 @@ jobs:
           if not token:
               raise SystemExit("Missing TELEGRAM_BOT_TOKEN repository secret")
           data = json.dumps({
-              "chat_id": "@JavanaTraderSignal",
+              "chat_id": "-1005770286520",
               "text": "✅ پیام آزمایشی JAVANA TRADER AI\n\nاتصال ربات تلگرام در حال بررسی است. این پیام فقط برای آزمایش ارسال شده و سیگنال معاملاتی نیست.",
               "disable_web_page_preview": True
           }).encode()
