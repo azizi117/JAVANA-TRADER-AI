@@ -10,7 +10,7 @@ on:
       - "send_telegram_queue.py"
       - ".github/workflows/telegram-queue.yml"
   schedule:
-    - cron: "17,47 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
