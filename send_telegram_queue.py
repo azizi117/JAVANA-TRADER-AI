@@ -222,9 +222,21 @@ def main() -> None:
         print("Telegram queue empty; nothing to send.")
         return
 
-    # Deliver every queued qualifying signal while pacing requests to Telegram's group limits.
-    max_messages = len(items)
-    gap_seconds = 3
+    # Enforce a five-minute minimum gap, including overlapping schedule/workflow_run triggers.
+    last_sent_at = queue.get("last_sent_at")
+    if last_sent_at:
+        try:
+            last_sent = datetime.fromisoformat(str(last_sent_at).replace("Z", "+00:00"))
+            elapsed = (datetime.now(timezone.utc) - last_sent).total_seconds()
+            if elapsed < 300:
+                print(f"Delivery pacing active; next signal eligible in {int(300 - elapsed)} seconds.")
+                return
+        except (TypeError, ValueError):
+            print("Ignoring invalid last_sent_at value; continuing with delivery.")
+
+    # Send only one signal per run so the channel is not flooded.
+    max_messages = 1
+    gap_seconds = 0
     delivered = 0
 
     while items and delivered < max_messages:
