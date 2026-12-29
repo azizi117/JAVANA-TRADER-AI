@@ -1,6 +1,14 @@
 name: Free crypto market scan
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "free_market_scan.py"
+      - ".github/workflows/free-market-scan.yml"
+      - "send_telegram_queue.py"
+      - ".github/workflows/telegram-queue.yml"
   schedule:
     - cron: "17,47 * * * *"
   workflow_dispatch:
