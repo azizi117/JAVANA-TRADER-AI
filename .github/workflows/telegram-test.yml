@@ -1,0 +1,35 @@
+name: Telegram channel test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  send-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send test message to JAVANA TRADER SIGNAL
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          if not token:
+              raise SystemExit("Missing TELEGRAM_BOT_TOKEN repository secret")
+          data = json.dumps({
+              "chat_id": "@JavanaTraderSignal",
+              "text": "✅ پیام آزمایشی JAVANA TRADER AI\n\nاتصال ربات تلگرام در حال بررسی است. این پیام فقط برای آزمایش ارسال شده و سیگنال معاملاتی نیست.",
+              "disable_web_page_preview": True
+          }).encode()
+          req = urllib.request.Request(
+              f"https://api.telegram.org/bot{token}/sendMessage",
+              data=data,
+              headers={"Content-Type": "application/json"},
+              method="POST"
+          )
+          with urllib.request.urlopen(req, timeout=20) as response:
+              result = json.loads(response.read().decode())
+          if not result.get("ok"):
+              raise SystemExit(result.get("description", "Telegram API error"))
+          print("Test message sent successfully.")
+          PY
