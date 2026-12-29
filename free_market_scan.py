@@ -56,61 +56,38 @@ def fetch_klines(symbol: str, interval: str, limit: int = 240) -> list[dict]:
 
 
 
-def fetch_forex_klines(symbol: str, interval: str, limit: int = 240) -> list[dict]:
-    """Indicative FX candles from Yahoo's public chart endpoint, not broker quotes."""
-    source_interval = {"1h": "60m", "4h": "60m"}.get(interval, interval)
-    period = {"5m": "5d", "15m": "1mo", "60m": "3mo"}[source_interval]
-    query = urlencode({"interval": source_interval, "range": period})
-    url = f"https://query2.finance.yahoo.com/v8/finance/chart/{symbol}?{query}"
-    request = Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; JAVANA-TRADER-AI/1.0)",
-                                    "Accept": "application/json"})
+def fetch_forex_klines(symbol: str, interval: str, limit: int = 300) -> list[dict]:
+    """Fetch indicative FX OHLC candles from the free BiQuote broker-feed API."""
+    query = urlencode({"interval": interval, "limit": limit})
+    url = f"https://biquote.io/api/{symbol}/ohlc?{query}"
+    request = Request(url, headers={"User-Agent": "JAVANA-TRADER-AI/2.0", "Accept": "application/json"})
     last_error = None
     for attempt in range(2):
         try:
-            with urlopen(request, timeout=15) as response:
+            with urlopen(request, timeout=12) as response:
                 payload = json.loads(response.read().decode("utf-8"))
-            result = payload.get("chart", {}).get("result") or []
-            if not result:
-                raise RuntimeError(str(payload.get("chart", {}).get("error") or "No chart data"))
-            chart = result[0]
-            stamps = chart.get("timestamp") or []
-            quote = (chart.get("indicators", {}).get("quote") or [{}])[0]
+            raw = payload.get("bars") or []
             bars = []
-            for i, stamp in enumerate(stamps):
-                values = [quote.get(key, [None] * len(stamps))[i] for key in ("open", "high", "low", "close")]
-                if any(value is None for value in values):
+            for item in raw:
+                if item.get("isOpen", False):
                     continue
-                duration = 3600 if source_interval == "60m" else (300 if source_interval == "5m" else 900)
-                volumes = quote.get("volume") or [0] * len(stamps)
-                bars.append({"time": int(stamp) * 1000, "open_time": int(stamp) * 1000,
-                             "close_time": (int(stamp) + duration) * 1000,
-                             "open": float(values[0]), "high": float(values[1]),
-                             "low": float(values[2]), "close": float(values[3]),
-                             "volume": float(volumes[i] or 0)})
-            now_ms = int(time.time() * 1000)
-            bars = [bar for bar in bars if bar["close_time"] <= now_ms]
-            if interval == "4h":
-                grouped = {}
-                for bar in bars:
-                    bucket = (bar["time"] // 14_400_000) * 14_400_000
-                    grouped.setdefault(bucket, []).append(bar)
-                bars = []
-                for bucket, group in sorted(grouped.items()):
-                    if len(group) < 4:
-                        continue
-                    bars.append({"time": bucket, "open_time": bucket, "close_time": bucket + 14_400_000,
-                                 "open": group[0]["open"], "high": max(x["high"] for x in group),
-                                 "low": min(x["low"] for x in group), "close": group[-1]["close"],
-                                 "volume": sum(x["volume"] for x in group)})
+                stamp = datetime.fromisoformat(item["openTime"].replace("Z", "+00:00")).timestamp()
+                bars.append({
+                    "time": int(stamp * 1000), "open_time": int(stamp * 1000),
+                    "close_time": int(stamp * 1000) + {"5m": 300000, "15m": 900000, "1h": 3600000, "4h": 14400000}[interval],
+                    "open": float(item["open"]), "high": float(item["high"]),
+                    "low": float(item["low"]), "close": float(item["close"]),
+                    "volume": float(item.get("tickVolume", item.get("volume", 0)) or 0)
+                })
+            bars.sort(key=lambda bar: bar["time"])
             if len(bars) < 100:
-                raise RuntimeError(f"Insufficient completed Yahoo FX candles: {len(bars)}")
+                raise RuntimeError(f"Only {len(bars)} completed candles returned")
             return bars[-limit:]
-        except (HTTPError, URLError, TimeoutError, ValueError, RuntimeError, IndexError) as exc:
+        except (HTTPError, URLError, TimeoutError, ValueError, KeyError, RuntimeError) as exc:
             last_error = exc
             if attempt == 0:
-                time.sleep(1.0)
+                time.sleep(1)
     raise RuntimeError(f"{symbol} {interval}: {last_error}")
-
 
 def ema(values: list[float], period: int) -> list[float]:
     alpha = 2.0 / (period + 1)
@@ -316,7 +293,7 @@ def main() -> None:
             errors.append({"market": market, "symbol": symbol, "error": str(exc)[:240]})
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "source": {"CRYPTO": "Binance public market-data API", "FOREX": "Yahoo Finance public chart data; indicative and may be delayed"},
+        "source": {"CRYPTO": "Binance public market-data API", "FOREX": "BiQuote MT5 broker-feed OHLC; indicative and broker-dependent"},
         "mode": "FREE_MULTI_TIMEFRAME_SIGNAL_ONLY",
         "interval": "1h", "timeframes": list(TIMEFRAMES),
         "markets": {"crypto_symbols": len(CRYPTO_SYMBOLS), "forex_pairs": len(FOREX_SYMBOLS)},
