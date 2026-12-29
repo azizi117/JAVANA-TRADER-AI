@@ -21,13 +21,13 @@ jobs:
   deliver:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - name: Checkout latest queue
         uses: actions/checkout@v4
       - name: Install chart renderer
         run: python3 -m pip install --disable-pip-version-check matplotlib
-      - name: Deliver one queued signal
+      - name: Deliver up to three queued signals
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python3 send_telegram_queue.py
