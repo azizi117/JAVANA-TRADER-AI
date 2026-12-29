@@ -58,6 +58,15 @@ def create_signal_chart(signal: dict, output_path: str) -> None:
         if value is not None:
             ax.axhline(float(value), color=color, linestyle=style, linewidth=1.35,
                        label=f"{label}: {float(value):.8g}")
+    structure = signal.get("market_structure", {})
+    for key, label, color in (
+        ("support_50", "حمایت ۵۰ کندل", "#f0ad4e"),
+        ("resistance_50", "مقاومت ۵۰ کندل", "#b58cff"),
+    ):
+        value = structure.get(key)
+        if value is not None:
+            ax.axhline(float(value), color=color, linestyle="-.", linewidth=1.0,
+                       alpha=0.85, label=f"{label}: {float(value):.8g}")
     side = "BUY / خرید" if signal.get("signal") == "BUY" else "SELL / فروش"
     ax.set_title(f'JAVANA TRADER AI  |  {signal["symbol"]}  |  1H  |  {side}',
                  color="white", fontsize=16, pad=18, fontweight="bold")
