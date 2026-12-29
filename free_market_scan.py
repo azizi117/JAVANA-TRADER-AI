@@ -6,6 +6,7 @@ import json
 import math
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -19,6 +20,8 @@ FOREX_SYMBOLS = ["EURUSD=X", "GBPUSD=X", "AUDUSD=X", "NZDUSD=X", "USDJPY=X", "US
                  "AUDNZD=X", "CADCHF=X", "NZDCAD=X", "NZDCHF=X"]
 TIMEFRAMES = ("5m", "15m", "1h", "4h")
 BASE = "https://api.binance.com/api/v3/klines"
+TOOBIT_BASE = "https://api.toobit.com"
+TOOBIT_SPOT_QUOTES = {"USDT", "USDC", "BTC", "ETH", "BNB"}
 TELEGRAM_API = "https://api.telegram.org"
 TELEGRAM_CHAT_ID = "@JavanaTraderSignal"
 STATE_PATH = "data/telegram_state.json"
@@ -88,6 +91,72 @@ def fetch_forex_klines(symbol: str, interval: str, limit: int = 300) -> list[dic
             if attempt == 0:
                 time.sleep(1)
     raise RuntimeError(f"{symbol} {interval}: {last_error}")
+
+
+def fetch_toobit_symbols() -> tuple[list[str], list[str]]:
+    """Discover every currently tradable Toobit spot pair and USDT-M perpetual contract."""
+    request = Request(f"{TOOBIT_BASE}/api/v1/exchangeInfo",
+                      headers={"User-Agent": "JAVANA-TRADER-AI/2.0", "Accept": "application/json"})
+    with urlopen(request, timeout=20) as response:
+        info = json.loads(response.read().decode("utf-8"))
+    spot = sorted({
+        item["symbol"] for item in info.get("symbols", [])
+        if item.get("status") == "TRADING"
+        and item.get("quoteAsset") in TOOBIT_SPOT_QUOTES
+        and item.get("symbol")
+    })
+    futures = sorted({
+        item["symbol"] for item in info.get("contracts", [])
+        if item.get("status") == "TRADING"
+        and item.get("quoteAsset") == "USDT"
+        and item.get("symbol", "").endswith("-USDT")
+        and item.get("inverse") is False
+    })
+    if not spot and not futures:
+        raise RuntimeError("Toobit exchangeInfo returned no active supported symbols")
+    return spot, futures
+
+
+def fetch_toobit_klines(symbol: str, interval: str, limit: int = 240) -> list[dict]:
+    """Fetch completed spot or USDT-M contract candles from Toobit's public market API."""
+    interval_ms = {"5m": 300_000, "15m": 900_000, "1h": 3_600_000, "4h": 14_400_000}[interval]
+    now_ms = int(time.time() * 1000)
+    query = urlencode({
+        "symbol": symbol, "interval": interval,
+        "startTime": now_ms - interval_ms * (limit + 5),
+        "endTime": now_ms, "limit": limit
+    })
+    request = Request(f"{TOOBIT_BASE}/quote/v1/klines?{query}",
+                      headers={"User-Agent": "JAVANA-TRADER-AI/2.0", "Accept": "application/json"})
+    last_error = None
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=15) as response:
+                raw = json.loads(response.read().decode("utf-8"))
+            if not isinstance(raw, list):
+                raise RuntimeError(f"Unexpected Toobit candle response for {symbol}: {str(raw)[:160]}")
+            bars = []
+            for item in raw:
+                if not isinstance(item, list) or len(item) < 6:
+                    continue
+                open_ms = int(item[0])
+                if open_ms + interval_ms > now_ms:
+                    continue
+                bars.append({
+                    "time": open_ms, "open_time": open_ms, "close_time": open_ms + interval_ms,
+                    "open": float(item[1]), "high": float(item[2]), "low": float(item[3]),
+                    "close": float(item[4]), "volume": float(item[5])
+                })
+            bars.sort(key=lambda bar: bar["time"])
+            if len(bars) < 100:
+                raise RuntimeError(f"Only {len(bars)} completed Toobit candles for {symbol} {interval}")
+            return bars[-limit:]
+        except (HTTPError, URLError, TimeoutError, ValueError, RuntimeError, IndexError) as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(1.0 + attempt * 1.5)
+    raise RuntimeError(f"Toobit {symbol} {interval}: {last_error}")
+
 
 def ema(values: list[float], period: int) -> list[float]:
     alpha = 2.0 / (period + 1)
@@ -185,7 +254,12 @@ def score_timeframe(m: dict) -> tuple[int, int, list[str], list[str]]:
 
 
 def analyze(symbol: str, market: str = "CRYPTO") -> dict:
-    fetcher = fetch_forex_klines if market == "FOREX" else fetch_klines
+    if market == "FOREX":
+        fetcher = fetch_forex_klines
+    elif market.startswith("TOOBIT_"):
+        fetcher = fetch_toobit_klines
+    else:
+        fetcher = fetch_klines
     frames = {tf: indicators(fetcher(symbol, tf)) for tf in TIMEFRAMES}
     votes = {tf: score_timeframe(frames[tf]) for tf in TIMEFRAMES}
     primary_buy, primary_sell, buy_reasons, sell_reasons = votes["1h"]
@@ -265,7 +339,7 @@ def telegram_send(message: str) -> bool:
 
 def signal_message(s: dict) -> str:
     side = "🟢 خرید (BUY)" if s["signal"] == "BUY" else "🔴 فروش (SELL)"
-    market_name = "فارکس" if s.get("market") == "FOREX" else "رمزارز"
+    market_name = {"FOREX": "فارکس", "TOOBIT_SPOT": "اسپات Toobit", "TOOBIT_FUTURES": "فیوچرز USDT-M Toobit"}.get(s.get("market"), "رمزارز")
     tier_name = "قوی" if s.get("tier") == "STRONG" else "متوسط"
     return (
         "📊 JAVANA TRADER AI | تحلیل چندتایم‌فریمی\n"
@@ -285,21 +359,53 @@ def signal_message(s: dict) -> str:
 
 def main() -> None:
     results, errors = [], []
-    scan_universe = [("CRYPTO", symbol) for symbol in CRYPTO_SYMBOLS] + [("FOREX", symbol) for symbol in FOREX_SYMBOLS]
-    for market, symbol in scan_universe:
-        try:
-            results.append(analyze(symbol, market))
-        except Exception as exc:
-            errors.append({"market": market, "symbol": symbol, "error": str(exc)[:240]})
+    try:
+        toobit_spot, toobit_futures = fetch_toobit_symbols()
+    except Exception as exc:
+        toobit_spot, toobit_futures = [], []
+        errors.append({"market": "TOOBIT", "symbol": "EXCHANGE_INFO", "error": str(exc)[:240]})
+
+    scan_universe = (
+        [("CRYPTO", symbol) for symbol in CRYPTO_SYMBOLS]
+        + [("FOREX", symbol) for symbol in FOREX_SYMBOLS]
+        + [("TOOBIT_SPOT", symbol) for symbol in toobit_spot]
+        + [("TOOBIT_FUTURES", symbol) for symbol in toobit_futures]
+    )
+    # Concurrent public-data requests keep the dynamic full-market scan within the Actions time limit.
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {pool.submit(analyze, symbol, market): (market, symbol)
+                   for market, symbol in scan_universe}
+        for task in as_completed(futures):
+            market, symbol = futures[task]
+            try:
+                results.append(task.result())
+            except Exception as exc:
+                errors.append({"market": market, "symbol": symbol, "error": str(exc)[:240]})
+    results.sort(key=lambda item: (item["market"], item["symbol"]))
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "source": {"CRYPTO": "Binance public market-data API", "FOREX": "BiQuote MT5 broker-feed OHLC; indicative and broker-dependent"},
+        "source": {
+            "CRYPTO": "Binance public market-data API",
+            "FOREX": "BiQuote MT5 broker-feed OHLC; indicative and broker-dependent",
+            "TOOBIT_SPOT": "Toobit official public Spot REST API",
+            "TOOBIT_FUTURES": "Toobit official public USDT-M REST API"
+        },
         "mode": "FREE_MULTI_TIMEFRAME_SIGNAL_ONLY",
         "interval": "1h", "timeframes": list(TIMEFRAMES),
-        "markets": {"crypto_symbols": len(CRYPTO_SYMBOLS), "forex_pairs": len(FOREX_SYMBOLS)},
-        "coverage": {"symbols_scanned": len(CRYPTO_SYMBOLS) + len(FOREX_SYMBOLS), "forex_pairs_scanned": len(FOREX_SYMBOLS), "crypto_symbols_scanned": len(CRYPTO_SYMBOLS), "signals_found": sum(1 for x in results if x["signal"] in ("BUY", "SELL")),
-                     "strong": sum(1 for x in results if x.get("tier") == "STRONG"),
-                     "moderate": sum(1 for x in results if x.get("tier") == "MODERATE")},
+        "markets": {
+            "crypto_symbols": len(CRYPTO_SYMBOLS), "forex_pairs": len(FOREX_SYMBOLS),
+            "toobit_spot_pairs_discovered": len(toobit_spot),
+            "toobit_usdtm_contracts_discovered": len(toobit_futures)
+        },
+        "coverage": {
+            "symbols_scanned": len(scan_universe), "symbols_analyzed": len(results),
+            "forex_pairs_scanned": len(FOREX_SYMBOLS), "crypto_symbols_scanned": len(CRYPTO_SYMBOLS),
+            "toobit_spot_pairs_scanned": len(toobit_spot),
+            "toobit_usdtm_contracts_scanned": len(toobit_futures),
+            "signals_found": sum(1 for x in results if x["signal"] in ("BUY", "SELL")),
+            "strong": sum(1 for x in results if x.get("tier") == "STRONG"),
+            "moderate": sum(1 for x in results if x.get("tier") == "MODERATE")
+        },
         "signals": results, "errors": errors,
         "disclaimer": "تحلیل الگوریتمی چندتایم‌فریمی است؛ امتیاز کیفیت احتمال برد نیست؛ هیچ سفارش یا معامله‌ای ارسال نشده است."
     }
@@ -314,13 +420,14 @@ def main() -> None:
         previous = {}
     current = dict(previous)
     for signal in results:
-        symbol, direction = signal["market"] + ":" + signal["symbol"], signal["signal"] + ":" + signal.get("tier", "NONE")
-        old_direction = previous.get(symbol, "NEUTRAL")
+        key = signal["market"] + ":" + signal["symbol"]
+        direction = signal["signal"] + ":" + signal.get("tier", "NONE")
+        old_direction = previous.get(key, "NEUTRAL")
         if direction.startswith(("BUY:", "SELL:")) and direction != old_direction:
             if telegram_send(signal_message(signal)):
-                current[symbol] = direction
+                current[key] = direction
         elif direction.startswith("NEUTRAL:"):
-            current[symbol] = "NEUTRAL"
+            current[key] = "NEUTRAL"
     with open(STATE_PATH, "w", encoding="utf-8") as handle:
         json.dump(current, handle, ensure_ascii=False, indent=2)
 
