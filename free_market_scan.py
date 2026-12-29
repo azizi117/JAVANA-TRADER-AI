@@ -594,16 +594,35 @@ def main() -> None:
         )[:10]
     }
     sent_signals = []
-    for signal in results:
+    last_signal_sent_at = None
+    sent_count = 0
+    # Prioritize the strongest signals and space channel posts by at least five minutes.
+    candidates = sorted(
+        (x for x in results if x["signal"] in ("BUY", "SELL")
+         and x["market"] + ":" + x["symbol"] in notify_keys
+         and x["signal"] + ":" + x.get("tier", "NONE") != previous.get(x["market"] + ":" + x["symbol"], "NEUTRAL")),
+        key=lambda x: (x.get("quality_score", 0), x.get("tier") == "STRONG"),
+        reverse=True
+    )
+    for signal in candidates:
+        if sent_count >= 6:
+            break
+        if last_signal_sent_at is not None:
+            wait_seconds = 300 - (time.time() - last_signal_sent_at)
+            if wait_seconds > 0:
+                print(f"Rate limit: waiting {wait_seconds:.0f}s before next Telegram signal.")
+                time.sleep(wait_seconds)
         key = signal["market"] + ":" + signal["symbol"]
         direction = signal["signal"] + ":" + signal.get("tier", "NONE")
-        old_direction = previous.get(key, "NEUTRAL")
-        if direction.startswith(("BUY:", "SELL:")) and direction != old_direction:
-            # Only mark a signal as notified and track it after Telegram confirms delivery.
-            if key in notify_keys and telegram_send(signal_message(signal)):
-                current[key] = direction
-                sent_signals.append(signal)
-        elif direction.startswith("NEUTRAL:"):
+        if telegram_send(signal_message(signal)):
+            current[key] = direction
+            sent_signals.append(signal)
+            sent_count += 1
+            last_signal_sent_at = time.time()
+
+    for signal in results:
+        key = signal["market"] + ":" + signal["symbol"]
+        if signal["signal"] == "NEUTRAL":
             current[key] = "NEUTRAL"
 
     history = load_signal_history()
