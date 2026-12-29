@@ -423,33 +423,21 @@ def telegram_send(message: str) -> bool:
 
 def signal_message(s: dict) -> str:
     side = "🟢 خرید (BUY)" if s["signal"] == "BUY" else "🔴 فروش (SELL)"
-    market_name = {"FOREX": "فارکس", "TOOBIT_SPOT": "اسپات Toobit", "TOOBIT_FUTURES": "فیوچرز USDT-M Toobit"}.get(s.get("market"), "رمزارز")
-    tier_name = "قوی" if s.get("tier") == "STRONG" else "متوسط"
-    iran_tz = ZoneInfo("Asia/Tehran")
-    candle_start = datetime.fromtimestamp(int(s["candle_time"]) / 1000, iran_tz)
-    candle_end = datetime.fromtimestamp((int(s["candle_time"]) + 3_600_000) / 1000, iran_tz)
-    sent_at = datetime.now(iran_tz)
-    candle_time_text = f"{candle_start:%Y/%m/%d}، {candle_start:%H:%M} تا {candle_end:%H:%M}"
-    sent_time_text = f"{sent_at:%Y/%m/%d}، {sent_at:%H:%M:%S}"
-    data_note = ("⚠️ قیمت‌ها از فید عمومی Toobit هستند؛ اسپرد، کارمزد و لغزش قیمت در محاسبه لحاظ نشده است."
-                 if s.get("market", "").startswith("TOOBIT_")
-                 else "⚠️ داده فارکس از فید بروکر ثالث و شاخصی است؛ ممکن است با قیمت کارگزار شما و اسپرد واقعی تفاوت داشته باشد.")
+    # Use bold Unicode numerals so Telegram displays the key trade levels with
+    # stronger visual weight without adding HTML/Markdown parsing requirements.
+    bold_digits = str.maketrans("0123456789", "𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵")
+    def prominent(value: float) -> str:
+        return f"{value:.8g}".translate(bold_digits)
+
     return (
-        "📊 JAVANA TRADER AI | تحلیل چندتایم‌فریمی\n"
-        f"بازار: {market_name}\n\n"
-        f"💹 نماد: {s['symbol']}\n⏱ تایم‌فریم اصلی: 1H | تأیید: 15M + 4H\n"
-        f"🕒 زمان کندل تحلیل‌شده (ایران): {candle_time_text}\n"
-        f"📨 زمان ارسال پیام (ایران): {sent_time_text}\n"
-        f"📍 جهت: {side} | سطح: {tier_name}\n💰 قیمت مرجع: {s['entry']:.8g}\n"
-        f"🛑 حد ضرر تخمینی: {s['stop_loss']:.8g}\n"
-        f"🎯 هدف ۱ (1.5R): {s['target1']:.8g}\n🎯 هدف ۲ (2.5R): {s['target2']:.8g}\n"
-        f"📈 RSI: {s['rsi14']} | ADX proxy: {s['adx_proxy']}\n"
-        f"📊 نسبت حجم به میانگین: {s['volume_ratio']}x\n"
-        f"🧱 حمایت ۵۰ کندل: {s.get('market_structure', {}).get('support_50', 0):.8g} | مقاومت: {s.get('market_structure', {}).get('resistance_50', 0):.8g}\n"
-        f"💧 وضعیت نقدینگی: {s.get('market_structure', {}).get('liquidity_note', 'نامشخص')}\n"
-        f"🧠 امتیاز کیفیت الگوریتم: {s['quality_score']}/100 (احتمال برد نیست)\n"
-        f"🔎 دلایل: {s['reason']}\n\n"
-        f"{data_note} تحلیل آزمایشی است و هیچ سفارشی ارسال نشده است."
+        "👑 JAVANA TRADER AI\n\n"
+        f"{side} | {s['symbol']}\n\n"
+        f"💎 ورود: {prominent(s['entry'])}\n"
+        f"🛑 حد ضرر: {prominent(s['stop_loss'])}\n"
+        f"🎯 هدف اول: {prominent(s['target1'])}\n"
+        f"🚀 هدف دوم: {prominent(s['target2'])}\n\n"
+        f"⚡ قدرت تحلیل: {str(s['quality_score']).translate(bold_digits)}/𝟭𝟬𝟬\n"
+        "🧠 تحلیل هوشمند چندتایم‌فریمی"
     )
 
 
