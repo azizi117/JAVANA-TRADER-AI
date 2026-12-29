@@ -43,6 +43,21 @@
  <div id="signalStatus" class="sub" style="margin-top:14px">برای شروع، دکمهٔ جستجوی سیگنال را بزن. نتیجه معمولاً در چند ثانیه آماده می‌شود و حداکثر ۱۰ ثانیه منتظر داده می‌ماند.</div>
  <div id="signalResult" style="margin-top:14px"></div><div class="sub" style="margin-top:12px;line-height:2">استراتژی‌های بررسی‌شده: <b>ساختار بازار BOS/CHOCH</b> · <b>شکار نقدینگی و شکست جعلی</b> · <b>پوشای کندلی</b> · <b>FVG</b> · <b>واگرایی RSI</b> · <b>پولبک EMA</b> · <b>VWAP</b> · <b>فیبوناچی</b> · <b>بولینگر و فشردگی نوسان</b> · <b>دانچیان</b> · <b>پین‌بار و اینسایدبار</b> · <b>ADX/DI</b> · <b>ایچیموکو</b> · <b>کلتنر</b> · <b>استوکاستیک</b> · <b>CCI</b> · <b>ویلیامز٪R</b> · <b>پیوت پوینت و CPR</b> · حمایت و مقاومت · EMA/RSI/MACD/ATR و حجم. سیگنال فقط با حداقل دو تأیید پرایس‌اکشن و هم‌جهتی روند یک‌ساعته نمایش داده می‌شود.</div>
  <div class="sub" style="margin-top:12px;line-height:1.9">این ابزار فقط دادهٔ عمومی بازار را تحلیل می‌کند؛ سیگنال تضمین سود نیست و سفارش خرید یا فروش ارسال نمی‌کند. اگر داده کامل یا هم‌جهت نباشد، نتیجه «بدون ورود» خواهد بود.</div>
+
+<section class="card" id="newsDesk" style="margin-top:16px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+  <div><div class="eyebrow">NEWS & SOCIAL SENTIMENT</div><h2 style="font-size:18px;margin:7px 0">رصد اخبار و جو بازار</h2><div class="sub">گردآوری تیترهای رسانه‌ها، بررسی لحن خبر و ارتباط احتمالی با قیمت</div></div>
+  <button class="btn" id="newsRefresh" onclick="loadMarketNews()">بررسی خبرها</button>
+ </div>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:14px">
+  <div class="card"><div class="metric-label">جو کلی خبرها</div><div class="metric" id="newsMood" style="font-size:16px">در انتظار بررسی</div></div>
+  <div class="card"><div class="metric-label">تعداد خبر دریافت‌شده</div><div class="metric" id="newsCount">۰</div></div>
+  <div class="card"><div class="metric-label">آخرین بررسی</div><div class="metric" id="newsUpdated" style="font-size:14px">—</div></div>
+ </div>
+ <div id="newsSummary" class="sub" style="margin:12px 0;line-height:1.9">برای دریافت خبرهای تازه، دکمه «بررسی خبرها» را بزن.</div>
+ <div id="newsItems" style="display:grid;gap:9px"></div>
+ <div class="sub" style="margin-top:12px;line-height:1.9">منبع خبر: تجمیع‌گر عمومی Crypto Vision با بیش از ۳۰۰ منبع خبری. نسخه رایگان ممکن است فقط چند تیتر برگرداند. تحلیل لحن خبر، نظر رسانه‌هاست نه واقعیت قطعی؛ خبرهای شبکه‌های اجتماعی و کانال‌های تلگرام نیز ممکن است شایعه یا تبلیغ باشند. این بخش فعلاً زمینه خبری می‌دهد و به‌تنهایی سیگنال خرید یا فروش صادر نمی‌کند.</div>
+</section>
 </section>
 <div class="section" id="ai"><h2>مرکز هوش مصنوعی</h2><small>وضعیت واقعی اجزای فعلی پروژه</small></div>
 <section class="grid" style="grid-template-columns:repeat(3,1fr)">
@@ -279,4 +294,54 @@ function checkBrain(){
  $('brainExplain').textContent='موتور جستجو ۵ رمزارز و ۵ جفت‌ارز فارکس را در تایم‌فریم ۱۵ دقیقه بررسی و روند یک‌ساعته را برای تأیید استفاده می‌کند. معامله خودکار غیرفعال است.';
 }
 loadPrices();setInterval(loadPrices,5000);draw();window.addEventListener('resize',draw);
+
+let marketNewsCache=null,marketNewsFetchedAt=0,marketNewsBusy=false;
+function newsSentiment(article){
+ const raw=article.sentiment;
+ if(typeof raw==='string')return raw.toLowerCase();
+ if(raw&&typeof raw==='object')return String(raw.label||raw.sentiment||raw.classification||'neutral').toLowerCase();
+ return 'neutral';
+}
+function newsMoodLabel(score,count){
+ if(!count)return 'داده کافی نیست';
+ if(score>=2)return 'تمایل مثبت';
+ if(score<=-2)return 'تمایل منفی';
+ return 'ترکیبی / خنثی';
+}
+async function loadMarketNews(force=false){
+ const btn=document.getElementById('newsRefresh'),items=document.getElementById('newsItems');
+ if(marketNewsBusy)return;
+ if(!force&&marketNewsCache&&Date.now()-marketNewsFetchedAt<300000){renderMarketNews(marketNewsCache);return;}
+ marketNewsBusy=true;if(btn){btn.disabled=true;btn.textContent='در حال دریافت...';}
+ const mood=document.getElementById('newsMood'),summary=document.getElementById('newsSummary');
+ try{
+  const response=await fetch('https://cryptocurrency.cv/api/news?limit=3',{headers:{'Accept':'application/json'},cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const payload=await response.json();
+  const articles=Array.isArray(payload)?payload:(payload.articles||payload.data||payload.results||[]);
+  if(!articles.length)throw new Error('خبر تازه‌ای از منبع دریافت نشد');
+  marketNewsCache=articles.slice(0,10);marketNewsFetchedAt=Date.now();renderMarketNews(marketNewsCache);
+ }catch(e){
+  if(mood)mood.textContent='منبع در دسترس نیست';
+  if(summary)summary.textContent='دریافت خبر ناموفق بود: '+String(e.message||e)+'. کمی بعد دوباره امتحان کن.';
+  if(items)items.innerHTML='';
+ }finally{marketNewsBusy=false;if(btn){btn.disabled=false;btn.textContent='بررسی دوباره خبرها';}}
+}
+function renderMarketNews(articles){
+ const mood=document.getElementById('newsMood'),count=document.getElementById('newsCount'),updated=document.getElementById('newsUpdated'),summary=document.getElementById('newsSummary'),items=document.getElementById('newsItems');
+ let positive=0,negative=0,neutral=0,score=0;
+ const clean=articles.filter(a=>a&&a.title);
+ clean.forEach(a=>{const s=newsSentiment(a);if(/bull|positive|upbeat|optimistic/.test(s)){positive++;score++;}else if(/bear|negative|pessimistic/.test(s)){negative++;score--;}else neutral++;});
+ if(mood)mood.textContent=newsMoodLabel(score,clean.length);
+ if(count)count.textContent=String(clean.length);
+ if(updated)updated.textContent=new Date(marketNewsFetchedAt||Date.now()).toLocaleTimeString('fa-IR');
+ if(summary)summary.textContent='مثبت: '+positive+' · منفی: '+negative+' · خنثی/نامشخص: '+neutral+' | این جمع‌بندی فقط بر پایه تیترهای دریافت‌شده است و نماینده کل بازار نیست.';
+ if(items)items.innerHTML=clean.map(a=>{
+  const sent=newsSentiment(a),isBull=/bull|positive|upbeat|optimistic/.test(sent),isBear=/bear|negative|pessimistic/.test(sent),label=isBull?'مثبت':isBear?'منفی':'خنثی/نامشخص',color=isBull?'var(--green)':isBear?'var(--red)':'var(--muted)';
+  const title=String(a.title||'خبر بدون عنوان'),source=String(a.source||a.source_name||'منبع نامشخص'),date=a.pubDate||a.published_at||a.publishedAt||a.date||'',link=a.link||a.url||'#',desc=String(a.description||a.summary||'').slice(0,220);
+  return '<article class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+escapeNewsText(source)+'</b><span style="color:'+color+'">'+label+'</span></div><div style="margin:8px 0;line-height:1.8">'+escapeNewsText(title)+'</div>'+(desc?'<div class="sub" style="line-height:1.7">'+escapeNewsText(desc)+'</div>':'')+'<div class="sub" style="margin-top:8px">'+escapeNewsText(date?new Date(date).toLocaleString('fa-IR'):'زمان انتشار نامشخص')+' · <a href="'+safeNewsUrl(link)+'" target="_blank" rel="noopener noreferrer">خواندن منبع</a></div></article>';
+ }).join('');
+}
+function escapeNewsText(value){return String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function safeNewsUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:'#'}catch(e){return '#'}}
 </script></body></html>
