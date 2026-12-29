@@ -208,12 +208,21 @@ def indicators(bars: list[dict]) -> dict:
     volume_ratio = volumes[-1] / max(volume_avg, 1e-12)
     rsi = rsi_wilder(closes)
     close = closes[-1]
+    recent_highs, recent_lows = highs[-51:-1], lows[-51:-1]
+    resistance = max(recent_highs)
+    support = min(recent_lows)
+    # Approximate equal-high/equal-low liquidity pools using a 0.15% price tolerance.
+    tolerance = close * 0.0015
+    equal_highs = [x for x in recent_highs if resistance - x <= tolerance]
+    equal_lows = [x for x in recent_lows if x - support <= tolerance]
     return {
         "price": close, "close_24h_ago": closes[-25], "ema20": e20[-1], "ema50": e50[-1], "ema200": e200[-1],
         "rsi": rsi, "macd_hist": macd_hist, "atr": atr, "atr_pct": atr / close * 100,
         "adx_proxy": dx, "plus_di": plus_di, "minus_di": minus_di,
         "volume_ratio": volume_ratio, "candle_time": bars[-1]["time"],
         "previous_high": max(highs[-21:-1]), "previous_low": min(lows[-21:-1]),
+        "support_50": support, "resistance_50": resistance,
+        "equal_highs_count": len(equal_highs), "equal_lows_count": len(equal_lows),
         "close": close, "open": bars[-1]["open"], "high": bars[-1]["high"],
         "low": bars[-1]["low"]
     }
@@ -358,9 +367,21 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
         quality = min(74, quality)
     quality = max(0, round(quality))
     regime = classify_market_regime(frames, market)
+    support, resistance = m["support_50"], m["resistance_50"]
+    support_distance_pct = abs(entry - support) / entry * 100 if entry else None
+    resistance_distance_pct = abs(resistance - entry) / entry * 100 if entry else None
+    structure = {
+        "support_50": support, "resistance_50": resistance,
+        "support_distance_pct": round(support_distance_pct, 3) if support_distance_pct is not None else None,
+        "resistance_distance_pct": round(resistance_distance_pct, 3) if resistance_distance_pct is not None else None,
+        "equal_highs_count": m["equal_highs_count"], "equal_lows_count": m["equal_lows_count"],
+        "near_support": support_distance_pct is not None and support_distance_pct <= 0.5,
+        "near_resistance": resistance_distance_pct is not None and resistance_distance_pct <= 0.5,
+        "liquidity_note": "تجمع سقف‌های نزدیک" if m["equal_highs_count"] >= 2 else "تجمع کف‌های نزدیک" if m["equal_lows_count"] >= 2 else "تجمع واضح سقف/کف برابر دیده نشد"
+    }
     return {
         "symbol": symbol, "market": market, "interval": "1h", "timeframes": frames,
-        "market_regime": regime,
+        "market_regime": regime, "market_structure": structure,
         "price": entry, "change_24h_pct": round((entry / m["close_24h_ago"] - 1) * 100, 3),
         "ema20": round(m["ema20"], 8), "ema50": round(m["ema50"], 8),
         "rsi14": round(m["rsi"], 2), "macd_hist": m["macd_hist"],
@@ -415,6 +436,8 @@ def signal_message(s: dict) -> str:
         f"🎯 هدف ۱ (1.5R): {s['target1']:.8g}\n🎯 هدف ۲ (2.5R): {s['target2']:.8g}\n"
         f"📈 RSI: {s['rsi14']} | ADX proxy: {s['adx_proxy']}\n"
         f"📊 نسبت حجم به میانگین: {s['volume_ratio']}x\n"
+        f"🧱 حمایت ۵۰ کندل: {s.get('market_structure', {}).get('support_50', 0):.8g} | مقاومت: {s.get('market_structure', {}).get('resistance_50', 0):.8g}\n"
+        f"💧 وضعیت نقدینگی: {s.get('market_structure', {}).get('liquidity_note', 'نامشخص')}\n"
         f"🧠 امتیاز کیفیت الگوریتم: {s['quality_score']}/100 (احتمال برد نیست)\n"
         f"🔎 دلایل: {s['reason']}\n\n"
         f"{data_note} تحلیل آزمایشی است و هیچ سفارشی ارسال نشده است."
