@@ -44,6 +44,19 @@
  <div id="signalResult" style="margin-top:14px"></div><div class="sub" style="margin-top:12px;line-height:2">استراتژی‌های بررسی‌شده: <b>ساختار بازار BOS/CHOCH</b> · <b>شکار نقدینگی و شکست جعلی</b> · <b>پوشای کندلی</b> · <b>FVG</b> · <b>واگرایی RSI</b> · <b>پولبک EMA</b> · <b>VWAP</b> · <b>فیبوناچی</b> · <b>بولینگر و فشردگی نوسان</b> · <b>دانچیان</b> · <b>پین‌بار و اینسایدبار</b> · <b>ADX/DI</b> · <b>ایچیموکو</b> · <b>کلتنر</b> · <b>استوکاستیک</b> · <b>CCI</b> · <b>ویلیامز٪R</b> · <b>پیوت پوینت و CPR</b> · حمایت و مقاومت · EMA/RSI/MACD/ATR و حجم. سیگنال فقط با حداقل دو تأیید پرایس‌اکشن و هم‌جهتی روند یک‌ساعته نمایش داده می‌شود.</div>
  <div class="sub" style="margin-top:12px;line-height:1.9">این ابزار فقط دادهٔ عمومی بازار را تحلیل می‌کند؛ سیگنال تضمین سود نیست و سفارش خرید یا فروش ارسال نمی‌کند. اگر داده کامل یا هم‌جهت نباشد، نتیجه «بدون ورود» خواهد بود.</div>
 
+<section class="card" id="performanceDesk" style="margin-top:16px">
+ <div class="section" style="margin:0 0 12px"><h2>کارنامه واقعی سیگنال‌های ارسالی</h2><small id="performanceUpdated">در انتظار گزارش اسکنر</small></div>
+ <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card"><div class="metric-label">سیگنال‌های بسته‌شده</div><div class="metric" id="perfClosed">—</div></div>
+  <div class="card"><div class="metric-label">درصد برد</div><div class="metric" id="perfWinRate">—</div></div>
+  <div class="card"><div class="metric-label">امید ریاضی (R)</div><div class="metric" id="perfExpectancy">—</div></div>
+  <div class="card"><div class="metric-label">معاملات باز</div><div class="metric" id="perfOpen">—</div></div>
+  <div class="card"><div class="metric-label">ضریب سود</div><div class="metric" id="perfFactor">—</div></div>
+  <div class="card"><div class="metric-label">افت سرمایه برحسب R</div><div class="metric" id="perfDrawdown">—</div></div>
+ </div>
+ <div class="sub" id="performanceNote" style="margin-top:10px;line-height:1.9">این گزارش فقط نتایج سیگنال‌هایی را می‌شمارد که ارسال تلگرامشان ثبت شده و بعداً با کندل‌های تکمیل‌شده بررسی شده‌اند.</div>
+</section>
+
 <section class="card" id="newsDesk" style="margin-top:16px">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
   <div><div class="eyebrow">NEWS & SOCIAL SENTIMENT</div><h2 style="font-size:18px;margin:7px 0">رصد اخبار و جو بازار</h2><div class="sub">گردآوری تیترهای رسانه‌ها، بررسی لحن خبر و ارتباط احتمالی با قیمت</div></div>
@@ -97,6 +110,22 @@
 <script>
 const $=id=>document.getElementById(id);
 function scrollToId(id){$(id).scrollIntoView({behavior:'smooth'})}
+async function loadScannerReport(){
+ try{
+  const response=await fetch('./data/latest.json?ts='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw Error('گزارش اسکنر دریافت نشد');
+  const report=await response.json(),p=report.performance||{},coverage=report.coverage||{};
+  $('perfClosed').textContent=Number(p.closed||0).toLocaleString('fa-IR');
+  $('perfWinRate').textContent=p.win_rate_pct==null?'—':Number(p.win_rate_pct).toLocaleString('fa-IR')+'٪';
+  $('perfExpectancy').textContent=p.expectancy_r==null?'—':Number(p.expectancy_r).toLocaleString('fa-IR')+' R';
+  $('perfOpen').textContent=Number(p.open||0).toLocaleString('fa-IR');
+  $('perfFactor').textContent=p.profit_factor==null?'—':p.profit_factor==='infinity'?'∞':Number(p.profit_factor).toLocaleString('fa-IR');
+  $('perfDrawdown').textContent=p.max_drawdown_r==null?'—':Number(p.max_drawdown_r).toLocaleString('fa-IR')+' R';
+  const stamp=report.generated_at?new Date(report.generated_at).toLocaleString('fa-IR'):'زمان نامشخص';
+  $('performanceUpdated').textContent='آخرین اسکن: '+stamp+' · '+Number(coverage.symbols_analyzed||0).toLocaleString('fa-IR')+' بازار تحلیل‌شده';
+  $('performanceNote').textContent=(p.note||p.method||'')+' | تعداد فرصت‌های فعلی: '+Number(coverage.signals_found||0).toLocaleString('fa-IR');
+ }catch(e){$('performanceUpdated').textContent='گزارش فعلاً در دسترس نیست';}
+}
 async function loadPrices(){
  try{
   const r=await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22,%22ETHUSDT%22,%22SOLUSDT%22%5D');
@@ -358,4 +387,5 @@ function renderMarketNews(articles){
 }
 function escapeNewsText(value){return String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function safeNewsUrl(value){try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:'#'}catch(e){return '#'}}
+loadScannerReport();
 </script></body></html>
