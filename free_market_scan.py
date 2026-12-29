@@ -220,6 +220,9 @@ def indicators(bars: list[dict]) -> dict:
         stoch_values.append(100 * (closes[i] - lo) / max(hi - lo, 1e-12))
     stoch_k = stoch_values[-1]
     stoch_d = sum(stoch_values[-3:]) / min(3, len(stoch_values))
+    previous_stoch_d = sum(stoch_values[-4:-1]) / 3
+    stoch_cross_up = stoch_values[-2] <= previous_stoch_d and stoch_k > stoch_d
+    stoch_cross_down = stoch_values[-2] >= previous_stoch_d and stoch_k < stoch_d
     prev_open, prev_close = bars[-2]["open"], bars[-2]["close"]
     bullish_engulfing = (close > bars[-1]["open"] and prev_close < prev_open
                          and bars[-1]["open"] <= prev_close and close >= prev_open)
@@ -239,6 +242,7 @@ def indicators(bars: list[dict]) -> dict:
         "rsi": rsi, "macd_hist": macd_hist, "atr": atr, "atr_pct": atr / close * 100,
         "bb_upper": bb_upper, "bb_lower": bb_lower, "bb_mid": bb_mid,
         "stoch_k": stoch_k, "stoch_d": stoch_d,
+        "stoch_cross_up": stoch_cross_up, "stoch_cross_down": stoch_cross_down,
         "bullish_engulfing": bullish_engulfing, "bearish_engulfing": bearish_engulfing,
         "bullish_ema_pullback": bullish_ema_pullback, "bearish_ema_pullback": bearish_ema_pullback,
         "adx_proxy": dx, "plus_di": plus_di, "minus_di": minus_di,
@@ -289,9 +293,9 @@ def score_timeframe(m: dict) -> tuple[int, int, list[str], list[str]]:
         buy += 1; buy_reasons.append("شکست باند بالایی بولینگر با حجم")
     elif m["close"] < m["bb_lower"] and m["volume_ratio"] >= 1.1:
         sell += 1; sell_reasons.append("شکست باند پایینی بولینگر با حجم")
-    if m["stoch_k"] > m["stoch_d"] and m["stoch_k"] < 35:
+    if m["stoch_cross_up"] and m["stoch_k"] < 35:
         buy += 1; buy_reasons.append("تقاطع صعودی استوکاستیک در ناحیه پایین")
-    elif m["stoch_k"] < m["stoch_d"] and m["stoch_k"] > 65:
+    elif m["stoch_cross_down"] and m["stoch_k"] > 65:
         sell += 1; sell_reasons.append("تقاطع نزولی استوکاستیک در ناحیه بالا")
     if m["bullish_engulfing"]:
         buy += 1; buy_reasons.append("الگوی کندلی پوشای صعودی")
@@ -433,7 +437,7 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
         "buy_score": primary_buy, "sell_score": primary_sell,
         "strategy_signals": {
             "bollinger_breakout": "BUY" if m["close"] > m["bb_upper"] and m["volume_ratio"] >= 1.1 else "SELL" if m["close"] < m["bb_lower"] and m["volume_ratio"] >= 1.1 else "NONE",
-            "stochastic": "BUY" if m["stoch_k"] > m["stoch_d"] and m["stoch_k"] < 35 else "SELL" if m["stoch_k"] < m["stoch_d"] and m["stoch_k"] > 65 else "NONE",
+            "stochastic": "BUY" if m["stoch_cross_up"] and m["stoch_k"] < 35 else "SELL" if m["stoch_cross_down"] and m["stoch_k"] > 65 else "NONE",
             "engulfing": "BUY" if m["bullish_engulfing"] else "SELL" if m["bearish_engulfing"] else "NONE",
             "ema20_pullback": "BUY" if m["bullish_ema_pullback"] else "SELL" if m["bearish_ema_pullback"] else "NONE"
         },
