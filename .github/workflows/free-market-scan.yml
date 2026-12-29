@@ -32,6 +32,17 @@ jobs:
             echo "No report changes to commit."
           else
             git commit -m "Update market scan and Telegram queue"
-            git pull --rebase
-            git push
+            # Retry a rejected push after rebasing onto the latest main branch.
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then
+                break
+              fi
+              if [ "$attempt" -eq 5 ]; then
+                echo "Push failed after 5 attempts."
+                exit 1
+              fi
+              sleep $((attempt * 2))
+            done
           fi
