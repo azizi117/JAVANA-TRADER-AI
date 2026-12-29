@@ -148,9 +148,9 @@ def main() -> None:
         print("Telegram queue empty; nothing to send.")
         return
 
-    # Drain a small batch per workflow run, with a pause to avoid channel spam.
-    max_messages = 3
-    gap_seconds = 30
+    # Deliver every queued qualifying signal while pacing requests to Telegram's group limits.
+    max_messages = len(items)
+    gap_seconds = 3
     delivered = 0
 
     while items and delivered < max_messages:
