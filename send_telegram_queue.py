@@ -17,6 +17,8 @@ def main() -> None:
         queue = {"version": 1, "items": []}
     items = queue.get("items", [])
     if not items:
+        with open(QUEUE_PATH, "w", encoding="utf-8") as handle:
+            json.dump(queue, handle, ensure_ascii=False, indent=2)
         print("Telegram queue empty; nothing to send.")
         return
     item = items[0]
