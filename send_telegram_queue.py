@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import time
 from datetime import datetime, timezone
 
 import matplotlib
@@ -144,46 +145,59 @@ def main() -> None:
         queue = {"version": 1, "items": []}
     items = queue.get("items", [])
     if not items:
-        with open(QUEUE_PATH, "w", encoding="utf-8") as handle:
-            json.dump(queue, handle, ensure_ascii=False, indent=2)
         print("Telegram queue empty; nothing to send.")
         return
-    item = items[0]
-    signal = item.get("signal", {})
-    print("Sending queued chart signal:", item.get("signal_id", "unknown"))
-    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-        chart_path = tmp.name
-    try:
-        create_signal_chart(signal, chart_path)
-        if not telegram_send_photo(signal, chart_path):
-            raise SystemExit("Telegram chart delivery failed; queue item retained for retry.")
-    finally:
-        if os.path.exists(chart_path):
-            os.remove(chart_path)
 
-    items.pop(0)
-    queue["last_sent_at"] = datetime.now(timezone.utc).isoformat()
-    queue["last_sent_id"] = item.get("signal_id")
-    with open(QUEUE_PATH, "w", encoding="utf-8") as handle:
-        json.dump(queue, handle, ensure_ascii=False, indent=2)
+    # Drain a small batch per workflow run, with a pause to avoid channel spam.
+    max_messages = 3
+    gap_seconds = 30
+    delivered = 0
 
-    event_path = "data/sent_signal_events.json"
-    try:
-        with open(event_path, "r", encoding="utf-8") as handle:
-            events = json.load(handle)
-        if not isinstance(events, list):
+    while items and delivered < max_messages:
+        item = items[0]
+        signal = item.get("signal", {})
+        print("Sending queued chart signal:", item.get("signal_id", "unknown"))
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
+            chart_path = tmp.name
+        try:
+            create_signal_chart(signal, chart_path)
+            if not telegram_send_photo(signal, chart_path):
+                raise SystemExit("Telegram chart delivery failed; queue item retained for retry.")
+        finally:
+            if os.path.exists(chart_path):
+                os.remove(chart_path)
+
+        # Remove only after Telegram confirms delivery; persist after each message.
+        items.pop(0)
+        queue["items"] = items
+        queue["last_sent_at"] = datetime.now(timezone.utc).isoformat()
+        queue["last_sent_id"] = item.get("signal_id")
+        with open(QUEUE_PATH, "w", encoding="utf-8") as handle:
+            json.dump(queue, handle, ensure_ascii=False, indent=2)
+
+        event_path = "data/sent_signal_events.json"
+        try:
+            with open(event_path, "r", encoding="utf-8") as handle:
+                events = json.load(handle)
+            if not isinstance(events, list):
+                events = []
+        except (FileNotFoundError, json.JSONDecodeError):
             events = []
-    except (FileNotFoundError, json.JSONDecodeError):
-        events = []
-    signal_id = item.get("signal_id")
-    if signal_id and not any(
-        f"{event.get('market')}:{event.get('symbol')}:{event.get('signal')}:{event.get('candle_time')}" == signal_id
-        for event in events if isinstance(event, dict)
-    ):
-        events.append(signal)
-    with open(event_path, "w", encoding="utf-8") as handle:
-        json.dump(events[-2000:], handle, ensure_ascii=False, indent=2)
-    print("Delivered chart signal; remaining queue:", len(items))
+        signal_id = item.get("signal_id")
+        if signal_id and not any(
+            f"{event.get('market')}:{event.get('symbol')}:{event.get('signal')}:{event.get('candle_time')}" == signal_id
+            for event in events if isinstance(event, dict)
+        ):
+            events.append(signal)
+        with open(event_path, "w", encoding="utf-8") as handle:
+            json.dump(events[-2000:], handle, ensure_ascii=False, indent=2)
+
+        delivered += 1
+        print(f"Delivered chart signal {delivered}/{max_messages}; remaining queue: {len(items)}")
+        if items and delivered < max_messages:
+            time.sleep(gap_seconds)
+
+    print(f"Telegram batch complete: delivered {delivered}; remaining queue: {len(items)}")
 
 
 if __name__ == "__main__":
