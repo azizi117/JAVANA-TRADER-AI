@@ -1,6 +1,10 @@
 name: Free crypto market scan
 
 on:
+  push:
+    paths:
+      - "free_market_scan.py"
+      - ".github/workflows/free-market-scan.yml"
   schedule:
     - cron: "17,47 * * * *"
   workflow_dispatch:
@@ -15,7 +19,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
