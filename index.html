@@ -37,7 +37,7 @@
 <div class="section" id="liveSignals"><h2>جستجوی هوشمند بهترین سیگنال</h2><small>تحلیل زنده · بدون معامله خودکار</small></div>
 <section class="card" id="signalFinder" style="border-color:#72572f">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-  <div><div class="eyebrow">LIVE MARKET SCANNER</div><h2 style="font-size:18px;margin:8px 0">پیدا کردن بهترین موقعیت خرید یا فروش</h2><div class="sub">۵ رمزارز + ۵ جفت‌ارز فارکس · چنداستراتژی پرایس‌اکشن و تأیید روند یک‌ساعته</div></div>
+  <div><div class="eyebrow">LIVE MARKET SCANNER</div><h2 style="font-size:18px;margin:8px 0">پیدا کردن بهترین موقعیت خرید یا فروش</h2><div class="sub">۵ رمزارز + ۲۸ جفت‌ارز فارکس · چنداستراتژی پرایس‌اکشن و تأیید روند یک‌ساعته</div></div>
   <button id="searchSignalBtn" onclick="searchBestSignal()" style="border:0;border-radius:12px;padding:13px 20px;background:linear-gradient(135deg,#f0cb82,#b77b2d);color:#17120a;font-weight:bold;font-size:13px">⌕ جستجوی سیگنال</button>
  </div>
  <div id="signalStatus" class="sub" style="margin-top:14px">برای شروع، دکمهٔ جستجوی سیگنال را بزن. نتیجه معمولاً در چند ثانیه آماده می‌شود و حداکثر ۱۰ ثانیه منتظر داده می‌ماند.</div>
@@ -218,15 +218,15 @@ const rangeHigh=Math.max(...bars.slice(-52).map(x=>x.h)),rangeLow=Math.min(...ba
  pro.sellReasons=[bosDown?'شکست ساختار نزولی (BOS)':null,chochDown?'تغییر کاراکتر نزولی (CHOCH)':null,sweepDown?'جمع‌آوری نقدینگی بالای سقف':null,engulfBear?'الگوی پوشای نزولی':null,fvgBear?'شکاف ارزش منصفانه نزولی (FVG)':null,bearDiv?'واگرایی منفی RSI':null,pullbackBear?'پولبک به EMA20':null,belowVwap?'قیمت پایین VWAP':null,fibBear?'مقاومت فیبوناچی ۳۸ تا ۶۲٪':null,bbBreakDown?'شکست باند بولینگر پس از فشردگی':null,donchianDown?'شکست کانال دانچیان':null,bearPin?'پین‌بار نزولی':null,insideBreakDown?'شکست نزولی اینسایدبار':null,adxBear?'قدرت روند نزولی ADX':null,ichimokuBear?'تأیید ابر ایچیموکو':null,keltnerBear?'شکست نزولی کانال کلتنر':null,stochBear?'تقاطع استوکاستیک از اشباع خرید':null,cciBear?'شتاب منفی CCI':null,williamsBear?'بازگشت ویلیامز٪R از اشباع خرید':null,pivotBear?'مقاومت پیوت پوینت':null,cprBear?'شکست نزولی محدوده باریک CPR':null].filter(Boolean);
  return {price:last,ema20:e20.at(-1),ema50:e50.at(-1),rsi,atr,volRatio,floor,ceiling,nearFloor,nearCeiling,bullReject,bearReject,breakUp,breakDown,buy,sell,trend,whyBuy,whySell,pro};
 }
-const WATCH=[['BTCUSDT','BTC / USDT','CRYPTO'],['ETHUSDT','ETH / USDT','CRYPTO'],['SOLUSDT','SOL / USDT','CRYPTO'],['BNBUSDT','BNB / USDT','CRYPTO'],['XRPUSDT','XRP / USDT','CRYPTO'],['EURUSD','EUR / USD','FOREX'],['GBPUSD','GBP / USD','FOREX'],['USDJPY','USD / JPY','FOREX'],['AUDUSD','AUD / USD','FOREX'],['USDCHF','USD / CHF','FOREX']];
+const WATCH=[['BTCUSDT','BTC / USDT','CRYPTO'],['ETHUSDT','ETH / USDT','CRYPTO'],['SOLUSDT','SOL / USDT','CRYPTO'],['BNBUSDT','BNB / USDT','CRYPTO'],['XRPUSDT','XRP / USDT','CRYPTO'],['EURUSD','EUR / USD','FOREX'],['GBPUSD','GBP / USD','FOREX'],['AUDUSD','AUD / USD','FOREX'],['NZDUSD','NZD / USD','FOREX'],['USDJPY','USD / JPY','FOREX'],['USDCHF','USD / CHF','FOREX'],['USDCAD','USD / CAD','FOREX'],['EURGBP','EUR / GBP','FOREX'],['EURJPY','EUR / JPY','FOREX'],['EURCHF','EUR / CHF','FOREX'],['EURCAD','EUR / CAD','FOREX'],['EURAUD','EUR / AUD','FOREX'],['EURNZD','EUR / NZD','FOREX'],['GBPJPY','GBP / JPY','FOREX'],['GBPCHF','GBP / CHF','FOREX'],['GBPCAD','GBP / CAD','FOREX'],['GBPAUD','GBP / AUD','FOREX'],['GBPNZD','GBP / NZD','FOREX'],['CHFJPY','CHF / JPY','FOREX'],['CADJPY','CAD / JPY','FOREX'],['AUDJPY','AUD / JPY','FOREX'],['NZDJPY','NZD / JPY','FOREX'],['AUDCAD','AUD / CAD','FOREX'],['AUDCHF','AUD / CHF','FOREX'],['AUDNZD','AUD / NZD','FOREX'],['CADCHF','CAD / CHF','FOREX'],['NZDCAD','NZD / CAD','FOREX'],['NZDCHF','NZD / CHF','FOREX']];
 function money(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n<1?6:2})}
 async function searchBestSignal(){
  const btn=$('searchSignalBtn'),status=$('signalStatus'),result=$('signalResult');
  btn.disabled=true;btn.style.opacity='.65';btn.textContent='در حال تحلیل…';result.innerHTML='';
- const began=Date.now();let left=10;
- status.textContent='در حال دریافت ۱۰ مجموعه کندل زنده و بررسی روند، مومنتوم، حجم و نوسان… حداکثر '+left+' ثانیه';
- const ticker=setInterval(()=>{left=Math.max(0,10-Math.floor((Date.now()-began)/1000));status.textContent='تحلیل بازار در حال انجام است… '+left+' ثانیه'},250);
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8500);
+ const began=Date.now();let left=15;
+ status.textContent='در حال دریافت داده از '+WATCH.length+' نماد و بررسی روند، مومنتوم و نوسان… حداکثر '+left+' ثانیه';
+ const ticker=setInterval(()=>{left=Math.max(0,15-Math.floor((Date.now()-began)/1000));status.textContent='تحلیل بازار در حال انجام است… '+left+' ثانیه'},250);
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),13500);
  try{
   const jobs=WATCH.flatMap(([symbol,name,market])=>['15m','1h'].map(async interval=>{
    const url=market==='CRYPTO'?'https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval='+interval+'&limit=100':'https://biquote.io/api/'+symbol+'/ohlc?interval='+interval+'&limit=100';
@@ -258,7 +258,7 @@ async function searchBestSignal(){
   const best=candidates[0];
   const elapsed=((Date.now()-began)/1000).toFixed(1);
   if(!best){
-   status.textContent='تحلیل تمام شد · '+elapsed+' ثانیه · '+good.length+'/20 داده دریافت شد';
+   status.textContent='تحلیل تمام شد · '+elapsed+' ثانیه · '+good.length+'/'+(WATCH.length*2)+' داده دریافت شد';
    result.innerHTML='<div class="card"><span class="signal-action signal-neutral">فعلاً بدون ورود</span><p style="margin:12px 0 4px">در نمادهای بررسی‌شده، موقعیت خرید یا فروش با تأیید روند یک‌ساعته پیدا نشد.</p><div class="sub">این تصمیم بهتر از ورود اجباری در شرایط نامطمئن است. چند دقیقه بعد دوباره جستجو کن.</div></div>';
   }else{
    const m=best.m,entry=m.price,sl=best.side==='BUY'?entry-1.5*m.atr:entry+1.5*m.atr,tp1=best.side==='BUY'?entry+2*m.atr:entry-2*m.atr,tp2=best.side==='BUY'?entry+3*m.atr:entry-3*m.atr;
@@ -266,9 +266,9 @@ async function searchBestSignal(){
    status.textContent='بهترین موقعیت از میان '+Object.keys(bySymbol).length+' نماد · تحلیل در '+elapsed+' ثانیه';
    result.innerHTML='<div class="card" style="border-color:'+(best.side==='BUY'?'#23694e':'#713b45')+'"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><div class="sub">بهترین فرصت شناسایی‌شده</div><h2 style="font-size:22px;margin:7px 0">'+best.name+'</h2></div><span class="signal-action '+klass+'">'+direction+'</span></div><div class="signal-grid"><div class="signal-metric"><small>قیمت ورود پیشنهادی</small><strong>'+money(entry)+'</strong></div><div class="signal-metric"><small>حد ضرر محاسباتی</small><strong>'+money(sl)+'</strong></div><div class="signal-metric"><small>هدف اول · TP1</small><strong>'+money(tp1)+'</strong></div><div class="signal-metric"><small>هدف دوم · TP2</small><strong>'+money(tp2)+'</strong></div><div class="signal-metric"><small>RSI · ۱۵ دقیقه</small><strong>'+m.rsi.toFixed(1)+'</strong></div><div class="signal-metric"><small>امتیاز اجماع چنداستراتژی</small><strong>'+best.score+'</strong></div><div class="signal-metric"><small>تأیید روند ۱ساعته</small><strong class="up">هم‌جهت</strong></div><div class="signal-metric"><small>ATR · ۱۵ دقیقه</small><strong>'+money(m.atr)+'</strong></div><div class="signal-metric"><small>کف حمایتی اخیر</small><strong>'+money(m.floor)+'</strong></div><div class="signal-metric"><small>سقف مقاومتی اخیر</small><strong>'+money(m.ceiling)+'</strong></div></div><div class="signal-reason"><b>دلایل:</b> '+(best.side==='BUY'?m.whyBuy:m.whySell).concat(best.proReasons).join(' · ')+'؛ تأیید کف/سقف: '+(best.side==='BUY'?(m.bullReject?'واکنش صعودی به کف':m.breakUp?'شکست سقف':'نزدیکی به کف حمایتی'):(m.bearReject?'واکنش نزولی به سقف':m.breakDown?'شکست کف':'نزدیکی به سقف مقاومتی'))+'؛ روند یک‌ساعته نیز '+(best.side==='BUY'?'صعودی':'نزولی')+' است.</div><div class="sub" style="margin-top:10px">امتیاز، سنجهٔ داخلی هم‌جهتی اندیکاتورهاست و احتمال برد نیست. قیمت ورود و سطوح صرفاً برآورد تحلیلی‌اند؛ پیش از هر تصمیم، اسپرد و شرایط لحظه‌ای را بررسی کن.</div></div>';
   }
-  if(good.length<20){const fails=settled.filter(x=>x.status==='rejected').length;status.textContent+=' · '+fails+' درخواست ناموفق'}
+  if(good.length<WATCH.length*2){const fails=settled.filter(x=>x.status==='rejected').length;status.textContent+=' · '+fails+' درخواست ناموفق'}
  }catch(e){
-  status.textContent=e.name==='AbortError'?'زمان دریافت داده از ۱۰ ثانیه گذشت؛ دوباره تلاش کن.':'اتصال به داده زنده برقرار نشد؛ اتصال اینترنت یا محدودیت API را بررسی کن.';
+  status.textContent=e.name==='AbortError'?'زمان دریافت داده از ۱۳ ثانیه گذشت؛ دوباره تلاش کن.':'اتصال به داده زنده برقرار نشد؛ اتصال اینترنت یا محدودیت API را بررسی کن.';
   result.innerHTML='<div class="sub">هیچ سیگنالی صادر نشد؛ دادهٔ ناقص را مبنای خرید یا فروش قرار نمی‌دهیم.</div>';
  }finally{
   clearTimeout(timeout);clearInterval(ticker);btn.disabled=false;btn.style.opacity='1';btn.textContent='⌕ جستجوی سیگنال';
@@ -291,7 +291,7 @@ async function loadForexPrices(){try{const u='https://biquote.io/api/latest?symb
 function checkBrain(){
  $('brainState').textContent='حالت تحلیل دستی فعال است';
  $('brainConsensus').textContent='برای یافتن فرصت، جستجوی سیگنال را بزن';
- $('brainExplain').textContent='موتور جستجو ۵ رمزارز و ۵ جفت‌ارز فارکس را در تایم‌فریم ۱۵ دقیقه بررسی و روند یک‌ساعته را برای تأیید استفاده می‌کند. معامله خودکار غیرفعال است.';
+ $('brainExplain').textContent='موتور جستجو ۵ رمزارز و ۲۸ جفت‌ارز فارکس را در تایم‌فریم ۱۵ دقیقه بررسی و روند یک‌ساعته را برای تأیید استفاده می‌کند. معامله خودکار غیرفعال است.';
 }
 loadPrices();setInterval(loadPrices,5000);draw();window.addEventListener('resize',draw);
 
