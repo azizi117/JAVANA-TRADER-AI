@@ -29,8 +29,10 @@
 <div class="asset"><div class="coin"><div class="coin-icon">₿</div><div>Bitcoin<small>BTC / USDT</small></div></div><strong id="btcMini">—</strong><span class="up">●</span></div>
 <div class="asset"><div class="coin"><div class="coin-icon">Ξ</div><div>Ethereum<small>ETH / USDT</small></div></div><strong id="ethMini">—</strong><span class="up">●</span></div>
 <div class="asset"><div class="coin"><div class="coin-icon">◎</div><div>Solana<small>SOL / USDT</small></div></div><strong id="solMini">—</strong><span class="up">●</span></div>
-<div class="asset"><div class="coin"><div class="coin-icon">$</div><div>EUR / USD<small>Forex · MT5</small></div></div><strong>MT5 آفلاین</strong><span class="down">●</span></div>
-<div class="asset"><div class="coin"><div class="coin-icon">G</div><div>Gold<small>XAU / USD</small></div></div><strong>MT5 آفلاین</strong><span class="down">●</span></div>
+<div class="asset"><div class="coin"><div class="coin-icon">€</div><div>EUR / USD<small>Forex · live feed</small></div></div><strong id="eurusdMini">—</strong><span class="up">●</span></div>
+<div class="asset"><div class="coin"><div class="coin-icon">£</div><div>GBP / USD<small>Forex · live feed</small></div></div><strong id="gbpusdMini">—</strong><span class="up">●</span></div>
+<div class="asset"><div class="coin"><div class="coin-icon">¥</div><div>USD / JPY<small>Forex · live feed</small></div></div><strong id="usdjpyMini">—</strong><span class="up">●</span></div>
+<div class="asset"><div class="coin"><div class="coin-icon">G</div><div>Gold<small>XAU / USD · live feed</small></div></div><strong id="xauusdMini">—</strong><span class="up">●</span></div>
 </div></div></section>
 <div class="section" id="liveSignals"><h2>جستجوی هوشمند بهترین سیگنال</h2><small>تحلیل زنده · بدون معامله خودکار</small></div>
 <section class="card" id="signalFinder" style="border-color:#72572f">
@@ -190,6 +192,25 @@ async function searchBestSignal(){
   clearTimeout(timeout);clearInterval(ticker);btn.disabled=false;btn.style.opacity='1';btn.textContent='⌕ جستجوی سیگنال';
  }
 }
+
+const DEMO_API='https://biquote.io/api/demo';
+const DEMO_KEY_SLOT='javana_trader_demo_key_v1';
+const demoKey=()=>{try{return localStorage.getItem(DEMO_KEY_SLOT)||''}catch(e){return ''}};
+const demoHeaders=()=>({'Content-Type':'application/json','X-Demo-Key':demoKey()});
+async function demoRequest(path,opts={}){const r=await fetch(DEMO_API+path,{...opts,headers:{...demoHeaders(),...(opts.headers||{})}});let d={};if(r.status!==204){try{d=await r.json()}catch(e){}}if(!r.ok)throw Error(d.message||d.error||('خطای سرور '+r.status));return d}
+function demoMoney(n){return '
+ $('brainState').textContent='حالت تحلیل دستی فعال است';
+ $('brainConsensus').textContent='برای یافتن فرصت، جستجوی سیگنال را بزن';
+ $('brainExplain').textContent='موتور جستجو ۵ رمزارز و ۵ جفت‌ارز فارکس را در تایم‌فریم ۱۵ دقیقه بررسی و روند یک‌ساعته را برای تأیید استفاده می‌کند. معامله خودکار غیرفعال است.';
+}
+loadPrices();loadForexPrices();setInterval(loadPrices,5000);setInterval(loadForexPrices,5000);draw();window.addEventListener('resize',draw);
+</script></body></html>+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+async function createDemoAccount(){const b=$('createDemoBtn');b.disabled=true;try{if(demoKey()){await refreshDemo();$('demoStatus').textContent='حساب دمو قبلی در همین مرورگر بازیابی شد.';return}const r=await fetch(DEMO_API+'/accounts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({balance:10000,leverage:100,stopOutLevel:50,name:'JAVANA personal demo'})});const d=await r.json();if(!r.ok)throw Error(d.message||'ساخت حساب دمو ناموفق بود');if(!d.accountKey)throw Error('کلید حساب از سرویس دریافت نشد');localStorage.setItem(DEMO_KEY_SLOT,d.accountKey);$('demoStatus').textContent='حساب دمو ساخته شد؛ موجودی مجازی ۱۰٬۰۰۰ دلار و اهرم ۱:۱۰۰. کلید حساب در همین مرورگر ذخیره شد.';await refreshDemo()}catch(e){$('demoStatus').textContent='خطا: '+e.message}finally{b.disabled=false}}
+async function refreshDemo(){if(!demoKey()){$('demoStatus').textContent='ابتدا حساب دمو را بساز.';return}try{const [a,p]=await Promise.all([demoRequest('/account'),demoRequest('/positions')]);const x=a.account||a;$('demoBalance').textContent=demoMoney(x.balance);$('demoEquity').textContent=demoMoney(x.equity);$('demoFloating').textContent=demoMoney(x.floatingProfit);$('demoFloating').className=x.floatingProfit>=0?'up':'down';$('demoFreeMargin').textContent=demoMoney(x.freeMargin);$('createDemoBtn').textContent='حساب دمو فعال است';$('demoStatus').textContent='حساب متصل · اهرم ۱:'+x.leverage+' · معاملات باز: '+(x.openPositions||0);const list=Array.isArray(p)?p:(p.positions||[]);$('positionsBody').innerHTML=list.map(z=>'<tr><td>'+z.symbol+'</td><td class="'+(z.side==='buy'?'up':'down')+'">'+(z.side==='buy'?'خرید':'فروش')+'</td><td>'+z.volume+'</td><td>'+Number(z.openPrice).toLocaleString('en-US')+'</td><td>'+Number(z.currentPrice).toLocaleString('en-US')+'</td><td class="'+(z.profit>=0?'up':'down')+'">'+demoMoney(z.profit)+'</td><td><button class="close-demo" onclick="closeDemoPosition('+Number(z.id)+')">بستن</button></td></tr>').join('')||'<tr><td class="empty" colspan="7">معامله بازی وجود ندارد.</td></tr>'}catch(e){$('demoStatus').textContent='خطا در دریافت حساب: '+e.message+' · اگر کلید معتبر نیست، حساب جدید بساز.'}}
+async function placeDemoOrder(side){if(!demoKey()){await createDemoAccount();if(!demoKey())return}const symbol=$('demoSymbol').value,volume=Number($('demoVolume').value),sl=Number($('demoSL').value),tp=Number($('demoTP').value);if(!Number.isFinite(volume)||volume<=0){$('demoStatus').textContent='حجم لات معتبر وارد کن.';return}const body={symbol,side,volume,comment:'JAVANA demo only'};if(sl>0)body.stopLoss=sl;if(tp>0)body.takeProfit=tp;try{$('demoStatus').textContent='در حال ثبت سفارش آزمایشی…';const d=await demoRequest('/orders',{method:'POST',body:JSON.stringify(body)});$('demoStatus').textContent='سفارش دمو ثبت شد · '+symbol+' · '+(side==='buy'?'خرید':'فروش')+' · قیمت ورود '+(d.position?.openPrice??'در انتظار اجرا');await refreshDemo()}catch(e){$('demoStatus').textContent='سفارش رد شد: '+e.message}}
+async function closeDemoPosition(id){try{await demoRequest('/positions/'+id+'/close',{method:'POST',body:JSON.stringify({})});$('demoStatus').textContent='معامله آزمایشی بسته شد.';await refreshDemo()}catch(e){$('demoStatus').textContent='بستن معامله ناموفق بود: '+e.message}}
+async function loadForexPrices(){try{const u='https://biquote.io/api/latest?symbols=EURUSD&symbols=GBPUSD&symbols=USDJPY&symbols=XAUUSD';const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error('forex feed');const a=await r.json();for(const s of ['EURUSD','GBPUSD','USDJPY','XAUUSD']){const q=a[s];if(q&&Number(q.mid)>0){const ids={EURUSD:'eurusdMini',GBPUSD:'gbpusdMini',USDJPY:'usdjpyMini',XAUUSD:'xauusdMini'};const el=$(ids[s]);if(el)el.textContent=Number(q.mid).toLocaleString('en-US',{maximumFractionDigits:s==='USDJPY'?3:5});}}}catch(e){for(const id of ['eurusdMini','gbpusdMini','usdjpyMini','xauusdMini'])if($(id))$(id).textContent='داده ناموجود'}}
+
 function checkBrain(){
  $('brainState').textContent='حالت تحلیل دستی فعال است';
  $('brainConsensus').textContent='برای یافتن فرصت، جستجوی سیگنال را بزن';
