@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Checkout latest queue
         uses: actions/checkout@v4
+      - name: Install chart renderer
+        run: python3 -m pip install --disable-pip-version-check matplotlib
       - name: Deliver one queued signal
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
