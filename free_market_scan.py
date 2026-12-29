@@ -102,7 +102,6 @@ def fetch_toobit_symbols() -> tuple[list[str], list[str]]:
     spot = sorted({
         item["symbol"] for item in info.get("symbols", [])
         if item.get("status") == "TRADING"
-        and item.get("quoteAsset") in TOOBIT_SPOT_QUOTES
         and item.get("symbol")
     })
     futures = sorted({
@@ -419,12 +418,21 @@ def main() -> None:
     except (FileNotFoundError, json.JSONDecodeError):
         previous = {}
     current = dict(previous)
+    notify_keys = {
+        item["market"] + ":" + item["symbol"]
+        for item in sorted(
+            (x for x in results if x["signal"] in ("BUY", "SELL")),
+            key=lambda x: (x.get("quality_score", 0), x.get("tier") == "STRONG"),
+            reverse=True
+        )[:10]
+    }
     for signal in results:
         key = signal["market"] + ":" + signal["symbol"]
         direction = signal["signal"] + ":" + signal.get("tier", "NONE")
         old_direction = previous.get(key, "NEUTRAL")
         if direction.startswith(("BUY:", "SELL:")) and direction != old_direction:
-            if telegram_send(signal_message(signal)):
+            # Keep all opportunities in latest.json, but avoid flooding Telegram on first scan.
+            if key not in notify_keys or telegram_send(signal_message(signal)):
                 current[key] = direction
         elif direction.startswith("NEUTRAL:"):
             current[key] = "NEUTRAL"
