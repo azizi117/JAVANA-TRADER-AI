@@ -21,15 +21,17 @@ concurrency:
 jobs:
   health-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
-      - name: Check scanner heartbeat and restart if stale
+      - name: Monitor and recover scanner, Telegram delivery, and website deployment
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         run: |
           python3 - <<'PY'
-          import json, os, sys, time, urllib.request, urllib.error
+          import json, os, time, urllib.request
+          from datetime import datetime, timezone
+
           repo = os.environ["REPOSITORY"]
           token = os.environ["GH_TOKEN"]
           base = f"https://api.github.com/repos/{repo}"
@@ -39,27 +41,56 @@ jobs:
               "X-GitHub-Api-Version": "2022-11-28",
               "User-Agent": "JAVANA-self-healing-watchdog",
           }
+
           def api(url, data=None):
-              req = urllib.request.Request(url, data=data, headers=headers,
+              req = urllib.request.Request(
+                  url, data=data, headers=headers,
                   method="POST" if data is not None else "GET")
-              with urllib.request.urlopen(req, timeout=20) as res:
+              with urllib.request.urlopen(req, timeout=25) as res:
                   raw = res.read()
                   return json.loads(raw) if raw else {}
-          runs = api(base + "/actions/workflows/free-market-scan.yml/runs?per_page=20")
-          completed = [r for r in runs.get("workflow_runs", [])
-                       if r.get("status") == "completed" and r.get("conclusion") == "success"]
-          latest = max((r.get("updated_at", "") for r in completed), default="")
-          now = time.time()
-          stale = True
-          if latest:
-              from datetime import datetime
-              stamp = datetime.fromisoformat(latest.replace("Z", "+00:00")).timestamp()
-              stale = now - stamp > 15 * 60
-          if stale:
-              print("Scanner heartbeat is stale or no successful run exists; dispatching recovery scan.")
-              api(base + "/actions/workflows/free-market-scan.yml/dispatches",
+
+          def dispatch(workflow):
+              api(base + f"/actions/workflows/{workflow}/dispatches",
                   json.dumps({"ref": "main"}).encode())
-              print("Recovery scan dispatch accepted by GitHub.")
-          else:
-              print("Scanner heartbeat healthy; latest successful run:", latest)
+              print("Recovery dispatch accepted:", workflow)
+
+          now = datetime.now(timezone.utc).timestamp()
+          monitored = {
+              "free-market-scan.yml": 18 * 60,
+              "telegram-queue.yml": 18 * 60,
+              "pages.yml": 45 * 60,
+          }
+
+          for workflow, stale_after in monitored.items():
+              try:
+                  result = api(base + f"/actions/workflows/{workflow}/runs?per_page=20")
+                  runs = result.get("workflow_runs", [])
+                  active = [r for r in runs if r.get("status") in ("queued", "in_progress", "pending")]
+                  completed = [r for r in runs if r.get("status") == "completed"]
+                  latest = max(completed, key=lambda r: r.get("updated_at", ""), default=None)
+
+                  if active:
+                      print(workflow, "already has an active run; no duplicate recovery.")
+                      continue
+
+                  if latest:
+                      stamp = datetime.fromisoformat(latest["updated_at"].replace("Z", "+00:00")).timestamp()
+                      age = now - stamp
+                      if latest.get("conclusion") != "success":
+                          print(workflow, "latest run failed/cancelled:", latest.get("conclusion"))
+                          dispatch(workflow)
+                      elif age > stale_after:
+                          print(workflow, "heartbeat stale:", int(age), "seconds")
+                          dispatch(workflow)
+                      else:
+                          print(workflow, "healthy; last success age:", int(age), "seconds")
+                  else:
+                      print(workflow, "has no completed run; starting recovery.")
+                      dispatch(workflow)
+              except Exception as exc:
+                  # One component's API failure must not stop checks for the others.
+                  print("Watchdog could not check", workflow, ":", str(exc)[:400])
+
+          print("JAVANA watchdog check finished.")
           PY
