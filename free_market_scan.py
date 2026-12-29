@@ -682,16 +682,23 @@ def main() -> None:
     except (FileNotFoundError, json.JSONDecodeError):
         queue_data = {"version": 1, "items": []}
     queued_ids = {item.get("signal_id") for item in queue_data["items"]}
+    # Alert once per completed 1H candle, not only when direction/tier changes.
+    # The old direction-only state suppressed every later signal while a trend persisted.
     candidates = sorted(
         (x for x in results if x["signal"] in ("BUY", "SELL")
          and x["market"] + ":" + x["symbol"] in notify_keys
-         and x["signal"] + ":" + x.get("tier", "NONE") != previous.get(x["market"] + ":" + x["symbol"], "NEUTRAL")),
+         and previous.get(x["market"] + ":" + x["symbol"], "NEUTRAL")
+             != f"{x['signal']}:{x.get('tier', 'NONE')}:{x['candle_time']}"),
         key=lambda x: (x.get("quality_score", 0), x.get("tier") == "STRONG"),
         reverse=True
     )
     queued_signals = []
     for signal in candidates:
         signal_id = f"{signal['market']}:{signal['symbol']}:{signal['signal']}:{signal['candle_time']}"
+        key = signal["market"] + ":" + signal["symbol"]
+        # Persist the candle marker even when this ID is already in the queue;
+        # this prevents a retry from re-adding the same signal after delivery.
+        current[key] = f"{signal['signal']}:{signal.get('tier', 'NONE')}:{signal['candle_time']}"
         if signal_id in queued_ids:
             continue
         queue_data["items"].append({
@@ -700,8 +707,6 @@ def main() -> None:
             "signal": signal
         })
         queued_ids.add(signal_id)
-        key = signal["market"] + ":" + signal["symbol"]
-        current[key] = signal["signal"] + ":" + signal.get("tier", "NONE")
         queued_signals.append(signal)
     # Keep the queue bounded while preserving FIFO order.
     queue_data["items"] = queue_data["items"][:500]
