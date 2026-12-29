@@ -254,6 +254,42 @@ def score_timeframe(m: dict) -> tuple[int, int, list[str], list[str]]:
     return buy, sell, buy_reasons, sell_reasons
 
 
+def classify_market_regime(frames: dict, market: str) -> dict:
+    """Describe the current 1h regime; labels are rule-based context, not forecasts."""
+    h1, h4 = frames["1h"], frames["4h"]
+    directional = h1["plus_di"] - h1["minus_di"]
+    atr_limit = 1.5 if market == "FOREX" else 6.0
+    if h1["atr_pct"] > atr_limit:
+        return {"label": "HIGH_VOLATILITY", "label_fa": "نوسان بالا",
+                "note": "دامنه نوسان ساعتی بالاست؛ اندازه ریسک و لغزش قیمت را با احتیاط بررسی کن."}
+    if h1["adx_proxy"] >= 22 and abs(directional) >= 8:
+        up = directional > 0
+        higher_agrees = (h4["ema20"] > h4["ema50"]) if up else (h4["ema20"] < h4["ema50"])
+        if higher_agrees:
+            return {"label": "TRENDING_UP" if up else "TRENDING_DOWN",
+                    "label_fa": "روند صعودی" if up else "روند نزولی",
+                    "note": "قدرت روند و ساختار تایم‌فریم ۴ساعته هم‌جهت‌اند."}
+    if h1["adx_proxy"] < 18 and abs(directional) < 6:
+        return {"label": "RANGING", "label_fa": "بازار خنثی/رنج",
+                "note": "قدرت و جهت روند ضعیف است؛ شکست‌ها ممکن است نامعتبر باشند."}
+    return {"label": "MIXED", "label_fa": "بازار ترکیبی",
+            "note": "نشانه‌های روند و مومنتوم کاملاً هم‌جهت نیستند."}
+
+
+def risk_template(entry: float, stop: float, target1: float, target2: float) -> dict:
+    """Illustrative fixed-risk template; not a broker-specific lot calculator."""
+    distance = abs(entry - stop)
+    return {
+        "stop_distance": distance,
+        "stop_distance_pct": round(distance / entry * 100, 4) if entry else None,
+        "reference_risk_pct": 1.0,
+        "reference_risk_amount_per_1000": 10.0,
+        "reference_reward_tp1_per_1000": round(10.0 * abs(target1 - entry) / distance, 2) if distance else None,
+        "reference_reward_tp2_per_1000": round(10.0 * abs(target2 - entry) / distance, 2) if distance else None,
+        "note": "نمونه فرضی با ریسک ۱٪ از سرمایه ۱۰۰۰ دلاری؛ حجم لات/قرارداد باید با مشخصات بروکر و تبدیل ارز محاسبه شود."
+    }
+
+
 def analyze(symbol: str, market: str = "CRYPTO") -> dict:
     if market == "FOREX":
         fetcher = fetch_forex_klines
@@ -321,8 +357,10 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
     elif tier == "MODERATE":
         quality = min(74, quality)
     quality = max(0, round(quality))
+    regime = classify_market_regime(frames, market)
     return {
         "symbol": symbol, "market": market, "interval": "1h", "timeframes": frames,
+        "market_regime": regime,
         "price": entry, "change_24h_pct": round((entry / m["close_24h_ago"] - 1) * 100, 3),
         "ema20": round(m["ema20"], 8), "ema50": round(m["ema50"], 8),
         "rsi14": round(m["rsi"], 2), "macd_hist": m["macd_hist"],
@@ -333,6 +371,7 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
         "buy_score": primary_buy, "sell_score": primary_sell,
         "entry": entry, "stop_loss": stop, "target1": target1, "target2": target2,
         "risk_reward_1": 1.5, "risk_reward_2": 2.5,
+        "risk_template": risk_template(entry, stop, target1, target2),
         "adx_proxy": round(m["adx_proxy"], 2),
         "volume_ratio": round(m["volume_ratio"], 2),
         "reason": reason, "candle_time": m["candle_time"],
@@ -442,6 +481,17 @@ def performance_summary(records: list[dict]) -> dict:
     closed = [r for r in records if r.get("status") in ("LOSS", "WIN_TP1", "WIN_TP2")]
     wins = sum(1 for r in closed if r["status"].startswith("WIN"))
     losses = sum(1 for r in closed if r["status"] == "LOSS")
+    # R-multiples are based on the scanner's planned 1.5R/2.5R targets.
+    r_values = [float(r.get("realized_r", 2.5 if r["status"] == "WIN_TP2"
+                           else 1.5 if r["status"] == "WIN_TP1" else -1.0))
+                for r in sorted(closed, key=lambda x: x.get("closed_at", ""))]
+    gross_profit_r = sum(x for x in r_values if x > 0)
+    gross_loss_r = abs(sum(x for x in r_values if x < 0))
+    equity_r = peak_r = max_drawdown_r = 0.0
+    for value in r_values:
+        equity_r += value
+        peak_r = max(peak_r, equity_r)
+        max_drawdown_r = max(max_drawdown_r, peak_r - equity_r)
     return {
         "tracked_total": len(records),
         "open": sum(1 for r in records if r.get("status") == "OPEN"),
@@ -452,7 +502,12 @@ def performance_summary(records: list[dict]) -> dict:
         "tp2": sum(1 for r in closed if r.get("status") == "WIN_TP2"),
         "expired": sum(1 for r in records if r.get("status") == "EXPIRED"),
         "win_rate_pct": round(wins / len(closed) * 100, 2) if closed else None,
-        "method": "closed signal outcomes from completed 5m OHLC candles; not account P&L"
+        "expectancy_r": round(sum(r_values) / len(r_values), 3) if r_values else None,
+        "gross_profit_r": round(gross_profit_r, 3),
+        "gross_loss_r": round(gross_loss_r, 3),
+        "profit_factor": round(gross_profit_r / gross_loss_r, 3) if gross_loss_r else (None if not gross_profit_r else "infinity"),
+        "max_drawdown_r": round(max_drawdown_r, 3),
+        "method": "theoretical R-multiples from completed 5m OHLC signal outcomes; excludes fees, spread, slippage and account P&L"
     }
 
 
@@ -492,6 +547,7 @@ def update_signal_history(history: dict, new_signals: list[dict]) -> None:
             if outcome:
                 status, detail = outcome
                 record["status"] = status
+                record["realized_r"] = 2.5 if status == "WIN_TP2" else 1.5 if status == "WIN_TP1" else -1.0
                 record["closed_at"] = datetime.now(timezone.utc).isoformat()
                 record["outcome_note"] = detail
                 record["outcome_alert_sent"] = telegram_send(outcome_message(record, status, detail))
@@ -646,7 +702,7 @@ def main() -> None:
     update_signal_history(history, delivered_events)
     save_signal_history(history)
     payload["performance"] = performance_summary(history.get("records", []))
-    payload["performance"]["note"] = "آمار فقط مربوط به سیگنال‌های ارسالی ربات است؛ سود خالص حساب معاملاتی نیست."
+    payload["performance"]["note"] = "R بر اساس اهداف برنامه‌ریزی‌شده محاسبه شده و سود خالص حساب نیست؛ کارمزد، اسپرد و لغزش قیمت لحاظ نشده‌اند."
     with open("data/latest.json", "w", encoding="utf-8") as handle:
         json.dump(payload, handle, ensure_ascii=False, indent=2)
     with open(STATE_PATH, "w", encoding="utf-8") as handle:
