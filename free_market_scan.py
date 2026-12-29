@@ -11,7 +11,12 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-SYMBOLS = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "XRPUSDT", "SOLUSDT", "ADAUSDT", "DOGEUSDT", "LINKUSDT", "AVAXUSDT", "LTCUSDT"]
+CRYPTO_SYMBOLS = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "XRPUSDT", "SOLUSDT", "ADAUSDT", "DOGEUSDT", "LINKUSDT", "AVAXUSDT", "LTCUSDT"]
+FOREX_SYMBOLS = ["EURUSD=X", "GBPUSD=X", "AUDUSD=X", "NZDUSD=X", "USDJPY=X", "USDCHF=X", "USDCAD=X",
+                 "EURGBP=X", "EURJPY=X", "EURCHF=X", "EURCAD=X", "EURAUD=X", "EURNZD=X",
+                 "GBPJPY=X", "GBPCHF=X", "GBPCAD=X", "GBPAUD=X", "GBPNZD=X",
+                 "CHFJPY=X", "CADJPY=X", "AUDJPY=X", "NZDJPY=X", "AUDCAD=X", "AUDCHF=X",
+                 "AUDNZD=X", "CADCHF=X", "NZDCAD=X", "NZDCHF=X"]
 TIMEFRAMES = ("5m", "15m", "1h", "4h")
 BASE = "https://api.binance.com/api/v3/klines"
 TELEGRAM_API = "https://api.telegram.org"
@@ -47,6 +52,63 @@ def fetch_klines(symbol: str, interval: str, limit: int = 240) -> list[dict]:
             last_error = exc
             if attempt < 2:
                 time.sleep(1.5 * (attempt + 1))
+    raise RuntimeError(f"{symbol} {interval}: {last_error}")
+
+
+
+def fetch_forex_klines(symbol: str, interval: str, limit: int = 240) -> list[dict]:
+    """Indicative FX candles from Yahoo's public chart endpoint, not broker quotes."""
+    source_interval = {"1h": "60m", "4h": "60m"}.get(interval, interval)
+    period = {"5m": "5d", "15m": "1mo", "60m": "3mo"}[source_interval]
+    query = urlencode({"interval": source_interval, "range": period})
+    url = f"https://query2.finance.yahoo.com/v8/finance/chart/{symbol}?{query}"
+    request = Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; JAVANA-TRADER-AI/1.0)",
+                                    "Accept": "application/json"})
+    last_error = None
+    for attempt in range(2):
+        try:
+            with urlopen(request, timeout=15) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            result = payload.get("chart", {}).get("result") or []
+            if not result:
+                raise RuntimeError(str(payload.get("chart", {}).get("error") or "No chart data"))
+            chart = result[0]
+            stamps = chart.get("timestamp") or []
+            quote = (chart.get("indicators", {}).get("quote") or [{}])[0]
+            bars = []
+            for i, stamp in enumerate(stamps):
+                values = [quote.get(key, [None] * len(stamps))[i] for key in ("open", "high", "low", "close")]
+                if any(value is None for value in values):
+                    continue
+                duration = 3600 if source_interval == "60m" else (300 if source_interval == "5m" else 900)
+                volumes = quote.get("volume") or [0] * len(stamps)
+                bars.append({"time": int(stamp) * 1000, "open_time": int(stamp) * 1000,
+                             "close_time": (int(stamp) + duration) * 1000,
+                             "open": float(values[0]), "high": float(values[1]),
+                             "low": float(values[2]), "close": float(values[3]),
+                             "volume": float(volumes[i] or 0)})
+            now_ms = int(time.time() * 1000)
+            bars = [bar for bar in bars if bar["close_time"] <= now_ms]
+            if interval == "4h":
+                grouped = {}
+                for bar in bars:
+                    bucket = (bar["time"] // 14_400_000) * 14_400_000
+                    grouped.setdefault(bucket, []).append(bar)
+                bars = []
+                for bucket, group in sorted(grouped.items()):
+                    if len(group) < 4:
+                        continue
+                    bars.append({"time": bucket, "open_time": bucket, "close_time": bucket + 14_400_000,
+                                 "open": group[0]["open"], "high": max(x["high"] for x in group),
+                                 "low": min(x["low"] for x in group), "close": group[-1]["close"],
+                                 "volume": sum(x["volume"] for x in group)})
+            if len(bars) < 100:
+                raise RuntimeError(f"Insufficient completed Yahoo FX candles: {len(bars)}")
+            return bars[-limit:]
+        except (HTTPError, URLError, TimeoutError, ValueError, RuntimeError, IndexError) as exc:
+            last_error = exc
+            if attempt == 0:
+                time.sleep(1.0)
     raise RuntimeError(f"{symbol} {interval}: {last_error}")
 
 
@@ -145,8 +207,9 @@ def score_timeframe(m: dict) -> tuple[int, int, list[str], list[str]]:
     return buy, sell, buy_reasons, sell_reasons
 
 
-def analyze(symbol: str) -> dict:
-    frames = {tf: indicators(fetch_klines(symbol, tf)) for tf in TIMEFRAMES}
+def analyze(symbol: str, market: str = "CRYPTO") -> dict:
+    fetcher = fetch_forex_klines if market == "FOREX" else fetch_klines
+    frames = {tf: indicators(fetcher(symbol, tf)) for tf in TIMEFRAMES}
     votes = {tf: score_timeframe(frames[tf]) for tf in TIMEFRAMES}
     primary_buy, primary_sell, buy_reasons, sell_reasons = votes["1h"]
     higher_buy, higher_sell, _, _ = votes["4h"]
@@ -187,7 +250,7 @@ def analyze(symbol: str) -> dict:
     elif tier == "MODERATE":
         quality = min(74, quality)
     return {
-        "symbol": symbol, "interval": "1h", "timeframes": frames,
+        "symbol": symbol, "market": market, "interval": "1h", "timeframes": frames,
         "price": entry, "change_24h_pct": round((entry / m["close_24h_ago"] - 1) * 100, 3),
         "ema20": round(m["ema20"], 8), "ema50": round(m["ema50"], 8),
         "rsi14": round(m["rsi"], 2), "macd_hist": m["macd_hist"],
@@ -245,17 +308,19 @@ def signal_message(s: dict) -> str:
 
 def main() -> None:
     results, errors = [], []
-    for symbol in SYMBOLS:
+    scan_universe = [("CRYPTO", symbol) for symbol in CRYPTO_SYMBOLS] + [("FOREX", symbol) for symbol in FOREX_SYMBOLS]
+    for market, symbol in scan_universe:
         try:
-            results.append(analyze(symbol))
+            results.append(analyze(symbol, market))
         except Exception as exc:
-            errors.append({"symbol": symbol, "error": str(exc)[:240]})
+            errors.append({"market": market, "symbol": symbol, "error": str(exc)[:240]})
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "source": "Binance public market-data API",
+        "source": {"CRYPTO": "Binance public market-data API", "FOREX": "Yahoo Finance public chart data; indicative and may be delayed"},
         "mode": "FREE_MULTI_TIMEFRAME_SIGNAL_ONLY",
         "interval": "1h", "timeframes": list(TIMEFRAMES),
-        "coverage": {"symbols_scanned": len(SYMBOLS), "signals_found": sum(1 for x in results if x["signal"] in ("BUY", "SELL")),
+        "markets": {"crypto_symbols": len(CRYPTO_SYMBOLS), "forex_pairs": len(FOREX_SYMBOLS)},
+        "coverage": {"symbols_scanned": len(CRYPTO_SYMBOLS) + len(FOREX_SYMBOLS), "forex_pairs_scanned": len(FOREX_SYMBOLS), "crypto_symbols_scanned": len(CRYPTO_SYMBOLS), "signals_found": sum(1 for x in results if x["signal"] in ("BUY", "SELL")),
                      "strong": sum(1 for x in results if x.get("tier") == "STRONG"),
                      "moderate": sum(1 for x in results if x.get("tier") == "MODERATE")},
         "signals": results, "errors": errors,
@@ -272,7 +337,7 @@ def main() -> None:
         previous = {}
     current = dict(previous)
     for signal in results:
-        symbol, direction = signal["symbol"], signal["signal"]
+        symbol, direction = signal["market"] + ":" + signal["symbol"], signal["signal"] + ":" + signal.get("tier", "NONE")
         old_direction = previous.get(symbol, "NEUTRAL")
         if direction.startswith(("BUY:", "SELL:")) and direction != old_direction:
             if telegram_send(signal_message(signal)):
