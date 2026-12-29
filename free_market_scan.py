@@ -459,12 +459,12 @@ def performance_summary(records: list[dict]) -> dict:
 def outcome_message(record: dict, status: str, detail: str) -> str:
     label = "🟢 نتیجه مثبت" if status.startswith("WIN") else "🔴 حد ضرر"
     return (
-        "📊 JAVANA TRADER AI | نتیجه سیگنال\\n"
-        f"{label} | {record['market']}\\n"
-        f"نماد: {record['symbol']} | جهت: {record['side']}\\n"
-        f"ورود مرجع: {record['entry']:.8g}\\n"
-        f"نتیجه: {detail}\\n"
-        f"قیمت هدف ۱: {record['target1']:.8g} | هدف ۲: {record['target2']:.8g}\\n"
+        "📊 JAVANA TRADER AI | نتیجه سیگنال\n"
+        f"{label} | {record['market']}\n"
+        f"نماد: {record['symbol']} | جهت: {record['side']}\n"
+        f"ورود مرجع: {record['entry']:.8g}\n"
+        f"نتیجه: {detail}\n"
+        f"قیمت هدف ۱: {record['target1']:.8g} | هدف ۲: {record['target2']:.8g}\n"
         "یادآوری: نتیجه بر اساس کندل OHLC فید عمومی است؛ سود خالص حساب، کارمزد و لغزش قیمت محاسبه نشده است."
     )
 
@@ -474,6 +474,11 @@ def update_signal_history(history: dict, new_signals: list[dict]) -> None:
     now_ms = int(time.time() * 1000)
     # Check each open alert against completed 5-minute candles since its entry.
     for record in records:
+        if record.get("status") in ("LOSS", "WIN_TP1", "WIN_TP2") and not record.get("outcome_alert_sent"):
+            detail = record.get("outcome_note", "نتیجه ثبت شد")
+            if telegram_send(outcome_message(record, record["status"], detail)):
+                record["outcome_alert_sent"] = True
+            continue
         if record.get("status") != "OPEN":
             continue
         if now_ms - int(record["opened_at_ms"]) > 24 * 60 * 60 * 1000:
@@ -489,7 +494,7 @@ def update_signal_history(history: dict, new_signals: list[dict]) -> None:
                 record["status"] = status
                 record["closed_at"] = datetime.now(timezone.utc).isoformat()
                 record["outcome_note"] = detail
-                telegram_send(outcome_message(record, status, detail))
+                record["outcome_alert_sent"] = telegram_send(outcome_message(record, status, detail))
         except Exception as exc:
             print(f"Outcome check failed for {record.get('market')} {record.get('symbol')}: {str(exc)[:180]}")
 
