@@ -1,6 +1,12 @@
 name: Telegram signal queue delivery
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "send_telegram_queue.py"
+      - ".github/workflows/telegram-queue.yml"
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
