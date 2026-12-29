@@ -84,6 +84,48 @@
       "opened_at": "2026-12-29T20:00:00+00:00",
       "status": "OPEN",
       "quality_score": 95
+    },
+    {
+      "signal_id": "TOOBIT_FUTURES:1INCH-SWAP-USDT:SELL:1798570800000",
+      "market": "TOOBIT_FUTURES",
+      "symbol": "1INCH-SWAP-USDT",
+      "side": "SELL",
+      "entry": 0.04887,
+      "stop_loss": 0.049549285714285705,
+      "target1": 0.04785107142857143,
+      "target2": 0.047171785714285715,
+      "opened_at_ms": 1798574400000,
+      "opened_at": "2026-12-29T20:00:00+00:00",
+      "status": "OPEN",
+      "quality_score": 95
+    },
+    {
+      "signal_id": "TOOBIT_FUTURES:2Z-SWAP-USDT:SELL:1798570800000",
+      "market": "TOOBIT_FUTURES",
+      "symbol": "2Z-SWAP-USDT",
+      "side": "SELL",
+      "entry": 0.01204,
+      "stop_loss": 0.0122275,
+      "target1": 0.01175875,
+      "target2": 0.01157125,
+      "opened_at_ms": 1798574400000,
+      "opened_at": "2026-12-29T20:00:00+00:00",
+      "status": "OPEN",
+      "quality_score": 95
+    },
+    {
+      "signal_id": "TOOBIT_FUTURES:ACN-SWAP-USDT:BUY:1798570800000",
+      "market": "TOOBIT_FUTURES",
+      "symbol": "ACN-SWAP-USDT",
+      "side": "BUY",
+      "entry": 229.91,
+      "stop_loss": 228.57714285714286,
+      "target1": 231.90928571428572,
+      "target2": 233.24214285714288,
+      "opened_at_ms": 1798574400000,
+      "opened_at": "2026-12-29T20:00:00+00:00",
+      "status": "OPEN",
+      "quality_score": 95
     }
   ]
 }
