@@ -9,8 +9,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: javana-market-state
-  cancel-in-progress: false
+  group: javana-telegram-delivery
+  queue: max
 
 jobs:
   deliver:
