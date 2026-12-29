@@ -450,11 +450,20 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
         "completed_candle_only": True
     }
 
+TELEGRAM_MESSAGES_SENT_THIS_SCAN = 0
+
 def telegram_send(message: str) -> bool:
+    """Send at most one outcome notification per scan, with Tehran timestamp."""
+    global TELEGRAM_MESSAGES_SENT_THIS_SCAN
+    if TELEGRAM_MESSAGES_SENT_THIS_SCAN >= 1:
+        print("Outcome notification deferred: one-message-per-scan limit reached.")
+        return False
     token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     if not token:
         print("Telegram skipped: TELEGRAM_BOT_TOKEN secret is not configured.")
         return False
+    iran_timestamp = datetime.now(ZoneInfo("Asia/Tehran")).strftime("%Y/%m/%d | %H:%M:%S")
+    message = f"🕒 زمان ارسال (ایران): {iran_timestamp}\\n\\n" + message
     body = json.dumps({"chat_id": TELEGRAM_CHAT_ID, "text": message,
                        "disable_web_page_preview": True}).encode("utf-8")
     request = Request(f"{TELEGRAM_API}/bot{token}/sendMessage", data=body,
@@ -464,6 +473,7 @@ def telegram_send(message: str) -> bool:
             result = json.loads(response.read().decode("utf-8"))
         if not result.get("ok"):
             raise RuntimeError(result.get("description", "Telegram API rejected message"))
+        TELEGRAM_MESSAGES_SENT_THIS_SCAN += 1
         print("Telegram message sent; message_id=" + str(result.get("result", {}).get("message_id", "")))
         return True
     except Exception as exc:
