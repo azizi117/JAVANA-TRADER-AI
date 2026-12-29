@@ -8,6 +8,7 @@ import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -424,6 +425,12 @@ def signal_message(s: dict) -> str:
     side = "🟢 خرید (BUY)" if s["signal"] == "BUY" else "🔴 فروش (SELL)"
     market_name = {"FOREX": "فارکس", "TOOBIT_SPOT": "اسپات Toobit", "TOOBIT_FUTURES": "فیوچرز USDT-M Toobit"}.get(s.get("market"), "رمزارز")
     tier_name = "قوی" if s.get("tier") == "STRONG" else "متوسط"
+    iran_tz = ZoneInfo("Asia/Tehran")
+    candle_start = datetime.fromtimestamp(int(s["candle_time"]) / 1000, iran_tz)
+    candle_end = datetime.fromtimestamp((int(s["candle_time"]) + 3_600_000) / 1000, iran_tz)
+    sent_at = datetime.now(iran_tz)
+    candle_time_text = f"{candle_start:%Y/%m/%d}، {candle_start:%H:%M} تا {candle_end:%H:%M}"
+    sent_time_text = f"{sent_at:%Y/%m/%d}، {sent_at:%H:%M:%S}"
     data_note = ("⚠️ قیمت‌ها از فید عمومی Toobit هستند؛ اسپرد، کارمزد و لغزش قیمت در محاسبه لحاظ نشده است."
                  if s.get("market", "").startswith("TOOBIT_")
                  else "⚠️ داده فارکس از فید بروکر ثالث و شاخصی است؛ ممکن است با قیمت کارگزار شما و اسپرد واقعی تفاوت داشته باشد.")
@@ -431,6 +438,8 @@ def signal_message(s: dict) -> str:
         "📊 JAVANA TRADER AI | تحلیل چندتایم‌فریمی\n"
         f"بازار: {market_name}\n\n"
         f"💹 نماد: {s['symbol']}\n⏱ تایم‌فریم اصلی: 1H | تأیید: 15M + 4H\n"
+        f"🕒 زمان کندل تحلیل‌شده (ایران): {candle_time_text}\n"
+        f"📨 زمان ارسال پیام (ایران): {sent_time_text}\n"
         f"📍 جهت: {side} | سطح: {tier_name}\n💰 قیمت مرجع: {s['entry']:.8g}\n"
         f"🛑 حد ضرر تخمینی: {s['stop_loss']:.8g}\n"
         f"🎯 هدف ۱ (1.5R): {s['target1']:.8g}\n🎯 هدف ۲ (2.5R): {s['target2']:.8g}\n"
