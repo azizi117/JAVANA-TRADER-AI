@@ -544,15 +544,37 @@ def performance_summary(records: list[dict]) -> dict:
 
 
 def outcome_message(record: dict, status: str, detail: str) -> str:
-    label = "🟢 نتیجه مثبت" if status.startswith("WIN") else "🔴 حد ضرر"
+    is_win = status.startswith("WIN")
+    label = "🟢 نتیجه مثبت" if is_win else "🔴 نتیجه منفی"
+    exit_price = record.get("exit_price")
+    if exit_price is None:
+        exit_price = (record["target2"] if status == "WIN_TP2"
+                      else record["target1"] if status == "WIN_TP1"
+                      else record["stop_loss"])
+    entry = float(record["entry"])
+    side_sign = 1 if record["side"] == "BUY" else -1
+    pnl_pct = ((float(exit_price) - entry) / entry * 100 * side_sign) if entry else 0.0
+    realized_r = float(record.get("realized_r", 2.5 if status == "WIN_TP2"
+                                  else 1.5 if status == "WIN_TP1" else -1.0))
+    closed_at = record.get("closed_at")
+    closed_text = ""
+    if closed_at:
+        try:
+            closed_dt = datetime.fromisoformat(closed_at.replace("Z", "+00:00")).astimezone(ZoneInfo("Asia/Tehran"))
+            closed_text = f"\n🕒 زمان ثبت نتیجه (ایران): {closed_dt:%Y/%m/%d - %H:%M:%S}"
+        except (ValueError, TypeError):
+            pass
     return (
-        "📊 JAVANA TRADER AI | نتیجه سیگنال\n"
+        "📊 JAVANA TRADER AI | گزارش نتیجه سیگنال\n"
         f"{label} | {record['market']}\n"
         f"نماد: {record['symbol']} | جهت: {record['side']}\n"
-        f"ورود مرجع: {record['entry']:.8g}\n"
+        f"ورود مرجع: {entry:.8g}\n"
+        f"قیمت خروج محاسباتی: {float(exit_price):.8g}\n"
+        f"تغییر قیمت تخمینی: {pnl_pct:+.2f}% | نتیجه برنامه‌ریزی‌شده: {realized_r:+.1f}R\n"
         f"نتیجه: {detail}\n"
-        f"قیمت هدف ۱: {record['target1']:.8g} | هدف ۲: {record['target2']:.8g}\n"
-        "یادآوری: نتیجه بر اساس کندل OHLC فید عمومی است؛ سود خالص حساب، کارمزد و لغزش قیمت محاسبه نشده است."
+        f"حد ضرر: {float(record['stop_loss']):.8g} | هدف ۱: {float(record['target1']):.8g} | هدف ۲: {float(record['target2']):.8g}"
+        f"{closed_text}\n"
+        "⚠️ گزارش نظری بر پایه کندل‌های ۵دقیقه‌ای فید عمومی است؛ سود واقعی حساب، حجم معامله، کارمزد، اسپرد و لغزش قیمت محاسبه نشده‌اند."
     )
 
 
@@ -582,6 +604,14 @@ def update_signal_history(history: dict, new_signals: list[dict]) -> None:
                 record["realized_r"] = 2.5 if status == "WIN_TP2" else 1.5 if status == "WIN_TP1" else -1.0
                 record["closed_at"] = datetime.now(timezone.utc).isoformat()
                 record["outcome_note"] = detail
+                record["exit_price"] = (record["target2"] if status == "WIN_TP2"
+                                        else record["target1"] if status == "WIN_TP1"
+                                        else record["stop_loss"])
+                entry = float(record["entry"])
+                side_sign = 1 if record["side"] == "BUY" else -1
+                record["pnl_pct"] = round(
+                    (float(record["exit_price"]) - entry) / entry * 100 * side_sign, 4
+                ) if entry else 0.0
                 record["outcome_alert_sent"] = telegram_send(outcome_message(record, status, detail))
         except Exception as exc:
             print(f"Outcome check failed for {record.get('market')} {record.get('symbol')}: {str(exc)[:180]}")
