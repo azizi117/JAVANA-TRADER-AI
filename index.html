@@ -115,7 +115,7 @@ function metrics(raw){
  const ag=g.reduce((a,b)=>a+b,0)/14,al=l.reduce((a,b)=>a+b,0)/14,rsi=al===0?100:100-100/(1+ag/al);
  const tr=[];for(let i=bars.length-14;i<bars.length;i++){const b=bars[i],prev=bars[i-1].c;tr.push(Math.max(b.h-b.l,Math.abs(b.h-prev),Math.abs(b.l-prev)))}
  const atr=tr.reduce((a,b)=>a+b,0)/tr.length,volNow=bars.at(-1).v,volAvg=bars.slice(-21,-1).reduce((a,b)=>a+b.v,0)/20,volRatio=volAvg?volNow/volAvg:1;
- const recent=bars.slice(-61,-1),floor=Math.min(...recent.map(x=>x.l)),ceiling=Math.max(...recent.map(x=>x.h)),prevClose=c.at(-2),lastBar=bars.at(-1),nearFloor:lastBar.c>=floor&&lastBar.c-floor<=atr*.65,nearCeiling:ceiling-lastBar.c>=0&&ceiling-lastBar.c<=atr*.65,bullReject:lastBar.l<=floor+atr*.25&&lastBar.c>lastBar.o&&lastBar.c>floor,bearReject:lastBar.h>=ceiling-atr*.25&&lastBar.c<lastBar.o&&lastBar.c<ceiling,breakUp:prevClose<=ceiling&&lastBar.c>ceiling,breakDown:prevClose>=floor&&lastBar.c<floor;
+ const recent=bars.slice(-61,-1),floor=Math.min(...recent.map(x=>x.l)),ceiling=Math.max(...recent.map(x=>x.h)),prevClose=c.at(-2),lastBar=bars.at(-1),nearFloor=lastBar.c>=floor&&lastBar.c-floor<=atr*.65,nearCeiling=ceiling-lastBar.c>=0&&ceiling-lastBar.c<=atr*.65,bullReject=lastBar.l<=floor+atr*.25&&lastBar.c>lastBar.o&&lastBar.c>floor,bearReject=lastBar.h>=ceiling-atr*.25&&lastBar.c<lastBar.o&&lastBar.c<ceiling,breakUp=prevClose<=ceiling&&lastBar.c>ceiling,breakDown=prevClose>=floor&&lastBar.c<floor;
  const last=c.at(-1),prevHist=hist.at(-2),trend=e20.at(-1)>e50.at(-1)?'BUY':e20.at(-1)<e50.at(-1)?'SELL':'FLAT';
  let buy=0,sell=0,whyBuy=[],whySell=[];
  if(e20.at(-1)>e50.at(-1)){buy+=2;whyBuy.push('EMA20 بالای EMA50')}
