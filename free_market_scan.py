@@ -340,6 +340,9 @@ def signal_message(s: dict) -> str:
     side = "🟢 خرید (BUY)" if s["signal"] == "BUY" else "🔴 فروش (SELL)"
     market_name = {"FOREX": "فارکس", "TOOBIT_SPOT": "اسپات Toobit", "TOOBIT_FUTURES": "فیوچرز USDT-M Toobit"}.get(s.get("market"), "رمزارز")
     tier_name = "قوی" if s.get("tier") == "STRONG" else "متوسط"
+    data_note = ("⚠️ قیمت‌ها از فید عمومی Toobit هستند؛ اسپرد، کارمزد و لغزش قیمت در محاسبه لحاظ نشده است."
+                 if s.get("market", "").startswith("TOOBIT_")
+                 else "⚠️ داده فارکس از فید بروکر ثالث و شاخصی است؛ ممکن است با قیمت کارگزار شما و اسپرد واقعی تفاوت داشته باشد.")
     return (
         "📊 JAVANA TRADER AI | تحلیل چندتایم‌فریمی\n"
         f"بازار: {market_name}\n\n"
@@ -351,8 +354,7 @@ def signal_message(s: dict) -> str:
         f"📊 نسبت حجم به میانگین: {s['volume_ratio']}x\n"
         f"🧠 امتیاز کیفیت الگوریتم: {s['quality_score']}/100 (احتمال برد نیست)\n"
         f"🔎 دلایل: {s['reason']}\n\n"
-        "⚠️ داده فارکس از فید بروکر ثالث و شاخصی است؛ ممکن است با قیمت کارگزار شما و اسپرد واقعی تفاوت داشته باشد. "
-        "تحلیل آزمایشی است و هیچ سفارشی ارسال نشده است."
+        f"{data_note} تحلیل آزمایشی است و هیچ سفارشی ارسال نشده است."
     )
 
 
