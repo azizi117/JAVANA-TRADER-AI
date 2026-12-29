@@ -185,6 +185,31 @@ def telegram_send_photo(signal: dict, photo_path: str) -> bool:
     return False
 
 
+def telegram_send_text(signal: dict) -> bool:
+    """Last-resort delivery when chart creation itself fails."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        return False
+    from urllib.parse import urlencode
+    request = Request(
+        f"{TELEGRAM_API}/bot{token}/sendMessage",
+        data=urlencode({"chat_id": TELEGRAM_CHAT_ID, "text": signal_message(signal)}).encode("utf-8"),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=45) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        if result.get("ok"):
+            print("Telegram text-only recovery sent; message_id=" +
+                  str(result.get("result", {}).get("message_id", "")))
+            return True
+        print("Telegram text-only recovery rejected: " + str(result.get("description", ""))[:500])
+    except Exception as exc:
+        print("Telegram text-only recovery failed: " + str(exc)[:500])
+    return False
+
+
 def main() -> None:
     os.makedirs("data", exist_ok=True)
     try:
@@ -209,9 +234,14 @@ def main() -> None:
         with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
             chart_path = tmp.name
         try:
-            create_signal_chart(signal, chart_path)
-            if not telegram_send_photo(signal, chart_path):
-                raise SystemExit("Telegram chart delivery failed; queue item retained for retry.")
+            try:
+                create_signal_chart(signal, chart_path)
+                delivered_ok = telegram_send_photo(signal, chart_path)
+            except Exception as chart_error:
+                print("Chart creation failed; switching to text-only recovery:", str(chart_error)[:500])
+                delivered_ok = telegram_send_text(signal)
+            if not delivered_ok:
+                raise SystemExit("Telegram delivery failed; queue item retained for retry.")
         finally:
             if os.path.exists(chart_path):
                 os.remove(chart_path)
