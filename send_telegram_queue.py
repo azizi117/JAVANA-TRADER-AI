@@ -1,12 +1,130 @@
 #!/usr/bin/env python3
-"""Deliver at most one queued Telegram signal per workflow run."""
+"""Deliver one queued Telegram signal with its real OHLC candlestick chart."""
 from __future__ import annotations
 import json
 import os
+import tempfile
 from datetime import datetime, timezone
-from free_market_scan import signal_message, telegram_send
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+
+from free_market_scan import (
+    signal_message, telegram_send, fetch_klines,
+    fetch_forex_klines, fetch_toobit_klines, TELEGRAM_API,
+    TELEGRAM_CHAT_ID,
+)
+from urllib.request import Request, urlopen
+import uuid
 
 QUEUE_PATH = "data/telegram_queue.json"
+
+
+def chart_bars(signal: dict) -> list[dict]:
+    market, symbol = signal.get("market", "CRYPTO"), signal["symbol"]
+    if market == "FOREX":
+        return fetch_forex_klines(symbol, "1h", 120)
+    if market.startswith("TOOBIT_"):
+        return fetch_toobit_klines(symbol, "1h", 120)
+    return fetch_klines(symbol, "1h", 120)
+
+
+def create_signal_chart(signal: dict, output_path: str) -> None:
+    bars = chart_bars(signal)[-80:]
+    if len(bars) < 30:
+        raise RuntimeError("Not enough real 1H candles to draw signal chart")
+    fig, ax = plt.subplots(figsize=(13, 7), dpi=150)
+    fig.patch.set_facecolor("#101827")
+    ax.set_facecolor("#101827")
+    width = 0.62
+    for i, bar in enumerate(bars):
+        up = bar["close"] >= bar["open"]
+        color = "#20c997" if up else "#ff5c70"
+        ax.vlines(i, bar["low"], bar["high"], color=color, linewidth=1.0, zorder=2)
+        bottom = min(bar["open"], bar["close"])
+        height = max(abs(bar["close"] - bar["open"]), abs(bar["close"]) * 0.00002)
+        ax.add_patch(Rectangle((i - width / 2, bottom), width, height,
+                               facecolor=color, edgecolor=color, linewidth=0.7, zorder=3))
+    levels = [
+        ("entry", "ورود", "#e7edf5", "--"),
+        ("stop_loss", "حد ضرر", "#ff5c70", ":"),
+        ("target1", "هدف ۱", "#20c997", ":"),
+        ("target2", "هدف ۲", "#4dabf7", ":"),
+    ]
+    for key, label, color, style in levels:
+        value = signal.get(key)
+        if value is not None:
+            ax.axhline(float(value), color=color, linestyle=style, linewidth=1.35,
+                       label=f"{label}: {float(value):.8g}")
+    side = "BUY / خرید" if signal.get("signal") == "BUY" else "SELL / فروش"
+    ax.set_title(f'JAVANA TRADER AI  |  {signal["symbol"]}  |  1H  |  {side}',
+                 color="white", fontsize=16, pad=18, fontweight="bold")
+    ax.set_ylabel("قیمت", color="#dbe4f0")
+    ax.tick_params(colors="#b8c5d6", labelsize=8)
+    ax.grid(True, color="#344155", alpha=0.55, linewidth=0.6)
+    for spine in ax.spines.values():
+        spine.set_color("#526176")
+    ax.legend(loc="upper left", facecolor="#1b2738", edgecolor="#526176",
+              labelcolor="white", fontsize=9)
+    step = max(1, len(bars) // 8)
+    ax.set_xticks(list(range(0, len(bars), step)))
+    ax.set_xticklabels(
+        [datetime.fromtimestamp(bars[i]["time"] / 1000, timezone.utc).strftime("%m-%d %H:%M")
+         for i in range(0, len(bars), step)],
+        rotation=25, ha="right"
+    )
+    fig.tight_layout()
+    fig.savefig(output_path, facecolor=fig.get_facecolor(), bbox_inches="tight")
+    plt.close(fig)
+
+
+def telegram_send_photo(signal: dict, photo_path: str) -> bool:
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        print("Telegram skipped: TELEGRAM_BOT_TOKEN secret is not configured.")
+        return False
+    boundary = "----Javana" + uuid.uuid4().hex
+    caption = signal_message(signal)
+    fields = {
+        "chat_id": TELEGRAM_CHAT_ID,
+        "caption": caption[:1024],
+    }
+    chunks = []
+    for key, value in fields.items():
+        chunks.extend([
+            f"--{boundary}\r\n".encode(),
+            f'Content-Disposition: form-data; name="{key}"\r\n\r\n'.encode(),
+            str(value).encode("utf-8") + b"\r\n",
+        ])
+    with open(photo_path, "rb") as photo:
+        chunks.extend([
+            f"--{boundary}\r\n".encode(),
+            b'Content-Disposition: form-data; name="photo"; filename="javana-signal.png"\r\n',
+            b"Content-Type: image/png\r\n\r\n",
+            photo.read(),
+            b"\r\n",
+        ])
+    chunks.append(f"--{boundary}--\r\n".encode())
+    body = b"".join(chunks)
+    request = Request(
+        f"{TELEGRAM_API}/bot{token}/sendPhoto", data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=45) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        if not result.get("ok"):
+            raise RuntimeError(result.get("description", "Telegram rejected chart"))
+        print("Telegram chart signal sent; message_id=" +
+              str(result.get("result", {}).get("message_id", "")))
+        return True
+    except Exception as exc:
+        print(f"Telegram chart send failed: {str(exc)[:240]}")
+        return False
+
 
 def main() -> None:
     os.makedirs("data", exist_ok=True)
@@ -23,35 +141,41 @@ def main() -> None:
         return
     item = items[0]
     signal = item.get("signal", {})
-    print("Sending queued signal:", item.get("signal_id", "unknown"))
-    if telegram_send(signal_message(signal)):
-        items.pop(0)
-        queue["last_sent_at"] = datetime.now(timezone.utc).isoformat()
-        queue["last_sent_id"] = item.get("signal_id")
-        with open(QUEUE_PATH, "w", encoding="utf-8") as handle:
-            json.dump(queue, handle, ensure_ascii=False, indent=2)
+    print("Sending queued chart signal:", item.get("signal_id", "unknown"))
+    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
+        chart_path = tmp.name
+    try:
+        create_signal_chart(signal, chart_path)
+        if not telegram_send_photo(signal, chart_path):
+            raise SystemExit("Telegram chart delivery failed; queue item retained for retry.")
+    finally:
+        if os.path.exists(chart_path):
+            os.remove(chart_path)
 
-        # Append a durable delivery receipt; the scanner consumes these receipts
-        # and deduplicates them into signal_history.json.
-        event_path = "data/sent_signal_events.json"
-        try:
-            with open(event_path, "r", encoding="utf-8") as handle:
-                events = json.load(handle)
-            if not isinstance(events, list):
-                events = []
-        except (FileNotFoundError, json.JSONDecodeError):
+    items.pop(0)
+    queue["last_sent_at"] = datetime.now(timezone.utc).isoformat()
+    queue["last_sent_id"] = item.get("signal_id")
+    with open(QUEUE_PATH, "w", encoding="utf-8") as handle:
+        json.dump(queue, handle, ensure_ascii=False, indent=2)
+
+    event_path = "data/sent_signal_events.json"
+    try:
+        with open(event_path, "r", encoding="utf-8") as handle:
+            events = json.load(handle)
+        if not isinstance(events, list):
             events = []
-        signal_id = item.get("signal_id")
-        if signal_id and not any(
-            f"{event.get('market')}:{event.get('symbol')}:{event.get('signal')}:{event.get('candle_time')}" == signal_id
-            for event in events if isinstance(event, dict)
-        ):
-            events.append(signal)
-        with open(event_path, "w", encoding="utf-8") as handle:
-            json.dump(events[-2000:], handle, ensure_ascii=False, indent=2)
-        print("Delivered one signal; remaining queue:", len(items))
-    else:
-        raise SystemExit("Telegram delivery failed; queue item retained for retry.")
+    except (FileNotFoundError, json.JSONDecodeError):
+        events = []
+    signal_id = item.get("signal_id")
+    if signal_id and not any(
+        f"{event.get('market')}:{event.get('symbol')}:{event.get('signal')}:{event.get('candle_time')}" == signal_id
+        for event in events if isinstance(event, dict)
+    ):
+        events.append(signal)
+    with open(event_path, "w", encoding="utf-8") as handle:
+        json.dump(events[-2000:], handle, ensure_ascii=False, indent=2)
+    print("Delivered chart signal; remaining queue:", len(items))
+
 
 if __name__ == "__main__":
     main()
