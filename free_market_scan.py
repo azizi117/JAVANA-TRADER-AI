@@ -634,8 +634,16 @@ def main() -> None:
         if signal["signal"] == "NEUTRAL":
             current[key] = "NEUTRAL"
 
+    # Only signals confirmed delivered by the Telegram worker enter outcome tracking.
+    try:
+        with open("data/sent_signal_events.json", "r", encoding="utf-8") as handle:
+            delivered_events = json.load(handle)
+        if not isinstance(delivered_events, list):
+            delivered_events = []
+    except (FileNotFoundError, json.JSONDecodeError):
+        delivered_events = []
     history = load_signal_history()
-    update_signal_history(history, queued_signals)
+    update_signal_history(history, delivered_events)
     save_signal_history(history)
     payload["performance"] = performance_summary(history.get("records", []))
     payload["performance"]["note"] = "آمار فقط مربوط به سیگنال‌های ارسالی ربات است؛ سود خالص حساب معاملاتی نیست."
