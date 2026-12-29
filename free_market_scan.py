@@ -6,6 +6,9 @@ from urllib.request import Request, urlopen
 
 SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
 BASE = "https://api.binance.com/api/v3/klines"
+TELEGRAM_API = "https://api.telegram.org"
+TELEGRAM_CHAT_ID = "@JavanaTraderSignal"
+STATE_PATH = "data/telegram_state.json"
 
 def fetch_klines(symbol, interval="1h", limit=180):
     url = f"{BASE}?symbol={symbol}&interval={interval}&limit={limit}"
@@ -61,6 +64,56 @@ def analyze(symbol):
             "atr14": atr, "signal": action, "heuristic_confidence": confidence,
             "reason": reason, "candle_time": bars[-1]["time"]}
 
+def telegram_send(text):
+    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    if not token:
+        print("Telegram skipped: TELEGRAM_BOT_TOKEN secret is not configured.")
+        return False
+    body = json.dumps({
+        "chat_id": TELEGRAM_CHAT_ID,
+        "text": text,
+        "disable_web_page_preview": True
+    }).encode("utf-8")
+    req = Request(
+        f"{TELEGRAM_API}/bot{token}/sendMessage",
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+    try:
+        with urlopen(req, timeout=20) as response:
+            result = json.loads(response.read().decode("utf-8"))
+        if not result.get("ok"):
+            raise RuntimeError(result.get("description", "Telegram API rejected message"))
+        print("Telegram message sent.")
+        return True
+    except Exception as exc:
+        print(f"Telegram send failed: {str(exc)[:240]}")
+        return False
+
+def signal_message(signal):
+    side = "🟢 خرید (BUY)" if signal["signal"] == "BUY" else "🔴 فروش (SELL)"
+    price = signal["price"]
+    atr = signal["atr14"]
+    if signal["signal"] == "BUY":
+        stop, target1, target2 = price - 1.5 * atr, price + 2 * atr, price + 3 * atr
+    else:
+        stop, target1, target2 = price + 1.5 * atr, price - 2 * atr, price - 3 * atr
+    return (
+        f"📊 JAVANA TRADER AI | سیگنال جدید\\n\\n"
+        f"💹 نماد: {signal['symbol']}\\n"
+        f"⏱ تایم‌فریم: 1 ساعت\\n"
+        f"📍 جهت: {side}\\n"
+        f"💰 قیمت مرجع: {price:.8g}\\n"
+        f"🛑 حد ضرر تخمینی: {stop:.8g}\\n"
+        f"🎯 هدف اول: {target1:.8g}\\n"
+        f"🎯 هدف دوم: {target2:.8g}\\n"
+        f"📈 RSI: {signal['rsi14']}\\n"
+        f"🧠 امتیاز اطمینان الگوریتمی: {signal['heuristic_confidence']} (احتمال برد نیست)\\n"
+        f"🔎 دلیل: {signal['reason']}\\n\\n"
+        f"⚠️ تحلیل آزمایشی است؛ قیمت مرجع و سطوح تخمینی‌اند. این پیام توصیه مالی یا دستور معامله نیست."
+    )
+
 def main():
     results, errors = [], []
     for symbol in SYMBOLS:
@@ -80,6 +133,25 @@ def main():
     os.makedirs("data", exist_ok=True)
     with open("data/latest.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
+
+    # Send only when a symbol's direction changes to BUY/SELL. Persist state to avoid repeats.
+    try:
+        with open(STATE_PATH, "r", encoding="utf-8") as f:
+            previous = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        previous = {}
+    current = dict(previous)
+    for signal in results:
+        symbol, direction = signal["symbol"], signal["signal"]
+        old_direction = previous.get(symbol, "NEUTRAL")
+        if direction in ("BUY", "SELL") and direction != old_direction:
+            if telegram_send(signal_message(signal)):
+                current[symbol] = direction
+        elif direction == "NEUTRAL":
+            current[symbol] = "NEUTRAL"
+    with open(STATE_PATH, "w", encoding="utf-8") as f:
+        json.dump(current, f, ensure_ascii=False, indent=2)
+
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     if not results:
         raise SystemExit("No market data received; report contains errors.")
