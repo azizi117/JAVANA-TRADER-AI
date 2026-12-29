@@ -100,17 +100,17 @@ def signal_message(signal):
     else:
         stop, target1, target2 = price + 1.5 * atr, price - 2 * atr, price - 3 * atr
     return (
-        f"📊 JAVANA TRADER AI | سیگنال جدید\\n\\n"
-        f"💹 نماد: {signal['symbol']}\\n"
-        f"⏱ تایم‌فریم: 1 ساعت\\n"
-        f"📍 جهت: {side}\\n"
-        f"💰 قیمت مرجع: {price:.8g}\\n"
-        f"🛑 حد ضرر تخمینی: {stop:.8g}\\n"
-        f"🎯 هدف اول: {target1:.8g}\\n"
-        f"🎯 هدف دوم: {target2:.8g}\\n"
-        f"📈 RSI: {signal['rsi14']}\\n"
-        f"🧠 امتیاز اطمینان الگوریتمی: {signal['heuristic_confidence']} (احتمال برد نیست)\\n"
-        f"🔎 دلیل: {signal['reason']}\\n\\n"
+        f"📊 JAVANA TRADER AI | سیگنال جدید\n\n"
+        f"💹 نماد: {signal['symbol']}\n"
+        f"⏱ تایم‌فریم: 1 ساعت\n"
+        f"📍 جهت: {side}\n"
+        f"💰 قیمت مرجع: {price:.8g}\n"
+        f"🛑 حد ضرر تخمینی: {stop:.8g}\n"
+        f"🎯 هدف اول: {target1:.8g}\n"
+        f"🎯 هدف دوم: {target2:.8g}\n"
+        f"📈 RSI: {signal['rsi14']}\n"
+        f"🧠 امتیاز اطمینان الگوریتمی: {signal['heuristic_confidence']} (احتمال برد نیست)\n"
+        f"🔎 دلیل: {signal['reason']}\n\n"
         f"⚠️ تحلیل آزمایشی است؛ قیمت مرجع و سطوح تخمینی‌اند. این پیام توصیه مالی یا دستور معامله نیست."
     )
 
