@@ -268,17 +268,17 @@ def signal_message(s: dict) -> str:
     market_name = "فارکس" if s.get("market") == "FOREX" else "رمزارز"
     tier_name = "قوی" if s.get("tier") == "STRONG" else "متوسط"
     return (
-        "📊 JAVANA TRADER AI | تحلیل چندتایم‌فریمی\\n"
-        f"بازار: {market_name}\\n\\n"
-        f"💹 نماد: {s['symbol']}\\n⏱ تایم‌فریم اصلی: 1H | تأیید: 15M + 4H\\n"
-        f"📍 جهت: {side} | سطح: {tier_name}\\n💰 قیمت مرجع: {s['entry']:.8g}\\n"
-        f"🛑 حد ضرر تخمینی: {s['stop_loss']:.8g}\\n"
-        f"🎯 هدف ۱ (1.5R): {s['target1']:.8g}\\n🎯 هدف ۲ (2.5R): {s['target2']:.8g}\\n"
-        f"📈 RSI: {s['rsi14']} | ADX proxy: {s['adx_proxy']}\\n"
-        f"📊 نسبت حجم به میانگین: {s['volume_ratio']}x\\n"
-        f"🧠 امتیاز کیفیت الگوریتم: {s['quality_score']}/100 (احتمال برد نیست)\\n"
-        f"🔎 دلایل: {s['reason']}\\n\\n"
-        "⚠️ داده فارکس Yahoo ممکن است تأخیری و شاخصی باشد؛ قیمت bid/ask کارگزار و اسپرد لحاظ نشده است. "
+        "📊 JAVANA TRADER AI | تحلیل چندتایم‌فریمی\n"
+        f"بازار: {market_name}\n\n"
+        f"💹 نماد: {s['symbol']}\n⏱ تایم‌فریم اصلی: 1H | تأیید: 15M + 4H\n"
+        f"📍 جهت: {side} | سطح: {tier_name}\n💰 قیمت مرجع: {s['entry']:.8g}\n"
+        f"🛑 حد ضرر تخمینی: {s['stop_loss']:.8g}\n"
+        f"🎯 هدف ۱ (1.5R): {s['target1']:.8g}\n🎯 هدف ۲ (2.5R): {s['target2']:.8g}\n"
+        f"📈 RSI: {s['rsi14']} | ADX proxy: {s['adx_proxy']}\n"
+        f"📊 نسبت حجم به میانگین: {s['volume_ratio']}x\n"
+        f"🧠 امتیاز کیفیت الگوریتم: {s['quality_score']}/100 (احتمال برد نیست)\n"
+        f"🔎 دلایل: {s['reason']}\n\n"
+        "⚠️ داده فارکس از فید بروکر ثالث و شاخصی است؛ ممکن است با قیمت کارگزار شما و اسپرد واقعی تفاوت داشته باشد. "
         "تحلیل آزمایشی است و هیچ سفارشی ارسال نشده است."
     )
 
@@ -319,7 +319,7 @@ def main() -> None:
         if direction.startswith(("BUY:", "SELL:")) and direction != old_direction:
             if telegram_send(signal_message(signal)):
                 current[symbol] = direction
-        elif direction == "NEUTRAL":
+        elif direction.startswith("NEUTRAL:"):
             current[symbol] = "NEUTRAL"
     with open(STATE_PATH, "w", encoding="utf-8") as handle:
         json.dump(current, handle, ensure_ascii=False, indent=2)
