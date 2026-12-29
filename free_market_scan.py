@@ -463,7 +463,7 @@ def telegram_send(message: str) -> bool:
         print("Telegram skipped: TELEGRAM_BOT_TOKEN secret is not configured.")
         return False
     iran_timestamp = datetime.now(ZoneInfo("Asia/Tehran")).strftime("%Y/%m/%d | %H:%M:%S")
-    message = f"🕒 زمان ارسال (ایران): {iran_timestamp}\\n\\n" + message
+    message = f"🕒 زمان ارسال (ایران): {iran_timestamp}\n\n" + message
     body = json.dumps({"chat_id": TELEGRAM_CHAT_ID, "text": message,
                        "disable_web_page_preview": True}).encode("utf-8")
     request = Request(f"{TELEGRAM_API}/bot{token}/sendMessage", data=body,
