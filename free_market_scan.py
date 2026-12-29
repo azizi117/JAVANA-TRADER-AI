@@ -100,7 +100,7 @@ def indicators(bars: list[dict]) -> dict:
     rsi = rsi_wilder(closes)
     close = closes[-1]
     return {
-        "price": close, "ema20": e20[-1], "ema50": e50[-1], "ema200": e200[-1],
+        "price": close, "close_24h_ago": closes[-25], "ema20": e20[-1], "ema50": e50[-1], "ema200": e200[-1],
         "rsi": rsi, "macd_hist": macd_hist, "atr": atr, "atr_pct": atr / close * 100,
         "adx_proxy": dx, "plus_di": plus_di, "minus_di": minus_di,
         "volume_ratio": volume_ratio, "candle_time": bars[-1]["time"],
@@ -175,7 +175,7 @@ def analyze(symbol: str) -> dict:
         quality = 0
     return {
         "symbol": symbol, "interval": "1h", "timeframes": frames,
-        "price": entry, "change_24h_pct": round((entry / frames["1h"]["price"] - 1) * 100, 3),
+        "price": entry, "change_24h_pct": round((entry / m["close_24h_ago"] - 1) * 100, 3),
         "ema20": round(m["ema20"], 8), "ema50": round(m["ema50"], 8),
         "rsi14": round(m["rsi"], 2), "macd_hist": m["macd_hist"],
         "atr14": m["atr"], "signal": side, "quality_score": quality,
