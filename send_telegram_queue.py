@@ -195,7 +195,16 @@ def main() -> None:
     now = datetime.now(timezone.utc)
     fresh_items = []
     expired_items = []
+    blocked_sell_items = []
     for item in items:
+        # Safety backstop: old queued SELL alerts must not bypass the scanner's
+        # current SELL-side suspension.
+        signal = item.get("signal", {}) if isinstance(item, dict) else {}
+        if isinstance(signal, dict) and signal.get("signal") == "SELL":
+            item["expired_reason"] = "sell_side_temporarily_disabled_after_poor_historical_results"
+            item["expired_at"] = now.isoformat()
+            blocked_sell_items.append(item)
+            continue
         try:
             queued_at = datetime.fromisoformat(str(item.get("queued_at", "")).replace("Z", "+00:00"))
             if queued_at.tzinfo is None:
@@ -206,6 +215,7 @@ def main() -> None:
             # Unknown timestamps are retained for manual/retry safety.
             fresh_items.append(item)
 
+    expired_items.extend(blocked_sell_items)
     if expired_items:
         archive_path = "data/expired_signal_events.json"
         try:
@@ -216,8 +226,10 @@ def main() -> None:
         except (FileNotFoundError, json.JSONDecodeError):
             archived = []
         for item in expired_items:
-            item["expired_reason"] = "queue_age_over_2_hours"
-            item["expired_at"] = now.isoformat()
+            if not item.get("expired_reason"):
+                item["expired_reason"] = "queue_age_over_2_hours"
+            if not item.get("expired_at"):
+                item["expired_at"] = now.isoformat()
         archived.extend(expired_items)
         with open(archive_path, "w", encoding="utf-8") as handle:
             json.dump(archived[-10000:], handle, ensure_ascii=False, indent=2)
