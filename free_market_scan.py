@@ -32,9 +32,15 @@ MIN_EDGE = 2
 # Safety switches: historical paper outcomes are deeply negative on both
 # directions. No live alerts are allowed until a cost-aware out-of-sample
 # validation demonstrates positive expectancy and acceptable drawdown.
-LIVE_ALERTS_ENABLED = False
-ENABLE_BUY_SIGNALS = False
-ENABLE_SELL_SIGNALS = False
+# Three-day reverse-direction PAPER experiment; no real orders.
+LIVE_ALERTS_ENABLED = True
+ENABLE_BUY_SIGNALS = True
+ENABLE_SELL_SIGNALS = True
+REVERSE_PAPER_EXPERIMENT = True
+REVERSE_EXPERIMENT_END_UTC = "2027-01-02T00:00:00+00:00"
+
+def reverse_experiment_active() -> bool:
+    return REVERSE_PAPER_EXPERIMENT and datetime.now(timezone.utc) < datetime.fromisoformat(REVERSE_EXPERIMENT_END_UTC)
 
 
 def fetch_klines(symbol: str, interval: str, limit: int = 240) -> list[dict]:
@@ -483,21 +489,18 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
                       and consensus["volatility_ok"] and consensus["volume_ok"])
     advanced_buy = advanced_strategy_gate(frames, market, "BUY")
     advanced_sell = advanced_strategy_gate(frames, market, "SELL")
-    buy_candidate = (LIVE_ALERTS_ENABLED and ENABLE_BUY_SIGNALS and buy_ok
+    buy_candidate = (reverse_experiment_active() and LIVE_ALERTS_ENABLED and ENABLE_BUY_SIGNALS and buy_ok
                     and buy_confirmed and advanced_buy["passed"])
-    sell_candidate = (LIVE_ALERTS_ENABLED and ENABLE_SELL_SIGNALS and sell_ok and sell_confirmed
+    sell_candidate = (reverse_experiment_active() and LIVE_ALERTS_ENABLED and ENABLE_SELL_SIGNALS and sell_ok and sell_confirmed
                       and advanced_sell["passed"])
     if buy_candidate and not sell_candidate:
-        side = "BUY"
+        side = "SELL"
         tier = "STRONG" if buy_edge >= 4 and higher_edge >= 2 and middle_edge >= 2 and consensus["BUY"]["passed"] >= 16 else "MODERATE"
         reason = " | ".join(buy_reasons[:5]) + f"؛ تأیید {consensus['BUY']['passed']}/30 روش"
     elif sell_candidate and not buy_candidate:
-        # Historical paper outcomes show an extreme SELL-side failure rate.
-        # Fail closed: do not publish SELL signals until a separately validated
-        # strategy version demonstrates positive out-of-sample expectancy.
-        side = "NEUTRAL"
-        tier = "NONE"
-        reason = "سیگنال SELL به‌دلیل عملکرد تاریخی بسیار ضعیف، موقتاً مسدود است؛ فقط BUY پس از عبور از تمام فیلترها بررسی می‌شود"
+        side = "BUY"
+        tier = "STRONG" if sell_edge >= 4 and higher_edge <= -2 and middle_edge <= -2 and consensus["SELL"]["passed"] >= 16 else "MODERATE"
+        reason = "آزمایش کاغذی: جهت سیگنال تأییدشده معکوس شده است؛ بدون معامله واقعی"
 
     m = frames["1h"]
     entry = m["price"]
@@ -537,10 +540,12 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
         "price": entry, "change_24h_pct": round((entry / m["close_24h_ago"] - 1) * 100, 3),
         "ema20": round(m["ema20"], 8), "ema50": round(m["ema50"], 8),
         "rsi14": round(m["rsi"], 2), "macd_hist": m["macd_hist"],
-        "atr14": m["atr"], "signal": side, "tier": tier,
+        "atr14": m["atr"], "signal": side, "tier": tier, "experiment_mode": "REVERSE_PAPER" if reverse_experiment_active() else None,
         "quality_score": quality, "heuristic_confidence": None,
         "quality_method": "rule-based confluence score; not win probability",
         "signal_safety": {
+            "experiment_mode": "REVERSE_PAPER" if reverse_experiment_active() else "OFF",
+            "experiment_end_utc": REVERSE_EXPERIMENT_END_UTC,
             "live_alerts_enabled": LIVE_ALERTS_ENABLED,
             "buy_enabled": ENABLE_BUY_SIGNALS,
             "sell_enabled": ENABLE_SELL_SIGNALS,
@@ -614,7 +619,7 @@ def signal_message(s: dict) -> str:
         return f"{value:.8g}".translate(bold_digits)
 
     return (
-        "👑 JAVANA TRADER AI\n\n"
+        "👑 JAVANA TRADER AI | 🧪 آزمایش معکوس کاغذی\n\n"
         f"🕒 زمان ارسال (ایران): {iran_timestamp}\n\n"
         f"#{int(s.get('signal_number', 0)):04d} | {side} | {s['symbol']}\n\n"
         f"💎 ورود: {prominent(s['entry'])}\n"
@@ -761,7 +766,7 @@ def outcome_message(record: dict, status: str, detail: str) -> str:
         except (ValueError, TypeError):
             pass
     return (
-        "📊 JAVANA TRADER AI | گزارش نتیجه سیگنال\n"
+        "📊 JAVANA TRADER AI | 🧪 گزارش آزمایش معکوس\n"
         f"#{int(record.get('signal_number', 0)):04d} | {label} | {record['market']}\n"
         f"نماد: {record['symbol']} | جهت: {record['side']}\n"
         f"ورود مرجع: {entry:.8g}\n"
@@ -821,6 +826,7 @@ def update_signal_history(history: dict, new_signals: list[dict]) -> None:
         records.append({
             "signal_id": signal_id,
             "signal_number": signal.get("signal_number"),
+            "experiment_mode": signal.get("experiment_mode"),
             "market": signal["market"],
             "symbol": signal["symbol"],
             "side": signal["signal"],
@@ -878,7 +884,7 @@ def main() -> None:
             "live_alerts_enabled": LIVE_ALERTS_ENABLED,
             "buy_enabled": ENABLE_BUY_SIGNALS,
             "sell_enabled": ENABLE_SELL_SIGNALS,
-            "reason": "Live alerts remain paused pending cost-aware out-of-sample validation."
+            "reason": "Three-day reverse-direction paper experiment only; no real orders."
         },
         "interval": "1h", "timeframes": list(TIMEFRAMES),
         "markets": {
