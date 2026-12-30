@@ -46,7 +46,7 @@ export async function persistAnalysis(result: AnalysisResult, candles: Candle[])
     if (result.status === "APPROVED" && result.entry !== undefined && result.stopLoss !== undefined &&
         result.takeProfits?.length === 3 && result.riskReward !== undefined) {
       const dedupeKey = createHash("sha256")
-        .update([result.symbol, result.timeframe, result.side, result.entry, result.stopLoss].join("|"))
+        .update([result.symbol, result.timeframe, result.side, result.entry, result.stopLoss, candles.at(-1)?.time ?? "no-candle-time"].join("|"))
         .digest("hex");
       const inserted = await client.query(
         "INSERT INTO signals(market_id,side,timeframe,entry,stop_loss,tp1,tp2,tp3,rr,score,status,reason,dedupe_key) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'PAPER_APPROVED',$11,$12) ON CONFLICT(dedupe_key) DO NOTHING RETURNING id",
