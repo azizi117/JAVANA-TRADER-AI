@@ -19,7 +19,7 @@ export async function persistAnalysis(result: AnalysisResult, candles: Candle[])
   try {
     await client.query("BEGIN");
     const marketResult = await client.query(
-      "INSERT INTO markets(symbol,asset_class,provider) VALUES($1,$2,'twelve_data') ON CONFLICT(symbol) DO UPDATE SET enabled=true RETURNING id",
+      "INSERT INTO markets(symbol,asset_class,provider) VALUES($1,$2,'toobit_usdt_m') ON CONFLICT(symbol) DO UPDATE SET enabled=true,provider='toobit_usdt_m' RETURNING id",
       [result.symbol, assetClass(result.symbol)]
     );
     const marketId = marketResult.rows[0].id;
@@ -42,7 +42,6 @@ export async function persistAnalysis(result: AnalysisResult, candles: Candle[])
       );
     }
 
-    // Persist only a genuinely approved paper signal. Rejected/no-trade analyses remain audit records.
     if (result.status === "APPROVED" && result.entry !== undefined && result.stopLoss !== undefined &&
         result.takeProfits?.length === 3 && result.riskReward !== undefined) {
       const dedupeKey = createHash("sha256")
@@ -70,13 +69,11 @@ export async function persistAnalysis(result: AnalysisResult, candles: Candle[])
 
     await client.query(
       "INSERT INTO system_logs(level,event,details) VALUES($1,$2,$3)",
-      ["info", "market_analysis_persisted", { symbol: result.symbol, status: result.status, runId, candles: candles.length }]
+      ["info", "market_analysis_persisted", { provider: "toobit_usdt_m", symbol: result.symbol, status: result.status, runId, candles: candles.length }]
     );
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
-  } finally {
-    client.release();
-  }
+  } finally { client.release(); }
 }
