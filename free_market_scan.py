@@ -677,35 +677,58 @@ def evaluate_open_record(record: dict, bars: list[dict]) -> tuple[str, str] | No
 
 
 def performance_summary(records: list[dict]) -> dict:
+    """Report aggregate and segmented paper outcomes; never treat scores as win probabilities."""
     closed = [r for r in records if r.get("status") in ("LOSS", "WIN_TP1", "WIN_TP2")]
-    wins = sum(1 for r in closed if r["status"].startswith("WIN"))
-    losses = sum(1 for r in closed if r["status"] == "LOSS")
-    # R-multiples are based on the scanner's planned 1.5R/2.5R targets.
-    r_values = [float(r.get("realized_r", 2.5 if r["status"] == "WIN_TP2"
-                           else 1.5 if r["status"] == "WIN_TP1" else -1.0))
-                for r in sorted(closed, key=lambda x: x.get("closed_at", ""))]
-    gross_profit_r = sum(x for x in r_values if x > 0)
-    gross_loss_r = abs(sum(x for x in r_values if x < 0))
-    equity_r = peak_r = max_drawdown_r = 0.0
-    for value in r_values:
-        equity_r += value
-        peak_r = max(peak_r, equity_r)
-        max_drawdown_r = max(max_drawdown_r, peak_r - equity_r)
+
+    def summarize(items: list[dict]) -> dict:
+        ordered = sorted(items, key=lambda x: x.get("closed_at", ""))
+        values = [float(r.get("realized_r", 2.5 if r["status"] == "WIN_TP2"
+                            else 1.5 if r["status"] == "WIN_TP1" else -1.0))
+                  for r in ordered]
+        wins = sum(1 for r in items if r["status"].startswith("WIN"))
+        losses = sum(1 for r in items if r["status"] == "LOSS")
+        gross_profit = sum(v for v in values if v > 0)
+        gross_loss = abs(sum(v for v in values if v < 0))
+        equity = peak = drawdown = 0.0
+        for value in values:
+            equity += value
+            peak = max(peak, equity)
+            drawdown = max(drawdown, peak - equity)
+        return {
+            "closed": len(items), "wins": wins, "losses": losses,
+            "win_rate_pct": round(wins / len(items) * 100, 2) if items else None,
+            "expectancy_r": round(sum(values) / len(values), 3) if values else None,
+            "gross_profit_r": round(gross_profit, 3),
+            "gross_loss_r": round(gross_loss, 3),
+            "profit_factor": round(gross_profit / gross_loss, 3) if gross_loss else (None if not gross_profit else "infinity"),
+            "max_drawdown_r": round(drawdown, 3),
+        }
+
+    by_side = {}
+    by_market = {}
+    for key in sorted({r.get("side", "UNKNOWN") for r in closed}):
+        by_side[key] = summarize([r for r in closed if r.get("side", "UNKNOWN") == key])
+    for key in sorted({r.get("market", "UNKNOWN") for r in closed}):
+        by_market[key] = summarize([r for r in closed if r.get("market", "UNKNOWN") == key])
+
+    aggregate = summarize(closed)
     return {
         "tracked_total": len(records),
         "open": sum(1 for r in records if r.get("status") == "OPEN"),
-        "closed": len(closed),
-        "wins": wins,
-        "losses": losses,
+        "closed": aggregate["closed"],
+        "wins": aggregate["wins"],
+        "losses": aggregate["losses"],
         "tp1": sum(1 for r in closed if r.get("status") == "WIN_TP1"),
         "tp2": sum(1 for r in closed if r.get("status") == "WIN_TP2"),
         "expired": sum(1 for r in records if r.get("status") == "EXPIRED"),
-        "win_rate_pct": round(wins / len(closed) * 100, 2) if closed else None,
-        "expectancy_r": round(sum(r_values) / len(r_values), 3) if r_values else None,
-        "gross_profit_r": round(gross_profit_r, 3),
-        "gross_loss_r": round(gross_loss_r, 3),
-        "profit_factor": round(gross_profit_r / gross_loss_r, 3) if gross_loss_r else (None if not gross_profit_r else "infinity"),
-        "max_drawdown_r": round(max_drawdown_r, 3),
+        "win_rate_pct": aggregate["win_rate_pct"],
+        "expectancy_r": aggregate["expectancy_r"],
+        "gross_profit_r": aggregate["gross_profit_r"],
+        "gross_loss_r": aggregate["gross_loss_r"],
+        "profit_factor": aggregate["profit_factor"],
+        "max_drawdown_r": aggregate["max_drawdown_r"],
+        "by_side": by_side,
+        "by_market": by_market,
         "method": "theoretical R-multiples from completed 5m OHLC signal outcomes; excludes fees, spread, slippage and account P&L"
     }
 
