@@ -16,6 +16,32 @@ button,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-template
 /* Return to the original dark-and-gold design; change only the page background to blue */
 :root{--bg:#071a3a}
 body{background:radial-gradient(ellipse at 82% -12%,#174b91 0,transparent 38%),linear-gradient(145deg,#09285a,#06142e 72%,#050d20);color:var(--txt)}
+
+/* Compact sizing: restore smaller typography and tighter panels */
+.page-head h2{font-size:21px}
+.page-head p,.crumb{font-size:11px}
+.card{padding:13px}
+.stat-top{font-size:10px}
+.stat-value{font-size:18px;margin:11px 0 5px}
+.card-title h3,.section h3{font-size:12px}
+.chart-empty{height:220px}
+.chart-empty strong,.signal-empty strong,.emptybox b{font-size:12px}
+.chart-empty p,.signal-empty p,.panel-intro{font-size:10px}
+.notice{padding:10px 12px;font-size:9px}
+.rowitem{padding:10px;font-size:10px}
+.emptybox{padding:27px 14px;font-size:10px}
+.quick .qicon{width:32px;height:32px}
+.quick b{font-size:10px}
+.quick small,.stat-note{font-size:9px}
+.nav button{font-size:11px;padding:10px}
+@media(max-width:700px){
+ .page-head h2{font-size:19px}
+ .card{padding:11px}
+ .stat-value{font-size:16px}
+ .chart-empty{height:190px}
+ .nav button{font-size:8px;padding:6px 4px}
+}
+
 </style>
 </head>
 <body>
