@@ -483,9 +483,12 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
         tier = "STRONG" if buy_edge >= 4 and higher_edge >= 2 and middle_edge >= 2 and consensus["BUY"]["passed"] >= 16 else "MODERATE"
         reason = " | ".join(buy_reasons[:5]) + f"؛ تأیید {consensus['BUY']['passed']}/30 روش"
     elif sell_candidate and not buy_candidate:
-        side = "SELL"
-        tier = "STRONG" if sell_edge >= 4 and higher_edge <= -2 and middle_edge <= -2 and consensus["SELL"]["passed"] >= 16 else "MODERATE"
-        reason = " | ".join(sell_reasons[:5]) + f"؛ تأیید {consensus['SELL']['passed']}/30 روش"
+        # Historical paper outcomes show an extreme SELL-side failure rate.
+        # Fail closed: do not publish SELL signals until a separately validated
+        # strategy version demonstrates positive out-of-sample expectancy.
+        side = "NEUTRAL"
+        tier = "NONE"
+        reason = "سیگنال SELL به‌دلیل عملکرد تاریخی بسیار ضعیف، موقتاً مسدود است؛ فقط BUY پس از عبور از تمام فیلترها بررسی می‌شود"
 
     m = frames["1h"]
     entry = m["price"]
@@ -528,6 +531,10 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
         "atr14": m["atr"], "signal": side, "tier": tier,
         "quality_score": quality, "heuristic_confidence": None,
         "quality_method": "rule-based confluence score; not win probability",
+        "signal_safety": {
+            "sell_enabled": False,
+            "sell_reason": "Temporarily disabled because historical paper outcomes were severely negative; re-enable only after independent out-of-sample validation."
+        },
         "quality_components": {"direction_edge": direction_edge, "higher_timeframe_alignment": higher_edge if side == "BUY" else -higher_edge if side == "SELL" else 0, "middle_timeframe_alignment": middle_edge if side == "BUY" else -middle_edge if side == "SELL" else 0, "fast_timeframe_counter_pressure": fast_penalty},
         "buy_score": primary_buy, "sell_score": primary_sell,
         "strategy_consensus": consensus,
@@ -596,8 +603,8 @@ def signal_message(s: dict) -> str:
         f"🛑 حد ضرر: {prominent(s['stop_loss'])}\n"
         f"🎯 هدف اول: {prominent(s['target1'])}\n"
         f"🚀 هدف دوم: {prominent(s['target2'])}\n\n"
-        f"⚡ قدرت تحلیل: {str(s['quality_score']).translate(bold_digits)}/𝟭𝟬𝟬\n"
-        "🧠 تحلیل هوشمند چندتایم‌فریمی"
+        f"🧩 امتیاز همگرایی قواعد: {str(s['quality_score']).translate(bold_digits)}/𝟭𝟬𝟬\n"
+        "⚠️ این امتیاز احتمال برد نیست؛ فقط میزان هم‌گرایی قواعد تحلیلی است."
     )
 
 
