@@ -15,7 +15,7 @@ from matplotlib.patches import Rectangle
 from free_market_scan import (
     signal_message, telegram_send, fetch_klines,
     fetch_forex_klines, fetch_toobit_klines, TELEGRAM_API,
-    TELEGRAM_CHAT_ID,
+    TELEGRAM_CHAT_ID, LIVE_ALERTS_ENABLED,
 )
 from urllib.request import Request, urlopen
 import uuid
@@ -197,9 +197,13 @@ def main() -> None:
     expired_items = []
     blocked_sell_items = []
     for item in items:
-        # Safety backstop: old queued SELL alerts must not bypass the scanner's
-        # current SELL-side suspension.
+        # Safety backstop: queued alerts cannot bypass the global validation lock.
         signal = item.get("signal", {}) if isinstance(item, dict) else {}
+        if not LIVE_ALERTS_ENABLED:
+            item["expired_reason"] = "all_live_alerts_paused_pending_cost_aware_out_of_sample_validation"
+            item["expired_at"] = now.isoformat()
+            blocked_sell_items.append(item)
+            continue
         if isinstance(signal, dict) and signal.get("signal") == "SELL":
             item["expired_reason"] = "sell_side_temporarily_disabled_after_poor_historical_results"
             item["expired_at"] = now.isoformat()
@@ -233,7 +237,7 @@ def main() -> None:
         archived.extend(expired_items)
         with open(archive_path, "w", encoding="utf-8") as handle:
             json.dump(archived[-10000:], handle, ensure_ascii=False, indent=2)
-        print(f"Archived {len(expired_items)} stale queue items; preserved in {archive_path}.")
+        print(f"Archived {len(expired_items)} expired or safety-blocked queue items; preserved in {archive_path}.")
 
     items = fresh_items
     queue["items"] = items
