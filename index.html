@@ -38,7 +38,7 @@ table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}th,td{t
 </div>
 <section>
 <div class="markethead"><h3>📈 بازار زنده فیوچرز Toobit</h3><span class="live" id="marketstatus">● در حال اتصال…</span></div>
-<div class="marketmeta">قیمت و آمار ۲۴ ساعته از API عمومی Toobit · بروزرسانی خودکار هر ۳۰ ثانیه · زمان آخرین دریافت: <span id="marketupdated">—</span></div>
+<div class="marketmeta">قیمت و آمار ۲۴ ساعته از API عمومی Toobit · دریافت خودکار داده تازه از منبع سرور هر ۵ دقیقه · زمان آخرین دریافت: <span id="marketupdated">—</span></div>
 <div class="grid" style="margin-bottom:12px">
  <div class="card"><div class="label">تعداد نمادهای دریافت‌شده</div><div class="value" id="marketcount">—</div><div class="hint">قراردادهای USDT-M</div></div>
  <div class="card"><div class="label">حجم کل ۲۴ ساعته (نمادهای برتر)</div><div class="value" id="marketvolume">—</div><div class="hint">بر حسب USDT</div></div>
@@ -81,8 +81,12 @@ const compact=n=>{const x=Number(n);return Number.isFinite(x)?x.toLocaleString("
 async function loadMarket(){
  const status=document.getElementById("marketstatus"), rows=document.getElementById("marketrows");
  try{
-  const data=await json("https://api.toobit.com/quote/v1/contract/ticker/24hr");
-  if(!Array.isArray(data))throw Error("پاسخ نامعتبر بازار");
+  // Read a server-fetched snapshot from this repository; browser no longer calls Toobit directly.
+  const file=await json(api+"/contents/data/live-market.json?ref="+branch);
+  const raw=atob((file.content||"").replace(/\\n/g,""));
+  const payload=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0))));
+  const data=payload.data;
+  if(!Array.isArray(data)||!data.length)throw Error("داده بازار خالی است");
   const valid=data.filter(x=>x&&x.s&&Number.isFinite(Number(x.c)));
   valid.sort((a,b)=>Number(b.qv||0)-Number(a.qv||0));
   const top=valid.slice(0,20);
@@ -92,13 +96,16 @@ async function loadMarket(){
    const pct=Number.isFinite(Number(x.pcp))?Number(x.pcp):(Number(x.o)?(Number(x.c)-Number(x.o))/Number(x.o)*100:0);
    return "<tr><td>"+esc(x.s)+"</td><td>"+marketFmt(x.c)+"</td><td class='"+(pct>=0?"positive":"negative")+"'>"+(pct>0?"+":"")+pct.toFixed(2)+"%</td><td>"+marketFmt(x.h)+"</td><td>"+marketFmt(x.l)+"</td><td>"+compact(x.qv)+"</td></tr>";
   }).join("")||'<tr><td colspan="6" class="empty">داده‌ای دریافت نشد.</td></tr>';
-  document.getElementById("marketupdated").textContent=new Date().toLocaleTimeString("fa-IR");
-  status.textContent="● اتصال برقرار · داده تازه";status.style.color="var(--green)";
+  const updated=payload.fetched_at?new Date(payload.fetched_at):null;
+  document.getElementById("marketupdated").textContent=updated?updated.toLocaleString("fa-IR"):"—";
+  const age=updated?Date.now()-updated.getTime():Infinity;
+  if(age>10*60*1000){status.textContent="● داده قدیمی · بررسی منبع";status.style.color="var(--gold)";}
+  else{status.textContent="● داده بازار دریافت شد";status.style.color="var(--green)";}
  }catch(e){
-  status.textContent="● اتصال ناموفق";status.style.color="var(--red)";
-  if(!rows.dataset.loaded)rows.innerHTML='<tr><td colspan="6" class="empty">اتصال به API بازار ناموفق بود؛ ممکن است دسترسی مرورگر یا شبکه محدود باشد. دوباره تلاش می‌شود.</td></tr>';
+  status.textContent="● دریافت ناموفق";status.style.color="var(--red)";
+  if(!rows.dataset.loaded)rows.innerHTML='<tr><td colspan="6" class="empty">هنوز داده بازار در مخزن ثبت نشده یا دریافت آن ناموفق بوده است؛ اجرای بازار را بررسی کنید.</td></tr>';
  }
  rows.dataset.loaded="1";
 }
-document.getElementById("refresh").addEventListener("click",()=>{load();loadMarket()});load();loadMarket();setInterval(load,60000);setInterval(loadMarket,30000);
+document.getElementById("refresh").addEventListener("click",()=>{load();loadMarket()});load();loadMarket();setInterval(load,60000);setInterval(loadMarket,60000);
 </script></body></html>
