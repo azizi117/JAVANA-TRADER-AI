@@ -1,5 +1,12 @@
 name: JAVANA Reverse Paper Scanner
 on:
+  push:
+    branches: [main]
+    paths:
+      - "bot.py"
+      - "tests/**"
+      - "data/control.json"
+      - ".github/workflows/javana-paper.yml"
   pull_request:
   workflow_dispatch:
     inputs:
