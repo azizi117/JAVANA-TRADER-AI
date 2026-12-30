@@ -1,0 +1,3 @@
+import test from"node:test";import assert from"node:assert/strict";import{TwelveDataClient}from"../backend/src/market-data/twelveData.js";
+test("Twelve Data adapter rejects missing key",async()=>{const client=new TwelveDataClient("","https://api.twelvedata.com");await assert.rejects(()=>client.candles("EUR/USD"),/API key/)});
+test("Twelve Data adapter validates symbols",async()=>{const client=new TwelveDataClient("test","https://api.twelvedata.com");await assert.rejects(()=>client.candles("!bad"),/Invalid symbol/)});
