@@ -66,7 +66,6 @@ jobs:
       - name: Scan and send paper alerts
         if: github.event_name != 'pull_request' && steps.switch.outputs.enabled == 'true'
         env:
-          JAVANA_NEW_BOT_TOKEN: ${{ secrets.JAVANA_NEW_BOT_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MAX_SYMBOLS: "15"
