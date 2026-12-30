@@ -1,39 +1,34 @@
-# JAVANA SMART TRADING
+# JAVANA TRADING INTELLIGENT
+**ANALYZE SMARTER. SIGNAL WITH DISCIPLINE.**
 
-**Current mode: FORWARD_PAPER.** This project reads public Toobit USDT-M futures market data and publishes informational paper-analysis candidates to the static dashboard. It never places exchange orders.
+A market-analysis and paper-signal platform. It does not place orders and does not promise profitable predictions.
 
-## Direction and risk safeguards
+## Technology
+React + TypeScript + Vite; Node.js + Express; PostgreSQL schema; Twelve Data API adapter; TradingView Lightweight Charts dependency.
 
-- A bullish EMA20/EMA50 alignment on completed 5m, 15m and 1h candles, RSI14 in the 52–68 band, and 5m volume at least 1.15x its previous 20-candle average can produce a BUY candidate.
-- The mirrored bearish alignment with RSI14 in the 32–48 band can produce a SELL candidate.
-- There is no reverse-side mapping. BUY remains BUY and SELL remains SELL.
-- Stop and targets are recalculated in the same direction using 1.5 × ATR(14) risk; TP1 = 1.5R and TP2 = 2.5R.
-- The currently forming candle is excluded. Candidates are deduplicated by symbol, closed 5m candle and direction.
-- Every candidate is labelled PAPER. No win-rate or profitability claim is made.
+## Requirements
+Node.js 20+, npm 10+, PostgreSQL 15+, and a Twelve Data API key.
 
-This is a simple rules-based research baseline, not a validated trading system or an AI model. It can lose money if used to make real decisions. Do not use it as a real-money signal service.
+## Local setup
+1. Copy `.env.example` to `.env`; set `TWELVE_DATA_API_KEY`, `DATABASE_URL`, and `CORS_ORIGIN`.
+2. Install: `npm install`.
+3. Apply schema: `psql "$DATABASE_URL" -f database/schema.sql`.
+4. API: `npm run dev`.
+5. Frontend in another terminal: `npm run dev:web`.
+6. Checks: `npm test`, `npm run typecheck`, `npm run build`.
 
-## Data coverage and refresh
+## API routes
+- `GET /api/health`
+- `GET /api/markets/search?q=EUR`
+- `GET /api/markets/EUR%2FUSD/candles?interval=5min`
+- `GET /api/analysis/EUR%2FUSD?timeframe=5min`
 
-- Crypto coverage: public Toobit USDT-M futures, ranked by 24h quote volume.
-- The scheduled GitHub Actions job runs approximately every five minutes; GitHub may delay scheduled runs.
-- The dashboard reads `data/analysis.json` and `data/signals.json` from GitHub Pages.
-- Forex and XAUUSD are intentionally marked unavailable until a separate licensed/reliable price feed is configured. No synthetic price is displayed.
-- Economic calendar/news, Telegram delivery, and true intraday chart rendering are not connected yet.
+## Current implementation boundaries
+- Thirty separately registered rule evaluators are present. Several advanced methods (SMC, OB, volume profile, multi-timeframe and divergence) are heuristic proxies; they are not equivalent to institutional-grade implementations or trained AI.
+- The news provider is not connected. The critical news gate is fail-closed and therefore prevents signal approval.
+- The API reads Twelve Data and, when DATABASE_URL is configured and the SQL schema is applied, persists candle history, market records, strategy definitions, strategy evaluations and system audit logs. User authentication, full CRUD and signal outcome tracking are not yet wired.
+- The UI currently implements the dashboard and navigation shell. The twelve destinations are not yet twelve fully built pages; chart rendering, analytics, backtesting, adaptive learning, sentiment analysis and full economic calendar remain future milestones.
+- Do not use for live-money decisions. No signal is guaranteed. Paper-test and independently validate before considering any use.
 
-## Run and test
-
-GitHub Actions → **JAVANA Forward Paper Analysis** → Run workflow.
-
-```bash
-python -m unittest discover -s tests -v
-python engine.py
-```
-
-The legacy reverse scanner workflow is retired. `bot.py` exits immediately and cannot send reverse-direction alerts.
-
-## Safety
-
-- Public/read-only market endpoints only.
-- No private exchange API keys, order-placement, leverage, position-management, or withdrawal endpoints.
-- Paper candidates are not proof of an edge. Fees, funding, slippage, liquidity, and execution are not fully modelled.
+## Render
+A starter Render Blueprint is in `render.yaml`. Review service settings and set the API key as a secret environment variable. Set `CORS_ORIGIN` to the deployed frontend origin. Apply `database/schema.sql` to the created PostgreSQL database.
