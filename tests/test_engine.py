@@ -1,5 +1,5 @@
 import unittest
-from engine import ema, rsi, build_levels, parse_mark, eligible_contracts
+from engine import ema, rsi, build_levels, parse_mark, eligible_contracts, STRATEGIES, evaluate_strategies, analyze
 
 class EngineTests(unittest.TestCase):
     def test_ema_tracks_uptrend(self):
@@ -38,5 +38,40 @@ class EngineTests(unittest.TestCase):
     def test_mark_candles_are_sorted(self):
         rows=[{'t':2000,'o':'2','h':'3','l':'1','c':'2.5'},{'t':1000,'o':'1','h':'2','l':'0.5','c':'1.5'}]
         self.assertEqual([x['time'] for x in parse_mark(rows)],[1000,2000])
+
+
+    def make_candles(self, n=260, offset=0):
+        rows=[]
+        for i in range(n):
+            close=100+offset+i*0.08+((i%7)-3)*0.025
+            rows.append({"time":i*300000,"open":close-0.03,"high":close+0.12,"low":close-0.12,
+                         "close":close,"volume":1000+(i%9)*50})
+        return rows
+
+    def test_all_thirty_strategy_slots_are_evaluated(self):
+        c=self.make_candles()
+        results=evaluate_strategies(c,c,c)
+        self.assertEqual(len(STRATEGIES),30)
+        self.assertEqual(len(results),30)
+        self.assertEqual([x["id"] for x in results],[x[0] for x in STRATEGIES])
+
+    def test_missing_news_feed_is_a_critical_blocker(self):
+        c=self.make_candles()
+        results=evaluate_strategies(c,c,c)
+        news=results[-1]
+        self.assertEqual(news["id"],"30")
+        self.assertFalse(news["available"])
+        self.assertTrue(news["blocking"])
+
+    def test_no_signal_can_be_approved_without_news_feed(self):
+        c=self.make_candles()
+        result=analyze("TESTUSDT",130,c,c,c)
+        self.assertEqual(result["status"],"REJECTED")
+        self.assertIn("news",result["reason"].lower())
+
+    def test_levels_include_three_targets_and_minimum_two_to_one_rr(self):
+        levels=build_levels("BUY",100,2)
+        self.assertGreater(levels["tp3"],levels["tp2"])
+        self.assertEqual(levels["rr"],2.0)
 
 if __name__=='__main__': unittest.main()
