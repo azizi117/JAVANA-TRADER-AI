@@ -1,6 +1,8 @@
 name: Telegram signal queue delivery
 
 on:
+  schedule:
+    - cron: "*/5 * * * *"
   workflow_run:
     workflows:
       - Free crypto market scan
