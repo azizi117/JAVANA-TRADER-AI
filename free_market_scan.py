@@ -29,6 +29,10 @@ STATE_PATH = "data/telegram_state.json"
 MIN_SCORE = 5
 MIN_EDGE = 2
 
+# Safety switch: historical paper outcomes showed a severe SELL-side failure.
+# Keep SELL alerts disabled until a separate, cost-aware validation passes.
+ENABLE_SELL_SIGNALS = False
+
 
 def fetch_klines(symbol: str, interval: str, limit: int = 240) -> list[dict]:
     query = urlencode({"symbol": symbol, "interval": interval, "limit": limit})
@@ -477,7 +481,8 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
     advanced_buy = advanced_strategy_gate(frames, market, "BUY")
     advanced_sell = advanced_strategy_gate(frames, market, "SELL")
     buy_candidate = buy_ok and buy_confirmed and advanced_buy["passed"]
-    sell_candidate = sell_ok and sell_confirmed and advanced_sell["passed"]
+    sell_candidate = (ENABLE_SELL_SIGNALS and sell_ok and sell_confirmed
+                      and advanced_sell["passed"])
     if buy_candidate and not sell_candidate:
         side = "BUY"
         tier = "STRONG" if buy_edge >= 4 and higher_edge >= 2 and middle_edge >= 2 and consensus["BUY"]["passed"] >= 16 else "MODERATE"
@@ -539,6 +544,13 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
         "buy_score": primary_buy, "sell_score": primary_sell,
         "strategy_consensus": consensus,
         "advanced_strategy_gate": {"BUY": advanced_buy, "SELL": advanced_sell},
+        "signal_controls": {
+            "sell_enabled": ENABLE_SELL_SIGNALS,
+            "sell_block_reason": ("SELL alerts temporarily paused: historical paper outcomes require independent validation."
+                                  if not ENABLE_SELL_SIGNALS else None),
+            "buy_enabled": True,
+            "note": "No direction inversion is applied; BUY and SELL are evaluated independently."
+        },
         "strategy_signals": {
             "bollinger_breakout": "BUY" if m["close"] > m["bb_upper"] and m["volume_ratio"] >= 1.1 else "SELL" if m["close"] < m["bb_lower"] and m["volume_ratio"] >= 1.1 else "NONE",
             "stochastic": "BUY" if m["stoch_cross_up"] and m["stoch_k"] < 35 else "SELL" if m["stoch_cross_down"] and m["stoch_k"] > 65 else "NONE",
