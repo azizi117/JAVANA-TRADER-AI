@@ -616,7 +616,7 @@ def signal_message(s: dict) -> str:
     return (
         "👑 JAVANA TRADER AI\n\n"
         f"🕒 زمان ارسال (ایران): {iran_timestamp}\n\n"
-        f"{side} | {s['symbol']}\n\n"
+        f"#{int(s.get('signal_number', 0)):04d} | {side} | {s['symbol']}\n\n"
         f"💎 ورود: {prominent(s['entry'])}\n"
         f"🛑 حد ضرر: {prominent(s['stop_loss'])}\n"
         f"🎯 هدف اول: {prominent(s['target1'])}\n"
@@ -762,7 +762,7 @@ def outcome_message(record: dict, status: str, detail: str) -> str:
             pass
     return (
         "📊 JAVANA TRADER AI | گزارش نتیجه سیگنال\n"
-        f"{label} | {record['market']}\n"
+        f"#{int(record.get('signal_number', 0)):04d} | {label} | {record['market']}\n"
         f"نماد: {record['symbol']} | جهت: {record['side']}\n"
         f"ورود مرجع: {entry:.8g}\n"
         f"قیمت خروج محاسباتی: {float(exit_price):.8g}\n"
@@ -820,6 +820,7 @@ def update_signal_history(history: dict, new_signals: list[dict]) -> None:
         opened_at_ms = int(signal["candle_time"]) + 60 * 60 * 1000
         records.append({
             "signal_id": signal_id,
+            "signal_number": signal.get("signal_number"),
             "market": signal["market"],
             "symbol": signal["symbol"],
             "side": signal["signal"],
