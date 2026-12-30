@@ -67,7 +67,7 @@
       "outcome_note": "حد ضرر (SL) فعال شد",
       "exit_price": 0.001899357142857143,
       "pnl_pct": -1.8968,
-      "outcome_alert_sent": false
+      "outcome_alert_sent": true
     },
     {
       "signal_id": "TOOBIT_FUTURES:1000FLOKI-SWAP-USDT:SELL:1798570800000",
@@ -198,8 +198,14 @@
       "target2": 0.05160232142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:28.164345+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.054861071428571426,
+      "pnl_pct": -1.7264,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:ARPA-SWAP-USDT:SELL:1798570800000",
@@ -212,8 +218,14 @@
       "target2": 0.006501607142857142,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:28.316704+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.006772357142857143,
+      "pnl_pct": -1.1554,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:ASTER-SWAP-USDT:SELL:1798570800000",
@@ -226,8 +238,14 @@
       "target2": 0.3736714285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:28.498698+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.39107142857142857,
+      "pnl_pct": -1.2876,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:ATH-SWAP-USDT:SELL:1798570800000",
@@ -240,8 +258,14 @@
       "target2": 0.002376285714285714,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:28.643294+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0025382857142857143,
+      "pnl_pct": -1.8574,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:AUCTION-SWAP-USDT:SELL:1798570800000",
@@ -254,8 +278,14 @@
       "target2": 1.8786964285714285,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:28.785855+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 1.9743214285714288,
+      "pnl_pct": -1.4033,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:AVAX-SWAP-USDT:SELL:1798570800000",
@@ -282,8 +312,14 @@
       "target2": 0.022455892857142862,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:29.066689+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.023749642857142858,
+      "pnl_pct": -1.581,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:BICO-SWAP-USDT:SELL:1798570800000",
@@ -296,8 +332,14 @@
       "target2": 0.00620025,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:29.214975+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0066675,
+      "pnl_pct": -2.0432,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:BIO-SWAP-USDT:SELL:1798570800000",
@@ -310,8 +352,14 @@
       "target2": 0.011600892857142858,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:29.439789+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.012369642857142857,
+      "pnl_pct": -1.8078,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:BLUR-SWAP-USDT:SELL:1798570800000",
@@ -352,8 +400,14 @@
       "target2": 0.17925178571428574,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:29.901974+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.18603928571428574,
+      "pnl_pct": -1.0534,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:BRKB-SWAP-USDT:BUY:1798570800000",
@@ -380,8 +434,14 @@
       "target2": 13.401607142857141,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:30.192036+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 13.945357142857143,
+      "pnl_pct": -1.1266,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:CAPAPP-SWAP-USDT:BUY:1798570800000",
@@ -450,8 +510,14 @@
       "target2": 0.009348392857142857,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:30.933581+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.009854642857142857,
+      "pnl_pct": -1.4896,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:CHR-SWAP-USDT:SELL:1798570800000",
@@ -464,8 +530,14 @@
       "target2": 0.010560535714285713,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:31.089683+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.011231785714285713,
+      "pnl_pct": -1.7372,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:CHZ-SWAP-USDT:SELL:1798570800000",
@@ -478,8 +550,14 @@
       "target2": 0.0059669642857142855,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:31.241993+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.006293214285714286,
+      "pnl_pct": -1.5035,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:COP-SWAP-USDT:BUY:1798570800000",
@@ -534,8 +612,14 @@
       "target2": 0.029859464285714284,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:31.924535+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.03128821428571429,
+      "pnl_pct": -1.3219,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:CRV-SWAP-USDT:SELL:1798570800000",
@@ -562,8 +646,14 @@
       "target2": 0.008719464285714285,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:32.261091+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.009098214285714286,
+      "pnl_pct": -1.2037,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:DOGS-SWAP-USDT:SELL:1798570800000",
@@ -576,8 +666,14 @@
       "target2": 2.034785714285714e-05,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:32.413360+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 2.1442857142857145e-05,
+      "pnl_pct": -1.4806,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:EDU-SWAP-USDT:SELL:1798570800000",
@@ -618,8 +714,14 @@
       "target2": 2.6355178571428572,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:32.899581+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 2.7663928571428573,
+      "pnl_pct": -1.3702,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:ENSO-SWAP-USDT:SELL:1798570800000",
@@ -632,8 +734,14 @@
       "target2": 0.2979821428571428,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:33.038909+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.31620714285714285,
+      "pnl_pct": -1.6743,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:ERA-SWAP-USDT:SELL:1798570800000",
@@ -688,8 +796,14 @@
       "target2": 0.6355749999999998,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:33.687214+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.66655,
+      "pnl_pct": -1.3456,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:EUR-SWAP-USDT:SELL:1798570800000",
@@ -730,8 +844,14 @@
       "target2": 0.024262321428571428,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:34.130044+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.02584107142857143,
+      "pnl_pct": -1.7766,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:GAS-SWAP-USDT:SELL:1798570800000",
@@ -758,8 +878,14 @@
       "target2": 0.06773410714285714,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:34.421861+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.07106035714285715,
+      "pnl_pct": -1.3555,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:GMT-SWAP-USDT:SELL:1798570800000",
@@ -772,8 +898,14 @@
       "target2": 0.004044767857142858,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:34.559136+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.004222892857142857,
+      "pnl_pct": -1.2199,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:GMX-SWAP-USDT:SELL:1798570800000",
@@ -786,8 +918,14 @@
       "target2": 6.3425714285714285,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:34.728666+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 6.708571428571429,
+      "pnl_pct": -1.5835,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:GRASS-SWAP-USDT:BUY:1798570800000",
@@ -828,8 +966,14 @@
       "target2": 0.08667303571428572,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:35.179982+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.09075678571428572,
+      "pnl_pct": -1.3024,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:GUN-SWAP-USDT:SELL:1798570800000",
@@ -842,8 +986,14 @@
       "target2": 0.0009726607142857142,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:35.322923+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0010375357142857141,
+      "pnl_pct": -1.819,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:HAEDAL-SWAP-USDT:BUY:1798570800000",
@@ -898,8 +1048,14 @@
       "target2": 1.7812142857142856,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:36.226333+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 1.8607142857142858,
+      "pnl_pct": -1.2358,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:IMX-SWAP-USDT:SELL:1798570800000",
@@ -926,8 +1082,14 @@
       "target2": 0.014350892857142857,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:36.517997+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.015329642857142856,
+      "pnl_pct": -1.8581,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:INJ-SWAP-USDT:SELL:1798570800000",
@@ -968,8 +1130,14 @@
       "target2": 0.02156446428571428,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:36.949523+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.022888214285714286,
+      "pnl_pct": -1.6802,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:JASMY-SWAP-USDT:SELL:1798570800000",
@@ -996,8 +1164,14 @@
       "target2": 0.1782875,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:37.265640+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.190625,
+      "pnl_pct": -1.884,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:KAITO-SWAP-USDT:SELL:1798570800000",
@@ -1010,8 +1184,14 @@
       "target2": 0.10118392857142858,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:37.406242+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.10834642857142858,
+      "pnl_pct": -1.9251,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:KODEX200-SWAP-USDT:SELL:1798570800000",
@@ -1038,8 +1218,14 @@
       "target2": 0.028511607142857144,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:37.730006+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.030525357142857142,
+      "pnl_pct": -1.9211,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:LIGHT-SWAP-USDT:BUY:1798570800000",
@@ -1080,8 +1266,14 @@
       "target2": 0.6037678571428571,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:38.190054+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.6558928571428572,
+      "pnl_pct": -2.3234,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:LSK-SWAP-USDT:SELL:1798570800000",
@@ -1094,8 +1286,14 @@
       "target2": 0.10749053571428571,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:38.344496+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.11194178571428572,
+      "pnl_pct": -1.1492,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:LUNA2-SWAP-USDT:SELL:1798570800000",
@@ -1136,8 +1334,14 @@
       "target2": 0.025828035714285713,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:38.818077+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.027706785714285715,
+      "pnl_pct": -1.9757,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:MANTRA-SWAP-USDT:SELL:1798570800000",
@@ -1150,8 +1354,14 @@
       "target2": 0.001074107142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:38.976123+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0011453571428571428,
+      "pnl_pct": -1.8095,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:MARSCOIN-SWAP-USDT:SELL:1798570800000",
@@ -1178,8 +1388,14 @@
       "target2": 0.1992482142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:39.285559+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.2092607142857143,
+      "pnl_pct": -1.386,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:MCD-SWAP-USDT:BUY:1798570800000",
@@ -1206,8 +1422,14 @@
       "target2": 0.03929196428571429,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:39.613236+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.041403214285714286,
+      "pnl_pct": -1.4785,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:MERL-SWAP-USDT:SELL:1798570800000",
@@ -1220,8 +1442,14 @@
       "target2": 0.023988035714285715,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:39.759913+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.02523678571428571,
+      "pnl_pct": -1.434,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:METIS-SWAP-USDT:BUY:1798570800000",
@@ -1248,8 +1476,14 @@
       "target2": 0.000250325,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:40.075426+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.00026345000000000003,
+      "pnl_pct": -1.444,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:MINA-SWAP-USDT:SELL:1798570800000",
@@ -1318,8 +1552,14 @@
       "target2": 0.1639267857142857,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:40.808417+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.1722892857142857,
+      "pnl_pct": -1.4063,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:MUBARAK-SWAP-USDT:SELL:1798570800000",
@@ -1332,8 +1572,14 @@
       "target2": 0.022913035714285716,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:40.956817+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.024476785714285715,
+      "pnl_pct": -1.8593,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:MYX-SWAP-USDT:SELL:1798570800000",
@@ -1346,8 +1592,14 @@
       "target2": 0.024759999999999997,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:41.424974+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.02644,
+      "pnl_pct": -1.849,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:NBIS-SWAP-USDT:SELL:1798570800000",
@@ -1374,8 +1626,14 @@
       "target2": 3.688839285714286e-05,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:41.711441+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 3.865464285714286e-05,
+      "pnl_pct": -1.3228,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:NEO-SWAP-USDT:SELL:1798570800000",
@@ -1402,8 +1660,14 @@
       "target2": 0.02651732142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:42.043104+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.027571071428571427,
+      "pnl_pct": -1.104,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:NIL-SWAP-USDT:SELL:1798570800000",
@@ -1430,8 +1694,14 @@
       "target2": 0.0002538178571428571,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:42.334341+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.00026919285714285715,
+      "pnl_pct": -1.6589,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:NXPC-SWAP-USDT:SELL:1798570800000",
@@ -1444,8 +1714,14 @@
       "target2": 0.09281785714285713,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:42.476677+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.09769285714285714,
+      "pnl_pct": -1.4464,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:ONDO-SWAP-USDT:SELL:1798570800000",
@@ -1458,8 +1734,14 @@
       "target2": 0.1383517857142857,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:42.630462+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.1472392857142857,
+      "pnl_pct": -1.7549,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:OP-SWAP-USDT:SELL:1798570800000",
@@ -1514,8 +1796,14 @@
       "target2": 0.0208325,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:43.270856+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.021725,
+      "pnl_pct": -1.1877,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:PRL-SWAP-USDT:BUY:1798570800000",
@@ -1556,8 +1844,14 @@
       "target2": 0.07251321428571429,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:43.705454+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.07654071428571428,
+      "pnl_pct": -1.5263,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:RENDER-SWAP-USDT:SELL:1798570800000",
@@ -1584,8 +1878,14 @@
       "target2": 0.0021067857142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:44.063875+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0022582857142857144,
+      "pnl_pct": -1.9542,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:RLC-SWAP-USDT:SELL:1798570800000",
@@ -1598,8 +1898,14 @@
       "target2": 0.26174821428571426,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:44.209255+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.2738607142857143,
+      "pnl_pct": -1.2798,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:RSR-SWAP-USDT:SELL:1798570800000",
@@ -1626,8 +1932,14 @@
       "target2": 673.5310714285714,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "WIN_TP2",
+      "quality_score": 95,
+      "realized_r": 2.5,
+      "closed_at": "2026-12-30T01:46:44.539960+00:00",
+      "outcome_note": "هدف دوم (TP2) لمس شد",
+      "exit_price": 673.5310714285714,
+      "pnl_pct": 1.3055,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:SAND-SWAP-USDT:SELL:1798570800000",
@@ -1682,8 +1994,14 @@
       "target2": 57.08446428571429,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:45.212801+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 59.668214285714285,
+      "pnl_pct": -1.2527,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:SOPH-SWAP-USDT:SELL:1798570800000",
@@ -1696,8 +2014,14 @@
       "target2": 0.0004988267857142857,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:45.355716+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0005344892857142858,
+      "pnl_pct": -1.9434,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:SPELL-SWAP-USDT:SELL:1798570800000",
@@ -1724,8 +2048,14 @@
       "target2": 0.008001874999999999,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:45.656645+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.00844025,
+      "pnl_pct": -1.5063,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:SSV-SWAP-USDT:SELL:1798570800000",
@@ -1752,8 +2082,14 @@
       "target2": 0.010769821428571429,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:45.994767+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.011666071428571428,
+      "pnl_pct": -2.2443,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:STX-SWAP-USDT:SELL:1798570800000",
@@ -1808,8 +2144,14 @@
       "target2": 0.12044821428571428,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:46.615614+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.12836071428571427,
+      "pnl_pct": -1.7928,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:SYN-SWAP-USDT:SELL:1798570800000",
@@ -1850,8 +2192,14 @@
       "target2": 0.011357678571428572,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:47.087975+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.012088928571428572,
+      "pnl_pct": -1.7587,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:TON-SWAP-USDT:SELL:1798570800000",
@@ -1878,8 +2226,14 @@
       "target2": 11.186214285714284,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:47.383290+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 11.685714285714285,
+      "pnl_pct": -1.2364,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:TREE-SWAP-USDT:SELL:1798570800000",
@@ -1892,8 +2246,14 @@
       "target2": 0.02015625,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:47.523954+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0211275,
+      "pnl_pct": -1.3309,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:TSM-SWAP-USDT:SELL:1798570800000",
@@ -1920,8 +2280,14 @@
       "target2": 0.000417175,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:47.830071+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.00043765,
+      "pnl_pct": -1.3548,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:TUT-SWAP-USDT:SELL:1798570800000",
@@ -1948,8 +2314,14 @@
       "target2": 0.19312500000000002,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:48.162108+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.20205,
+      "pnl_pct": -1.2782,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:VET-SWAP-USDT:SELL:1798570800000",
@@ -2004,8 +2376,14 @@
       "target2": 0.22364107142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:48.777974+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.24010357142857142,
+      "pnl_pct": -1.9981,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:WLFI-SWAP-USDT:SELL:1798570800000",
@@ -2018,8 +2396,14 @@
       "target2": 0.0058395,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:48.913661+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.006228,
+      "pnl_pct": -1.8146,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:XAI-SWAP-USDT:SELL:1798570800000",
@@ -2032,8 +2416,14 @@
       "target2": 0.0040730178571428575,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:49.054132+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.004319392857142858,
+      "pnl_pct": -1.6567,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:XBR-SWAP-USDT:SELL:1798570800000",
@@ -2088,8 +2478,14 @@
       "target2": 1903.872,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:49.659971+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 1890.6112,
+      "pnl_pct": -0.2,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:XPIN-SWAP-USDT:SELL:1798570800000",
@@ -2144,8 +2540,14 @@
       "target2": 0.016596785714285717,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:50.259157+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.017399285714285714,
+      "pnl_pct": -1.3354,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:1INCHUSDT:SELL:1798570800000",
@@ -2172,8 +2574,14 @@
       "target2": 0.011638750000000002,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:50.545487+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0122425,
+      "pnl_pct": -1.4292,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:ADAUSDT:SELL:1798570800000",
@@ -2256,8 +2664,14 @@
       "target2": 0.05145535714285714,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:51.915268+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.05501785714285714,
+      "pnl_pct": -1.8849,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:ARPAUSDT:SELL:1798570800000",
@@ -2284,8 +2698,14 @@
       "target2": 0.3738714285714285,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:52.218311+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.39127142857142855,
+      "pnl_pct": -1.2869,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:ATHUSDT:SELL:1798570800000",
@@ -2298,8 +2718,14 @@
       "target2": 0.002392767857142857,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:52.367014+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.002549892857142857,
+      "pnl_pct": -1.7921,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:AVAXUSDT:SELL:1798570800000",
@@ -2340,8 +2766,14 @@
       "target2": 0.0011377392857142858,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:52.828333+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0011778642857142856,
+      "pnl_pct": -0.9829,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:BICOUSDT:SELL:1798570800000",
@@ -2354,8 +2786,14 @@
       "target2": 0.00618375,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:52.967513+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0066825,
+      "pnl_pct": -2.1789,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:BIOUSDT:SELL:1798570800000",
@@ -2368,8 +2806,14 @@
       "target2": 0.011655714285714285,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:53.120914+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.012375714285714287,
+      "pnl_pct": -1.6903,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:BLURUSDT:SELL:1798570800000",
@@ -2410,8 +2854,14 @@
       "target2": 0.1798125,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:53.623310+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.186375,
+      "pnl_pct": -1.0163,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:BONKUSDT:SELL:1798570800000",
@@ -2424,8 +2874,14 @@
       "target2": 1.7467857142857146e-06,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:53.774809+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 1.9192857142857144e-06,
+      "pnl_pct": -2.6356,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:BPTYUSDT:SELL:1798570800000",
@@ -2480,8 +2936,14 @@
       "target2": 0.009393214285714284,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:54.397823+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.009850714285714286,
+      "pnl_pct": -1.3448,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:CHZUSDT:SELL:1798570800000",
@@ -2494,8 +2956,14 @@
       "target2": 0.005974285714285715,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:54.568598+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0063042857142857145,
+      "pnl_pct": -1.5183,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:COINXUSDT:SELL:1798570800000",
@@ -2508,8 +2976,14 @@
       "target2": 93.4132142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:54.724446+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 96.81071428571428,
+      "pnl_pct": -1.0128,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:COOKIEUSDT:SELL:1798570800000",
@@ -2564,8 +3038,14 @@
       "target2": 2.0400714285714287e-05,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:55.345588+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 2.1435714285714286e-05,
+      "pnl_pct": -1.3988,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:DYNAMOUSDT:SELL:1798570800000",
@@ -2592,8 +3072,14 @@
       "target2": 0.029655357142857146,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:55.646342+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.031117857142857145,
+      "pnl_pct": -1.3611,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:EIGENUSDT:SELL:1798570800000",
@@ -2620,8 +3106,14 @@
       "target2": 0.29412499999999997,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:55.960696+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.31775,
+      "pnl_pct": -2.1704,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:ENSUSDT:SELL:1798570800000",
@@ -2634,8 +3126,14 @@
       "target2": 2.6194642857142862,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:56.102911+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 2.788214285714286,
+      "pnl_pct": -1.7596,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:ETCUSDT:SELL:1798570800000",
@@ -2690,8 +3188,14 @@
       "target2": 0.0005033901785714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:56.672012+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0005241239285714286,
+      "pnl_pct": -1.1432,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:FETUSDT:SELL:1798570800000",
@@ -2718,8 +3222,14 @@
       "target2": 0.02441642857142857,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:56.991776+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.02575142857142857,
+      "pnl_pct": -1.5035,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:FLOKIUSDT:SELL:1798570800000",
@@ -2760,8 +3270,14 @@
       "target2": 6.336785714285715,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:57.487990+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 6.719285714285714,
+      "pnl_pct": -1.6533,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:GRASSUSDT:BUY:1798570800000",
@@ -2802,8 +3318,14 @@
       "target2": 0.01728607142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "WIN_TP1",
+      "quality_score": 95,
+      "realized_r": 1.5,
+      "closed_at": "2026-12-30T01:46:57.954602+00:00",
+      "outcome_note": "هدف اول (TP1) لمس شد",
+      "exit_price": 0.016559642857142856,
+      "pnl_pct": 7.0436,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:HALLUUSDT:SELL:1798570800000",
@@ -2872,8 +3394,14 @@
       "target2": 0.0004265035714285714,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:58.738106+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.00044217857142857145,
+      "pnl_pct": -1.0232,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:ILVUSDT:SELL:1798570800000",
@@ -2886,8 +3414,14 @@
       "target2": 1.789089285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:58.918108+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 1.8659642857142857,
+      "pnl_pct": -1.1911,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:IMXUSDT:SELL:1798570800000",
@@ -2928,8 +3462,14 @@
       "target2": 0.014537500000000002,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:59.374116+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.015283,
+      "pnl_pct": -1.4134,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:INXUSDT:SELL:1798570800000",
@@ -2970,8 +3510,14 @@
       "target2": 0.1788357142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:59.837141+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.1906857142857143,
+      "pnl_pct": -1.8076,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:KAITOUSDT:SELL:1798570800000",
@@ -2984,8 +3530,14 @@
       "target2": 0.10147142857142856,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:46:59.988451+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.10837142857142856,
+      "pnl_pct": -1.8528,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:LAUSDT:SELL:1798570800000",
@@ -2998,8 +3550,14 @@
       "target2": 0.028285714285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:00.134448+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.030685714285714285,
+      "pnl_pct": -2.2857,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:LIGHTUSDT:BUY:1798570800000",
@@ -3054,8 +3612,14 @@
       "target2": 0.6042321428571429,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:00.767441+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.6571071428571429,
+      "pnl_pct": -2.3531,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:MANAUSDT:SELL:1798570800000",
@@ -3096,8 +3660,14 @@
       "target2": 0.03959446428571428,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:01.195678+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.04133821428571429,
+      "pnl_pct": -1.2199,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:METISUSDT:BUY:1798570800000",
@@ -3124,8 +3694,14 @@
       "target2": 0.0002515803571428571,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:01.488246+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0002640678571428571,
+      "pnl_pct": -1.3696,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:MITOUSDT:SELL:1798570800000",
@@ -3180,8 +3756,14 @@
       "target2": 0.02296660714285714,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:02.095240+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.024455357142857143,
+      "pnl_pct": -1.7701,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:NEIRO1USDT:SELL:1798570800000",
@@ -3194,8 +3776,14 @@
       "target2": 3.696660714285714e-05,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:02.249048+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 3.866535714285714e-05,
+      "pnl_pct": -1.2712,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:NESUSDT:SELL:1798570800000",
@@ -3208,8 +3796,14 @@
       "target2": 0.05724125,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:02.404344+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0591575,
+      "pnl_pct": -0.9341,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:NEWTUSDT:SELL:1798570800000",
@@ -3222,8 +3816,14 @@
       "target2": 0.026640357142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:02.549230+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.027577857142857144,
+      "pnl_pct": -0.9808,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:NOTUSDT:SELL:1798570800000",
@@ -3250,8 +3850,14 @@
       "target2": 0.13871250000000002,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:02.856214+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.147375,
+      "pnl_pct": -1.7081,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:OPUSDT:SELL:1798570800000",
@@ -3278,8 +3884,14 @@
       "target2": 2.059089285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:03.196668+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 2.177964285714286,
+      "pnl_pct": -1.5842,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:PEOPLEUSDT:SELL:1798570800000",
@@ -3306,8 +3918,14 @@
       "target2": 0.27694642857142854,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:03.527611+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.29382142857142857,
+      "pnl_pct": -1.6683,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:PRLUSDT:BUY:1798570800000",
@@ -3348,8 +3966,14 @@
       "target2": 0.0006444553571428571,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "WIN_TP1",
+      "quality_score": 95,
+      "realized_r": 1.5,
+      "closed_at": "2026-12-30T01:47:03.982101+00:00",
+      "outcome_note": "هدف اول (TP1) لمس شد",
+      "exit_price": 0.0006592732142857143,
+      "pnl_pct": 3.2615,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:PUNDIXNEWUSDT:SELL:1798570800000",
@@ -3390,8 +4014,14 @@
       "target2": 0.0015791607142857144,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:04.471125+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.001654535714285714,
+      "pnl_pct": -1.3188,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:RADUSDT:SELL:1798570800000",
@@ -3418,8 +4048,14 @@
       "target2": 0.07332535714285715,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:04.781223+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.07667785714285713,
+      "pnl_pct": -1.265,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:RENDERUSDT:SELL:1798570800000",
@@ -3446,8 +4082,14 @@
       "target2": 0.002120607142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:05.061582+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0022653571428571427,
+      "pnl_pct": -1.8596,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:RSRUSDT:SELL:1798570800000",
@@ -3544,8 +4186,14 @@
       "target2": 57.089285714285715,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:06.175462+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 59.62428571428571,
+      "pnl_pct": -1.2297,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:SOLUSDT:SELL:1798570800000",
@@ -3558,8 +4206,14 @@
       "target2": 57.13392857142857,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:06.325955+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 59.67642857142857,
+      "pnl_pct": -1.2323,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:SPORTFUNUSDT:SELL:1798570800000",
@@ -3572,8 +4226,14 @@
       "target2": 0.007974285714285713,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:06.465563+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.008430285714285715,
+      "pnl_pct": -1.5697,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:SSVUSDT:SELL:1798570800000",
@@ -3628,8 +4288,14 @@
       "target2": 0.12052142857142861,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:07.142085+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.12847142857142857,
+      "pnl_pct": -1.7999,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:SYNUSDT:SELL:1798570800000",
@@ -3670,8 +4336,14 @@
       "target2": 0.0015060000000000002,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:07.582093+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0016740000000000001,
+      "pnl_pct": -2.952,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:TONUSDC:SELL:1798570800000",
@@ -3712,8 +4384,14 @@
       "target2": 11.20107142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:08.033485+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 11.70357142857143,
+      "pnl_pct": -1.242,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:TSLAONUSDT:SELL:1798570800000",
@@ -3740,8 +4418,14 @@
       "target2": 0.0004148571428571428,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:08.329681+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.00043885714285714285,
+      "pnl_pct": -1.5873,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:TUTUSDT:SELL:1798570800000",
@@ -3782,8 +4466,14 @@
       "target2": 0.22412142857142858,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:08.802513+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.24047142857142859,
+      "pnl_pct": -1.9811,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:WLFIUSDT:SELL:1798570800000",
@@ -3810,8 +4500,14 @@
       "target2": 0.006270089285714285,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:09.084135+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.006535964285714286,
+      "pnl_pct": -1.1759,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:XPINUSDT:SELL:1798570800000",
@@ -3936,8 +4632,14 @@
       "target2": 0.04972607142857142,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 94
+      "status": "LOSS",
+      "quality_score": 94,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:10.432439+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.05285357142857143,
+      "pnl_pct": -1.7197,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:F-SWAP-USDT:SELL:1798570800000",
@@ -3950,8 +4652,14 @@
       "target2": 0.001689589285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 94
+      "status": "LOSS",
+      "quality_score": 94,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:10.576451+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0017769642857142858,
+      "pnl_pct": -1.4249,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:KAS-SWAP-USDT:SELL:1798570800000",
@@ -3964,8 +4672,14 @@
       "target2": 0.020959285714285715,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 94
+      "status": "WIN_TP1",
+      "quality_score": 94,
+      "realized_r": 1.5,
+      "closed_at": "2026-12-30T01:47:10.723765+00:00",
+      "outcome_note": "هدف اول (TP1) لمس شد",
+      "exit_price": 0.02132357142857143,
+      "pnl_pct": 2.4985,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:LISTA-SWAP-USDT:SELL:1798570800000",
@@ -4020,8 +4734,14 @@
       "target2": 0.005577517857142857,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 94
+      "status": "LOSS",
+      "quality_score": 94,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:11.427820+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.006002392857142857,
+      "pnl_pct": -2.0642,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:XPL-SWAP-USDT:SELL:1798570800000",
@@ -4076,8 +4796,14 @@
       "target2": 0.022194642857142854,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 94
+      "status": "LOSS",
+      "quality_score": 94,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:12.017340+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.02388214285714286,
+      "pnl_pct": -2.0604,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:CAPAPPUSDT:BUY:1798570800000",
@@ -4146,8 +4872,14 @@
       "target2": 0.0009290482142857142,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 94
+      "status": "LOSS",
+      "quality_score": 94,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:12.797328+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0009894607142857143,
+      "pnl_pct": -1.7754,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:SWARMSUSDT:BUY:1798570800000",
@@ -4160,8 +4892,14 @@
       "target2": 0.0060355892857142865,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 94
+      "status": "WIN_TP1",
+      "quality_score": 94,
+      "realized_r": 1.5,
+      "closed_at": "2026-12-30T01:47:12.937454+00:00",
+      "outcome_note": "هدف اول (TP1) لمس شد",
+      "exit_price": 0.005964553571428572,
+      "pnl_pct": 1.8189,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:BILL-SWAP-USDT:SELL:1798570800000",
@@ -4174,8 +4912,14 @@
       "target2": 0.003099857142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 93
+      "status": "LOSS",
+      "quality_score": 93,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:13.090603+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.003354857142857143,
+      "pnl_pct": -2.2199,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:CYBER-SWAP-USDT:SELL:1798570800000",
@@ -4188,8 +4932,14 @@
       "target2": 0.14190714285714284,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 93
+      "status": "LOSS",
+      "quality_score": 93,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:13.244902+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.15015714285714285,
+      "pnl_pct": -1.5948,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:DOOD-SWAP-USDT:SELL:1798570800000",
@@ -4202,8 +4952,14 @@
       "target2": 0.0009634642857142856,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 93
+      "status": "LOSS",
+      "quality_score": 93,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:13.397510+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0010272142857142856,
+      "pnl_pct": -1.8052,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:FORM-SWAP-USDT:SELL:1798570800000",
@@ -4230,8 +4986,14 @@
       "target2": 0.00413325,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 93
+      "status": "LOSS",
+      "quality_score": 93,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:13.732886+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0043275,
+      "pnl_pct": -1.2992,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:ORDI-SWAP-USDT:SELL:1798570800000",
@@ -4244,8 +5006,14 @@
       "target2": 2.053464285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 93
+      "status": "LOSS",
+      "quality_score": 93,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:13.885973+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 2.180214285714286,
+      "pnl_pct": -1.6891,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:SNX-SWAP-USDT:SELL:1798570800000",
@@ -4258,8 +5026,14 @@
       "target2": 0.10725357142857142,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 93
+      "status": "LOSS",
+      "quality_score": 93,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:14.034223+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.11347857142857143,
+      "pnl_pct": -1.5923,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:TEAM-SWAP-USDT:BUY:1798570800000",
@@ -4286,8 +5060,14 @@
       "target2": 24.089464285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 93
+      "status": "WIN_TP1",
+      "quality_score": 93,
+      "realized_r": 1.5,
+      "closed_at": "2026-12-30T01:47:14.343599+00:00",
+      "outcome_note": "هدف اول (TP1) لمس شد",
+      "exit_price": 23.41767857142857,
+      "pnl_pct": 4.4966,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:AAPLONUSDT:SELL:1798570800000",
@@ -4342,8 +5122,14 @@
       "target2": 0.04945535714285714,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 93
+      "status": "LOSS",
+      "quality_score": 93,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:14.952076+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.05301785714285714,
+      "pnl_pct": -1.9574,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:FUSDT:SELL:1798570800000",
@@ -4356,8 +5142,14 @@
       "target2": 0.0016941428571428574,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 93
+      "status": "LOSS",
+      "quality_score": 93,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:15.094273+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.001775142857142857,
+      "pnl_pct": -1.3209,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:TNSRUSDT:SELL:1798570800000",
@@ -4370,8 +5162,14 @@
       "target2": 0.011042857142857144,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 93
+      "status": "LOSS",
+      "quality_score": 93,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:15.236183+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.012242857142857144,
+      "pnl_pct": -2.8812,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:WUSDT:SELL:1798570800000",
@@ -4384,8 +5182,14 @@
       "target2": 0.005553214285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 93
+      "status": "LOSS",
+      "quality_score": 93,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:15.394231+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.006010714285714285,
+      "pnl_pct": -2.223,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:XPLUSDT:SELL:1798570800000",
@@ -4412,8 +5216,14 @@
       "target2": 0.0022863035714285715,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 92
+      "status": "LOSS",
+      "quality_score": 92,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:15.704980+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0024426785714285713,
+      "pnl_pct": -1.8632,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:COPPER-SWAP-USDT:SELL:1798570800000",
@@ -4440,8 +5250,14 @@
       "target2": 0.05011464285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 92
+      "status": "LOSS",
+      "quality_score": 92,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:16.010140+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.052852142857142854,
+      "pnl_pct": -1.5021,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:GRVT-SWAP-USDT:SELL:1798570800000",
@@ -4482,8 +5298,14 @@
       "target2": 0.0074837857142857145,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 92
+      "status": "LOSS",
+      "quality_score": 92,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:16.487345+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.007824285714285714,
+      "pnl_pct": -1.259,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:SKY-SWAP-USDT:SELL:1798570800000",
@@ -4496,8 +5318,14 @@
       "target2": 0.04211089285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 92
+      "status": "WIN_TP1",
+      "quality_score": 92,
+      "realized_r": 1.5,
+      "closed_at": "2026-12-30T01:47:16.638351+00:00",
+      "outcome_note": "هدف اول (TP1) لمس شد",
+      "exit_price": 0.04257053571428572,
+      "pnl_pct": 1.5938,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:XPD-SWAP-USDT:SELL:1798570800000",
@@ -4538,8 +5366,14 @@
       "target2": 0.05037821428571428,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 92
+      "status": "LOSS",
+      "quality_score": 92,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:17.102767+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.052830714285714286,
+      "pnl_pct": -1.3442,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:FORMUSDT:SELL:1798570800000",
@@ -4580,8 +5414,14 @@
       "target2": 0.016518035714285714,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 92
+      "status": "LOSS",
+      "quality_score": 92,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:17.594851+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.017346785714285714,
+      "pnl_pct": -1.3839,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:SATSUSDT:SELL:1798570800000",
@@ -4594,8 +5434,14 @@
       "target2": 5.585178571428572e-09,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 92
+      "status": "LOSS",
+      "quality_score": 92,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:17.737491+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 5.906928571428572e-09,
+      "pnl_pct": -1.5809,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:WALUSDT:SELL:1798570800000",
@@ -4608,8 +5454,14 @@
       "target2": 0.017256964285714285,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 92
+      "status": "LOSS",
+      "quality_score": 92,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:17.886005+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.018423214285714282,
+      "pnl_pct": -1.842,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:AAPL-SWAP-USDT:SELL:1798570800000",
@@ -4650,8 +5502,14 @@
       "target2": 0.00986625,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 91
+      "status": "LOSS",
+      "quality_score": 91,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:18.432657+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0104175,
+      "pnl_pct": -1.5351,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:API3-SWAP-USDT:SELL:1798570800000",
@@ -4664,8 +5522,14 @@
       "target2": 0.13727142857142854,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 91
+      "status": "LOSS",
+      "quality_score": 91,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:18.581994+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.14417142857142856,
+      "pnl_pct": -1.3864,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:COIN-SWAP-USDT:SELL:1798570800000",
@@ -4706,8 +5570,14 @@
       "target2": 0.002300107142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 91
+      "status": "LOSS",
+      "quality_score": 91,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:19.134128+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.002413357142857143,
+      "pnl_pct": -1.359,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:SLP-SWAP-USDT:SELL:1798570800000",
@@ -4720,8 +5590,14 @@
       "target2": 0.0003416928571428572,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 91
+      "status": "LOSS",
+      "quality_score": 91,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:19.282940+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0003586428571428571,
+      "pnl_pct": -1.3688,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:TWT-SWAP-USDT:SELL:1798570800000",
@@ -4748,8 +5624,14 @@
       "target2": 0.01717339285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 91
+      "status": "LOSS",
+      "quality_score": 91,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:19.577723+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.018414642857142855,
+      "pnl_pct": -1.9637,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:ELSAUSDT:BUY:1798570800000",
@@ -4762,8 +5644,14 @@
       "target2": 0.10408160714285715,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 91
+      "status": "LOSS",
+      "quality_score": 91,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:19.765988+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.09454535714285714,
+      "pnl_pct": -2.8011,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:GOATUSDT:SELL:1798570800000",
@@ -4818,8 +5706,14 @@
       "target2": 5.539464285714286e-06,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:20.369592+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 5.918214285714286e-06,
+      "pnl_pct": -1.8626,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:A-SWAP-USDT:SELL:1798570800000",
@@ -4832,8 +5726,14 @@
       "target2": 0.04982821428571429,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:20.518336+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.05270071428571429,
+      "pnl_pct": -1.5819,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:AAVE-SWAP-USDT:SELL:1798570800000",
@@ -4860,8 +5760,14 @@
       "target2": 0.07518767857142857,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:20.817991+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.07885892857142858,
+      "pnl_pct": -1.3481,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:BCH-SWAP-USDT:SELL:1798570800000",
@@ -4902,8 +5808,14 @@
       "target2": 0.04512214285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:21.268858+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.04801714285714286,
+      "pnl_pct": -1.7528,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:CELR-SWAP-USDT:SELL:1798570800000",
@@ -4916,8 +5828,14 @@
       "target2": 0.0014080535714285716,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:21.420208+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0014751785714285713,
+      "pnl_pct": -1.3172,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:DOGE-SWAP-USDT:SELL:1798570800000",
@@ -4958,8 +5876,14 @@
       "target2": 0.00025409642857142855,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:21.887815+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0002657214285714285,
+      "pnl_pct": -1.2658,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:IBIT-SWAP-USDT:SELL:1798570800000",
@@ -4986,8 +5910,14 @@
       "target2": 0.0023383571428571433,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:22.211557+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0024778571428571428,
+      "pnl_pct": -1.6348,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:LAYER-SWAP-USDT:SELL:1798570800000",
@@ -5000,8 +5930,14 @@
       "target2": 0.03157303571428571,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:22.352072+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.03313678571428571,
+      "pnl_pct": -1.3667,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:META-SWAP-USDT:SELL:1798570800000",
@@ -5028,8 +5964,14 @@
       "target2": 58.409285714285716,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:22.660981+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 62.83428571428571,
+      "pnl_pct": -2.0534,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:ORDER-SWAP-USDT:SELL:1798570800000",
@@ -5056,8 +5998,14 @@
       "target2": 0.10954821428571429,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:22.973261+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.11956071428571428,
+      "pnl_pct": -2.4513,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:QNT-SWAP-USDT:SELL:1798570800000",
@@ -5098,8 +6046,14 @@
       "target2": 0.00312925,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:23.419241+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0032605000000000004,
+      "pnl_pct": -1.1635,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:THETA-SWAP-USDT:SELL:1798570800000",
@@ -5182,8 +6136,14 @@
       "target2": 0.019661607142857144,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:24.351505+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.021045357142857143,
+      "pnl_pct": -1.9146,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:AAVEUSDT:SELL:1798570800000",
@@ -5210,8 +6170,14 @@
       "target2": 0.009882857142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:24.655156+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.010452857142857144,
+      "pnl_pct": -1.5827,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:ALICEUSDT:SELL:1798570800000",
@@ -5238,8 +6204,14 @@
       "target2": 0.7938485714285713,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:24.957844+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.8211785714285715,
+      "pnl_pct": -0.96,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:BERTUSDT:SELL:1798570800000",
@@ -5252,8 +6224,14 @@
       "target2": 0.006271732142857142,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:25.206605+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.006482107142857143,
+      "pnl_pct": -0.936,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:BTCUSDC:SELL:1798570800000",
@@ -5322,8 +6300,14 @@
       "target2": 0.0009750678571428572,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:25.987977+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0010229928571428573,
+      "pnl_pct": -1.3567,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:EULUSDT:SELL:1798570800000",
@@ -5336,8 +6320,14 @@
       "target2": 0.6340892857142857,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:26.150109+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.6689642857142858,
+      "pnl_pct": -1.512,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:IDUSDT:SELL:1798570800000",
@@ -5350,8 +6340,14 @@
       "target2": 0.015867857142857142,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:26.286544+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.017592857142857143,
+      "pnl_pct": -2.8822,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:LAYERUSDT:SELL:1798570800000",
@@ -5364,8 +6360,14 @@
       "target2": 0.03138035714285715,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:26.451853+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.033367857142857144,
+      "pnl_pct": -1.7313,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:MEUSDT:SELL:1798570800000",
@@ -5406,8 +6408,14 @@
       "target2": 0.09299821428571428,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:26.900525+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.09776071428571428,
+      "pnl_pct": -1.4115,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:PIEVERSEUSDT:BUY:1798570800000",
@@ -5434,8 +6442,14 @@
       "target2": 0.1101755357142857,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:27.193551+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.11956178571428572,
+      "pnl_pct": -2.2945,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:SOLSTICEUSDT:SELL:1798570800000",
@@ -5448,8 +6462,14 @@
       "target2": 0.020197732142857146,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 90
+      "status": "LOSS",
+      "quality_score": 90,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:27.343461+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.021311107142857146,
+      "pnl_pct": -1.5153,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:TRADOORUSDT:BUY:1798570800000",
@@ -5588,8 +6608,14 @@
       "target2": 8.700821428571427,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 89
+      "status": "LOSS",
+      "quality_score": 89,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:28.833464+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 8.82007142857143,
+      "pnl_pct": -0.3878,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:POET-SWAP-USDT:SELL:1798570800000",
@@ -5630,8 +6656,14 @@
       "target2": 0.006154232142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 89
+      "status": "WIN_TP1",
+      "quality_score": 89,
+      "realized_r": 1.5,
+      "closed_at": "2026-12-30T01:47:29.259920+00:00",
+      "outcome_note": "هدف اول (TP1) لمس شد",
+      "exit_price": 0.006043339285714286,
+      "pnl_pct": 2.8303,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:TSLA-SWAP-USDT:SELL:1798570800000",
@@ -5700,8 +6732,14 @@
       "target2": 87.05678571428572,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 88
+      "status": "LOSS",
+      "quality_score": 88,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:30.104695+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 88.48928571428571,
+      "pnl_pct": -0.4647,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:QNTX-SWAP-USDT:SELL:1798570800000",
@@ -5728,8 +6766,14 @@
       "target2": 0.015419821428571429,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 88
+      "status": "LOSS",
+      "quality_score": 88,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:30.403177+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.016526071428571428,
+      "pnl_pct": -1.9499,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:CYBERUSDT:SELL:1798570800000",
@@ -5742,8 +6786,14 @@
       "target2": 0.13869642857142855,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 88
+      "status": "LOSS",
+      "quality_score": 88,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:30.554708+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.15032142857142858,
+      "pnl_pct": -2.2595,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:DNUSDT:SELL:1798570800000",
@@ -5770,8 +6820,14 @@
       "target2": 58.747857142857136,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 88
+      "status": "LOSS",
+      "quality_score": 88,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:30.832026+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 62.57285714285714,
+      "pnl_pct": -1.7776,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:BITO-SWAP-USDT:SELL:1798570800000",
@@ -5798,8 +6854,14 @@
       "target2": 3.3168214285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 87
+      "status": "LOSS",
+      "quality_score": 87,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:31.162891+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 3.5410714285714286,
+      "pnl_pct": -1.8427,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:GBPUSD-SWAP-USDT:SELL:1798570800000",
@@ -5840,8 +6902,14 @@
       "target2": 0.042213214285714284,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 86
+      "status": "WIN_TP1",
+      "quality_score": 86,
+      "realized_r": 1.5,
+      "closed_at": "2026-12-30T01:47:31.629675+00:00",
+      "outcome_note": "هدف اول (TP1) لمس شد",
+      "exit_price": 0.042643928571428576,
+      "pnl_pct": 1.4924,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:CVX-SWAP-USDT:SELL:1798570800000",
@@ -5854,8 +6922,14 @@
       "target2": 0.8147321428571428,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 85
+      "status": "LOSS",
+      "quality_score": 85,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:31.768455+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.8781071428571429,
+      "pnl_pct": -2.1055,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:TOWNSUSDT:SELL:1798570800000",
@@ -5952,8 +7026,14 @@
       "target2": 0.018731428571428572,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 83
+      "status": "LOSS",
+      "quality_score": 83,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:32.826898+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.02101142857142857,
+      "pnl_pct": -3.1996,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:MSTU-SWAP-USDT:SELL:1798570800000",
@@ -5966,8 +7046,14 @@
       "target2": 4.37125,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 83
+      "status": "LOSS",
+      "quality_score": 83,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:33.004855+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 5.0905,
+      "pnl_pct": -4.2068,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:SNOW-SWAP-USDT:BUY:1798570800000",
@@ -5994,8 +7080,14 @@
       "target2": 0.019920714285714285,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 83
+      "status": "LOSS",
+      "quality_score": 83,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:33.292286+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.021375714285714286,
+      "pnl_pct": -1.9834,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:SOON-SWAP-USDT:SELL:1798570800000",
@@ -6022,8 +7114,14 @@
       "target2": 43.79160714285714,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 83
+      "status": "LOSS",
+      "quality_score": 83,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:33.576480+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 44.54535714285714,
+      "pnl_pct": -0.4858,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:TRX-SWAP-USDT:BUY:1798570800000",
@@ -6036,8 +7134,14 @@
       "target2": 0.2894107142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 83
+      "status": "LOSS",
+      "quality_score": 83,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:33.736895+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.2856157142857143,
+      "pnl_pct": -0.3782,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:ZORA-SWAP-USDT:SELL:1798570800000",
@@ -6050,8 +7154,14 @@
       "target2": 0.0034117142857142853,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 83
+      "status": "LOSS",
+      "quality_score": 83,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:33.883485+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.003648714285714286,
+      "pnl_pct": -1.8909,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:BOOPUSDT:SELL:1798570800000",
@@ -6120,8 +7230,14 @@
       "target2": 0.018786607142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 83
+      "status": "LOSS",
+      "quality_score": 83,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:34.628390+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.020905357142857142,
+      "pnl_pct": -2.9821,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:PTBUSDT:SELL:1798570800000",
@@ -6176,8 +7292,14 @@
       "target2": 0.05389410714285714,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 83
+      "status": "LOSS",
+      "quality_score": 83,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:35.247470+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.05722035714285714,
+      "pnl_pct": -1.6889,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:VINEUSDT:SELL:1798570800000",
@@ -6218,8 +7340,14 @@
       "target2": 0.0034296250000000004,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 83
+      "status": "LOSS",
+      "quality_score": 83,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:35.693984+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.00365275,
+      "pnl_pct": -1.7763,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:1000XEC-SWAP-USDT:SELL:1798570800000",
@@ -6232,8 +7360,14 @@
       "target2": 0.004358767857142858,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:35.857403+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.004536892857142857,
+      "pnl_pct": -1.1345,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:1MBABYDOGE-SWAP-USDT:SELL:1798570800000",
@@ -6260,8 +7394,14 @@
       "target2": 0.13167142857142858,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:36.153584+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.12597142857142857,
+      "pnl_pct": -1.2763,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:ASTS-SWAP-USDT:SELL:1798570800000",
@@ -6316,8 +7456,14 @@
       "target2": 0.10948678571428572,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "WIN_TP1",
+      "quality_score": 82,
+      "realized_r": 1.5,
+      "closed_at": "2026-12-30T01:47:36.757068+00:00",
+      "outcome_note": "هدف اول (TP1) لمس شد",
+      "exit_price": 0.10497607142857143,
+      "pnl_pct": 6.8894,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:BAT-SWAP-USDT:SELL:1798570800000",
@@ -6344,8 +7490,14 @@
       "target2": 0.005121071428571428,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:37.045501+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.005476571428571428,
+      "pnl_pct": -1.8897,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:DEXE-SWAP-USDT:SELL:1798570800000",
@@ -6372,8 +7524,14 @@
       "target2": 0.009940178571428572,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:37.438533+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.010513928571428572,
+      "pnl_pct": -1.5839,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:INFQ-SWAP-USDT:SELL:1798570800000",
@@ -6386,8 +7544,14 @@
       "target2": 8.447714285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:37.582655+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 9.104714285714286,
+      "pnl_pct": -2.1051,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:IO-SWAP-USDT:SELL:1798570800000",
@@ -6400,8 +7564,14 @@
       "target2": 0.06385589285714285,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:37.761552+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.06808964285714285,
+      "pnl_pct": -1.8087,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:IOST-SWAP-USDT:SELL:1798570800000",
@@ -6428,8 +7598,14 @@
       "target2": 369.4898214285714,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:38.092791+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 373.1160714285714,
+      "pnl_pct": -0.2785,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:M-SWAP-USDT:SELL:1798570800000",
@@ -6456,8 +7632,14 @@
       "target2": 37.0375,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "WIN_TP1",
+      "quality_score": 82,
+      "realized_r": 1.5,
+      "closed_at": "2026-12-30T01:47:38.387153+00:00",
+      "outcome_note": "هدف اول (TP1) لمس شد",
+      "exit_price": 37.5625,
+      "pnl_pct": 2.0535,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:PORTAL-SWAP-USDT:SELL:1798570800000",
@@ -6470,8 +7652,14 @@
       "target2": 0.013948214285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:38.539361+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.014930714285714285,
+      "pnl_pct": -1.9161,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:RUM-SWAP-USDT:SELL:1798570800000",
@@ -6554,8 +7742,14 @@
       "target2": 0.053336607142857144,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:39.425646+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.05734535714285714,
+      "pnl_pct": -2.038,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:XBI-SWAP-USDT:SELL:1798570800000",
@@ -6582,8 +7776,14 @@
       "target2": 0.005647982142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:39.729514+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0060526071428571426,
+      "pnl_pct": -1.9472,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:ACTUSDT:SELL:1798570800000",
@@ -6652,8 +7852,14 @@
       "target2": 0.11035892857142855,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "WIN_TP1",
+      "quality_score": 82,
+      "realized_r": 1.5,
+      "closed_at": "2026-12-30T01:47:40.521291+00:00",
+      "outcome_note": "هدف اول (TP1) لمس شد",
+      "exit_price": 0.10565535714285713,
+      "pnl_pct": 7.1555,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:BIGTIMEUSDT:SELL:1798570800000",
@@ -6694,8 +7900,14 @@
       "target2": 0.005104107142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:40.973397+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.005490357142857143,
+      "pnl_pct": -2.0512,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:FIDAUSDT:SELL:1798570800000",
@@ -6708,8 +7920,14 @@
       "target2": 0.009948928571428572,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:41.124456+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.010496428571428571,
+      "pnl_pct": -1.5128,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:IOUSDT:SELL:1798570800000",
@@ -6736,8 +7954,14 @@
       "target2": 0.0015383214285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:41.443266+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0016470714285714285,
+      "pnl_pct": -1.9227,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:MOVEUSDT:SELL:1798570800000",
@@ -6778,8 +8002,14 @@
       "target2": 0.008988839285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:41.889028+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.010089464285714287,
+      "pnl_pct": -3.217,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:STBLUSDT:SELL:1798570800000",
@@ -6834,8 +8064,14 @@
       "target2": 0.005637678571428571,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 81
+      "status": "LOSS",
+      "quality_score": 81,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:42.537633+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.005948928571428571,
+      "pnl_pct": -1.5176,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:LYTE-SWAP-USDT:SELL:1798570800000",
@@ -6876,8 +8112,14 @@
       "target2": 0.06831142857142856,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 81
+      "status": "LOSS",
+      "quality_score": 81,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:42.989615+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.07164142857142858,
+      "pnl_pct": -1.3459,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:ESP-SWAP-USDT:SELL:1798570800000",
@@ -6890,8 +8132,14 @@
       "target2": 0.06804089285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 80
+      "status": "LOSS",
+      "quality_score": 80,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:43.133102+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.07153964285714286,
+      "pnl_pct": -1.4171,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:KERNEL-SWAP-USDT:SELL:1798570800000",
@@ -6904,8 +8152,14 @@
       "target2": 0.040610178571428575,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 80
+      "status": "LOSS",
+      "quality_score": 80,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:43.278401+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.04349392857142857,
+      "pnl_pct": -1.9309,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:LTC-SWAP-USDT:SELL:1798570800000",
@@ -6946,8 +8200,14 @@
       "target2": 0.005802249999999999,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 79
+      "status": "LOSS",
+      "quality_score": 79,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:43.755327+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.0061435000000000005,
+      "pnl_pct": -1.6126,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:BB-SWAP-USDT:SELL:1798570800000",
@@ -7002,8 +8262,14 @@
       "target2": 90.24464285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 78
+      "status": "LOSS",
+      "quality_score": 78,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:44.360489+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 89.41214285714287,
+      "pnl_pct": -0.2653,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:FOXCONN-SWAP-USDT:BUY:1798570800000",
@@ -7072,8 +8338,14 @@
       "target2": 0.024589999999999997,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 78
+      "status": "LOSS",
+      "quality_score": 78,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:45.153010+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.027110000000000002,
+      "pnl_pct": -2.7283,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:USAR-SWAP-USDT:BUY:1798570800000",
@@ -7114,8 +8386,14 @@
       "target2": 0.005603571428571427,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 78
+      "status": "LOSS",
+      "quality_score": 78,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:45.607477+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.005948571428571429,
+      "pnl_pct": -1.685,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:KERNELUSDT:SELL:1798570800000",
@@ -7128,8 +8406,14 @@
       "target2": 0.04021607142857143,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 78
+      "status": "LOSS",
+      "quality_score": 78,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T01:47:45.750803+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.04355357142857143,
+      "pnl_pct": -2.2384,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:ZROUSDT:SELL:1798570800000",
