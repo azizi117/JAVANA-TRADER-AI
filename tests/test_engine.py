@@ -72,6 +72,6 @@ class EngineTests(unittest.TestCase):
     def test_levels_include_three_targets_and_minimum_two_to_one_rr(self):
         levels=build_levels("BUY",100,2)
         self.assertGreater(levels["tp3"],levels["tp2"])
-        self.assertGreaterEqual(levels["rr"],2)
+        self.assertEqual(levels["rr"],2.0)
 
 if __name__=='__main__': unittest.main()
