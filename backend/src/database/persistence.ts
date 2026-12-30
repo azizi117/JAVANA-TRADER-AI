@@ -5,7 +5,9 @@ import type { AnalysisResult, Candle } from "../../../engine/types.js";
 function assetClass(symbol: string): string {
   const value = symbol.toUpperCase();
   if (value.includes("XAU") || value.includes("XAG")) return "commodity";
-  if (value.includes("/") && /(USD|EUR|GBP|JPY|CHF|AUD|CAD|NZD)$/.test(value)) return "forex";
+  const pair = value.split("/");
+  const fiat = new Set(["USD", "EUR", "GBP", "JPY", "CHF", "AUD", "CAD", "NZD", "SEK", "NOK", "SGD", "HKD"]);
+  if (pair.length === 2 && fiat.has(pair[0]) && fiat.has(pair[1])) return "forex";
   if (value.includes("/") || value.endsWith("USDT") || value.endsWith("USD")) return "crypto";
   return "other";
 }
@@ -44,7 +46,7 @@ export async function persistAnalysis(result: AnalysisResult, candles: Candle[])
     if (result.status === "APPROVED" && result.entry !== undefined && result.stopLoss !== undefined &&
         result.takeProfits?.length === 3 && result.riskReward !== undefined) {
       const dedupeKey = createHash("sha256")
-        .update([result.symbol, result.timeframe, result.side, result.entry, result.stopLoss, result.evaluatedAt].join("|"))
+        .update([result.symbol, result.timeframe, result.side, result.entry, result.stopLoss].join("|"))
         .digest("hex");
       const inserted = await client.query(
         "INSERT INTO signals(market_id,side,timeframe,entry,stop_loss,tp1,tp2,tp3,rr,score,status,reason,dedupe_key) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'PAPER_APPROVED',$11,$12) ON CONFLICT(dedupe_key) DO NOTHING RETURNING id",
