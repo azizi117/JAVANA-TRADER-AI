@@ -181,7 +181,7 @@
       "outcome_note": "حد ضرر (SL) فعال شد",
       "exit_price": 0.20167857142857143,
       "pnl_pct": -1.346,
-      "outcome_alert_sent": false
+      "outcome_alert_sent": true
     },
     {
       "signal_id": "TOOBIT_FUTURES:APT-SWAP-USDT:SELL:1798570800000",
@@ -9644,8 +9644,14 @@
       "target2": 0.1918642857142857,
       "opened_at_ms": 1798588800000,
       "opened_at": "2026-12-30T00:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T06:29:08.321787+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.2010142857142857,
+      "pnl_pct": -1.3177,
+      "outcome_alert_sent": false
     }
   ]
 }
