@@ -74,7 +74,7 @@ body{background:radial-gradient(ellipse at 82% -12%,#174b91 0,transparent 38%),l
    <article class="card"><div class="stat-top"><span data-fa="موتور هوش مصنوعی" data-en="AI engine">موتور هوش مصنوعی</span><span class="stat-icon">✧</span></div><div class="stat-value gold" data-fa="آماده اتصال" data-en="Awaiting setup">آماده اتصال</div><div class="stat-note" data-fa="تحلیل زنده هنوز فعال نیست" data-en="Live analysis is not active">تحلیل زنده هنوز فعال نیست</div></article>
   </div>
   <div class="grid main-grid">
-   <article class="card"><div class="card-title"><h3 data-fa="نمودار بازار" data-en="Market chart">نمودار بازار</h3><div class="tf"><button class="active">M1</button><button>M5</button><button>M15</button><button>M30</button><button>H1</button><button>H4</button><button>D1</button></div></div><div class="chart-empty"><div><strong data-fa="نمودار پس از اتصال منبع قیمت نمایش داده می‌شود" data-en="Chart will appear after price-feed connection">نمودار پس از اتصال منبع قیمت نمایش داده می‌شود</strong><p data-fa="برای جلوگیری از نمایش اطلاعات ساختگی، تا زمان اتصال منبع معتبر هیچ کندل یا قیمتی شبیه‌سازی نشده است." data-en="No simulated candles or prices are shown before a verified feed is connected.">برای جلوگیری از نمایش اطلاعات ساختگی، تا زمان اتصال منبع معتبر هیچ کندل یا قیمتی شبیه‌سازی نشده است.</p></div></div></article>
+   <article class="card"><div class="card-title"><h3 data-fa="نمودار بازار" data-en="Market chart">نمودار بازار</h3><div class="tf"><button class="active">M1</button><button>M5</button><button>M15</button><button>M30</button><button>H1</button><button>H4</button><button>D1</button></div></div><div class="chart-empty" style="display:block;overflow:auto"><div><strong>Toobit · USDT-M Futures</strong><p id="feedSummary">در انتظار اجرای اولین اسکن زمان‌بندی‌شده</p><div id="marketList" class="rows"></div></div></div></article>
    <article class="card"><div class="card-title"><h3 data-fa="آخرین سیگنال" data-en="Latest signal">آخرین سیگنال</h3><span class="tag">LIVE</span></div><div class="signal-empty"><div><div class="signal-mark">⌁</div><strong data-fa="هنوز سیگنالی صادر نشده" data-en="No signal generated">هنوز سیگنالی صادر نشده</strong><p data-fa="سیگنال فقط پس از دریافت داده واقعی و عبور از فیلترهای تحلیلی نمایش داده می‌شود." data-en="Signals appear only after verified market data passes the analysis filters.">سیگنال فقط پس از دریافت داده واقعی و عبور از فیلترهای تحلیلی نمایش داده می‌شود.</p></div></div></article>
   </div>
   <div class="notice" data-fa="حالت فعلی: پیش‌نمایش رابط کاربری. قیمت زنده، تحلیل AI، سیگنال و آمار عملکرد تا زمان اتصال سرویس‌های واقعی غیرفعال هستند." data-en="Current mode: UI preview. Live prices, AI analysis, signals and performance metrics remain inactive until real services are connected.">حالت فعلی: پیش‌نمایش رابط کاربری. قیمت زنده، تحلیل AI، سیگنال و آمار عملکرد تا زمان اتصال سرویس‌های واقعی غیرفعال هستند.</div>
@@ -135,5 +135,104 @@ button.active, .nav button.active, .nav button:hover,
 }
 button span, button .ico { color:#fff !important; -webkit-text-fill-color:#fff !important; }
 </style>
+
+
+<style>
+.live-signal{border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0;background:#11130f}
+.live-signal .side-buy{color:#4bc48a}.live-signal .side-sell{color:#e56f6f}
+.live-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.live-grid span{display:block;color:var(--muted);font-size:9px;margin-bottom:4px}.live-grid b{font-size:11px}
+.feed-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:10px}
+@media(max-width:600px){.live-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>
+(function(){
+ const $=s=>document.querySelector(s);
+ const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:8});
+ const when=s=>s?new Date(s).toLocaleString('fa-IR'):'—';
+ let analysis=null, history=[];
+ const msg=(el,txt)=>{if(el)el.textContent=txt};
+ function renderMarkets(){
+   const box=$('#marketList'); if(!box)return; box.innerHTML='';
+   const markets=(analysis&&analysis.markets)||[];
+   if(!markets.length){msg($('#feedSummary'),'هنوز داده‌ای از موتور بازار دریافت نشده؛ اجرای موفق Workflow لازم است.');return;}
+   msg($('#feedSummary'),'آخرین به‌روزرسانی: '+when(analysis.updated_at)+' · نمادهای بررسی‌شده: '+analysis.symbols_scanned);
+   markets.slice(0,12).forEach(m=>{
+     const row=document.createElement('div');row.className='feed-row';
+     const a=document.createElement('b');a.textContent=m.symbol;
+     const b=document.createElement('span');b.textContent=fmt(m.price)+' · '+Number(m.change_24h).toFixed(2)+'%';
+     b.style.color=Number(m.change_24h)>=0?'#4bc48a':'#e56f6f';
+     row.append(a,b);box.append(row);
+   });
+ }
+ function signalCard(s){
+   const d=document.createElement('article');d.className='live-signal';
+   const head=document.createElement('div');head.innerHTML='<b></b> <span></span>';
+   head.querySelector('b').textContent=s.symbol;
+   const side=head.querySelector('span');side.textContent=s.side+' · PAPER';side.className=s.side==='BUY'?'side-buy':'side-sell';
+   d.append(head);
+   const grid=document.createElement('div');grid.className='live-grid';
+   [['ورود',s.entry],['حد ضرر',s.sl],['هدف ۱',s.tp1],['هدف ۲',s.tp2],['RSI',s.rsi14],['حجم',s.volume_ratio+'x']].forEach(([k,v])=>{
+     const cell=document.createElement('div'),label=document.createElement('span'),value=document.createElement('b');
+     label.textContent=k;value.textContent=fmt(v);cell.append(label,value);grid.append(cell);
+   });
+   const foot=document.createElement('p');foot.className='stat-note';foot.textContent='زمان: '+when(s.created_at)+' · جهت مستقیم؛ بدون معکوس‌سازی';
+   d.append(grid,foot);return d;
+ }
+ function renderSignals(){
+   const all=history.slice().reverse();
+   const latest=all[0];
+   const latestBox=$('.signal-empty');
+   if(latestBox){
+     latestBox.innerHTML='';
+     if(latest){latestBox.append(signalCard(latest));}
+     else {const p=document.createElement('p');p.textContent='هنوز فرصت منطبق با تمام فیلترها پیدا نشده است.';latestBox.append(p);}
+   }
+   ['signals','history'].forEach(id=>{
+     const section=$('#'+id);if(!section)return;section.innerHTML='';
+     const title=document.createElement('div');title.className='notice';
+     title.textContent='فقط سیگنال آزمایشی (Paper) · جهت مستقیم BUY/SELL · بدون سفارش واقعی';
+     section.append(title);
+     if(!all.length){const empty=document.createElement('div');empty.className='emptybox panel-card';empty.textContent='هنوز سیگنالی با تمام شروط استراتژی ثبت نشده است.';section.append(empty);}
+     all.slice(0,id==='signals'?20:100).forEach(s=>section.append(signalCard(s)));
+   });
+ }
+ function updatePanels(){
+   const stats=document.querySelectorAll('#dashboard .stats .stat-value');
+   if(stats[0])stats[0].textContent=analysis?.markets?.[0]?fmt(analysis.markets[0].price):'—';
+   if(stats[1])stats[1].textContent=analysis?.status==='OK'?'متصل':'نامشخص';
+   if(stats[2])stats[2].textContent=String(history.length);
+   if(stats[3])stats[3].textContent=analysis?.status==='OK'?'فعال · Paper':'در انتظار داده';
+   const note=$('.notice');if(note)note.textContent='منبع: Toobit عمومی · حالت: تحلیل آزمایشی با جهت مستقیم · آخرین اسکن: '+when(analysis?.updated_at)+' · Forex/XAUUSD هنوز به منبع قیمت متصل نیست.';
+   const perf=$('#performance .stats');
+   if(perf){const vals=perf.querySelectorAll('.stat-value');if(vals[0])vals[0].textContent=history.length; if(vals[1])vals[1].textContent='محاسبه نشده';}
+   const monitor=$('#monitor .rows');
+   if(monitor){const spans=monitor.querySelectorAll('.rowitem span');if(spans[1])spans[1].textContent=analysis?.status||'No data';if(spans[2])spans[2].textContent='Forward paper engine';if(spans[4])spans[4].textContent=when(analysis?.updated_at);}
+   const analysisIntro=$('#analysis .panel-intro');
+   if(analysisIntro)analysisIntro.textContent='موتور جهت مستقیم روی داده عمومی قراردادهای USDT-M در تایم‌فریم‌های 5m، 15m و 1h اجرا می‌شود. این خروجی آزمایشی است و مدل هوش مصنوعی یا تضمین سود نیست.';
+ }
+ async function refresh(){
+   try{
+     const [a,h]=await Promise.all([
+       fetch('./data/analysis.json?ts='+Date.now(),{cache:'no-store'}),
+       fetch('./data/signals.json?ts='+Date.now(),{cache:'no-store'})
+     ]);
+     if(!a.ok)throw new Error('Analysis snapshot not published');
+     analysis=await a.json();
+     history=h.ok?((await h.json()).signals||[]):[];
+     renderMarkets();renderSignals();updatePanels();
+   }catch(e){
+     msg($('#feedSummary'),'داده هنوز منتشر نشده است؛ Workflow باید حداقل یک‌بار با موفقیت اجرا شود.');
+   }
+ }
+ document.querySelectorAll('.market-switch button').forEach(btn=>btn.addEventListener('click',()=>{
+   if(btn.dataset.market==='forex'){
+     msg($('#feedSummary'),'منبع قیمت فارکس و XAUUSD هنوز متصل نیست؛ در این بخش هیچ قیمت یا سیگنال ساختگی نشان داده نمی‌شود.');
+     const list=$('#marketList');if(list)list.innerHTML='';
+   }else{renderMarkets();}
+ }));
+ refresh();setInterval(refresh,60000);
+})();
+</script>
 
 </body></html>

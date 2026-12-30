@@ -1,39 +1,39 @@
-# JAVANA TRADER AI — Reverse Paper Scanner
+# JAVANA SMART TRADING
 
-**Mode: REVERSE_PAPER.** The scanner uses read-only public market data and sends informational Telegram alerts. It contains no exchange order-placement code.
+**Current mode: FORWARD_PAPER.** This project reads public Toobit USDT-M futures market data and publishes informational paper-analysis candidates to the static dashboard. It never places exchange orders.
 
-## Signal logic
+## Direction and risk safeguards
 
-1. Read the Toobit USDT-M linear contract list and rank active contracts by 24-hour quote volume.
-2. Use Toobit futures mark-price candles for OHLC and matching spot candles only for the volume series.
-3. Exclude the currently forming candle.
-4. A raw BUY requires EMA20 > EMA50 on 5m, 15m and 1h, RSI14 from 52 to 68, and completed 5m volume at least 1.15x the previous 20-candle average. Raw SELL uses mirrored conditions, RSI14 from 32 to 48.
-5. Reverse the raw direction. Recalculate stop and targets using 1.5 × ATR(14) as risk, TP1 = 1.5R and TP2 = 2.5R. Original levels are never reused.
-6. Deduplicate by contract, completed 5m candle and reversed direction. Sent signals are appended to data/state.json.
+- A bullish EMA20/EMA50 alignment on completed 5m, 15m and 1h candles, RSI14 in the 52–68 band, and 5m volume at least 1.15x its previous 20-candle average can produce a BUY candidate.
+- The mirrored bearish alignment with RSI14 in the 32–48 band can produce a SELL candidate.
+- There is no reverse-side mapping. BUY remains BUY and SELL remains SELL.
+- Stop and targets are recalculated in the same direction using 1.5 × ATR(14) risk; TP1 = 1.5R and TP2 = 2.5R.
+- The currently forming candle is excluded. Candidates are deduplicated by symbol, closed 5m candle and direction.
+- Every candidate is labelled PAPER. No win-rate or profitability claim is made.
 
-The reverse mapping is an experiment, not evidence that the opposite side has an edge. A reverse strategy can lose money too. Fees, slippage, funding, execution quality and gaps are not simulated in this first build. Do not trade it with real money.
+This is a simple rules-based research baseline, not a validated trading system or an AI model. It can lose money if used to make real decisions. Do not use it as a real-money signal service.
 
-## Setup
+## Data coverage and refresh
 
-Add these repository Actions secrets (never commit or paste the bot token into source code):
-- JAVANA_NEW_BOT_TOKEN: token for the new bot from BotFather (preferred).
-- TELEGRAM_BOT_TOKEN: optional legacy fallback token.
-- TELEGRAM_CHAT_ID: destination channel ID. The bot must be an administrator allowed to post.
+- Crypto coverage: public Toobit USDT-M futures, ranked by 24h quote volume.
+- The scheduled GitHub Actions job runs approximately every five minutes; GitHub may delay scheduled runs.
+- The dashboard reads `data/analysis.json` and `data/signals.json` from GitHub Pages.
+- Forex and XAUUSD are intentionally marked unavailable until a separate licensed/reliable price feed is configured. No synthetic price is displayed.
+- Economic calendar/news, Telegram delivery, and true intraday chart rendering are not connected yet.
 
-Then open Actions → JAVANA Reverse Paper Scanner → Run workflow. Tests run before scanning. Missing token or chat ID secrets cause a clear failure. The scanner prefers JAVANA_NEW_BOT_TOKEN and falls back to TELEGRAM_BOT_TOKEN.
+## Run and test
 
-## Schedule and state
+GitHub Actions → **JAVANA Forward Paper Analysis** → Run workflow.
 
-GitHub Actions cron runs approximately every five minutes; it is not realtime and GitHub may delay scheduled jobs. The workflow commits the paper signal log to data/state.json. It does not guarantee uninterrupted 24/7 service.
-
-## Tests
-
+```bash
 python -m unittest discover -s tests -v
+python engine.py
+```
 
-## Transparency
+The legacy reverse scanner workflow is retired. `bot.py` exits immediately and cannot send reverse-direction alerts.
 
-- No private exchange API key is used.
-- No exchange order, leverage, position, or withdrawal endpoint is called.
-- Alerts show original direction and reversed paper direction.
-- The log records signal inputs and levels. Closed-trade win rate and profit factor are not yet calculated.
-- This is software testing, not financial advice or a performance claim.
+## Safety
+
+- Public/read-only market endpoints only.
+- No private exchange API keys, order-placement, leverage, position-management, or withdrawal endpoints.
+- Paper candidates are not proof of an edge. Fees, funding, slippage, liquidity, and execution are not fully modelled.

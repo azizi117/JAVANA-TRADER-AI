@@ -1,83 +1,9 @@
-name: JAVANA Reverse Paper Scanner
+name: JAVANA Legacy Reverse Scanner (Disabled)
 on:
-  push:
-    branches: [main]
-    paths:
-      - "bot.py"
-      - "tests/**"
-      - "data/control.json"
-      - ".github/workflows/javana-paper.yml"
-  pull_request:
   workflow_dispatch:
-    inputs:
-      scanner_enabled:
-        description: "Scanner switch"
-        required: true
-        type: choice
-        options:
-          - "true"
-          - "false"
-        default: "true"
-  schedule:
-    - cron: "*/5 * * * *"
-permissions:
-  contents: write
-concurrency:
-  group: javana-reverse-paper-scan
-  cancel-in-progress: false
 jobs:
-  scan:
+  retired:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Run unit tests
-        run: python -m unittest discover -s tests -v
-      - name: Apply manual scanner switch
-        if: github.event_name == 'workflow_dispatch'
-        env:
-          SCANNER_ENABLED: ${{ github.event.inputs.scanner_enabled }}
-        run: |
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          Path("data/control.json").write_text(json.dumps({
-              "enabled": os.environ["SCANNER_ENABLED"] == "true"
-          }, indent=2) + "\n")
-          PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/control.json
-          git commit -m "Set paper scanner enabled state" || true
-          git push
-      - name: Read scanner switch
-        id: switch
-        run: |
-          enabled=$(python -c "import json; print(str(json.load(open('data/control.json')).get('enabled', True)).lower())")
-          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
-          echo "Paper scanner enabled: $enabled"
-      - name: Scan and send paper alerts
-        if: github.event_name != 'pull_request' && steps.switch.outputs.enabled == 'true'
-        env:
-          JAVANA_NEW_BOT_TOKEN: ${{ secrets.JAVANA_NEW_BOT_TOKEN }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          MAX_SYMBOLS: "15"
-        run: python bot.py
-      - name: Persist paper log
-        if: github.event_name != 'pull_request' && steps.switch.outputs.enabled == 'true'
-        run: |
-          if ! git diff --quiet -- data/state.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/state.json
-            git commit -m "Update reverse paper signal log"
-            git push
-          fi
+      - name: Safety notice
+        run: echo "The legacy reverse-direction scanner is retired and cannot send signals."
