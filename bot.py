@@ -143,7 +143,7 @@ def main():
                 mark_raw=get_json("/quote/v1/markPrice/klines",{"symbol":symbol,"interval":tf,
                     "from":now_ms-duration*100,"to":now_ms,"limit":100})
                 mark=parse_mark_klines(mark_raw)
-                spot=parse_spot_klines(get_json("/quote/v1/klines",{"symbol":index_symbol,"interval":tf,"limit":100}))
+                spot=parse_spot_klines(get_json("/quote/v1/klines",{"symbol":index_symbol,"interval":tf,"startTime":now_ms-duration*100,"endTime":now_ms,"limit":100}))
                 volumes={c["time"]:c["volume"] for c in spot}
                 for candle in mark: candle["volume"]=volumes.get(candle["time"],0.0)
                 candles_by_tf[tf]=mark
