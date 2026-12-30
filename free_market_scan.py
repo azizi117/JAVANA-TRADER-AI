@@ -393,6 +393,41 @@ def strategy_consensus(frames: dict, market: str) -> dict:
     return results
 
 
+
+def advanced_strategy_gate(frames: dict, market: str, side: str) -> dict:
+    """Conservative trend-following gate: avoid countertrend, weak, stretched and high-volatility entries."""
+    h5, h15, h1, h4 = (frames[tf] for tf in ("5m", "15m", "1h", "4h"))
+    regime = classify_market_regime(frames, market)["label"]
+    is_buy = side == "BUY"
+    expected_regime = "TRENDING_UP" if is_buy else "TRENDING_DOWN"
+    di_ok = h1["plus_di"] > h1["minus_di"] if is_buy else h1["minus_di"] > h1["plus_di"]
+    h4_ok = h4["ema20"] > h4["ema50"] if is_buy else h4["ema20"] < h4["ema50"]
+    h15_ok = h15["ema20"] > h15["ema50"] if is_buy else h15["ema20"] < h15["ema50"]
+    h5_ok = h5["ema20"] >= h5["ema50"] if is_buy else h5["ema20"] <= h5["ema50"]
+    h1 = frames["1h"]
+    extension_atr = abs(h1["price"] - h1["ema20"]) / max(h1["atr"], 1e-12)
+    checks = {
+        "trend_regime": regime == expected_regime,
+        "trend_strength": h1["adx_proxy"] >= 20,
+        "directional_movement": di_ok,
+        "higher_timeframe": h4_ok,
+        "entry_timeframe": h15_ok,
+        "timing_timeframe": h5_ok,
+        "not_overextended": extension_atr <= 1.8,
+        "volume_confirmation": h1["volume_ratio"] >= 0.6,
+        "volatility_control": regime != "HIGH_VOLATILITY",
+    }
+    failed = [name for name, ok in checks.items() if not ok]
+    return {
+        "passed": not failed,
+        "checks": checks,
+        "failed_checks": failed,
+        "market_regime": regime,
+        "ema20_extension_atr": round(extension_atr, 3),
+        "method": "conservative trend-following confluence; not a win-probability estimate",
+    }
+
+
 def analyze(symbol: str, market: str = "CRYPTO") -> dict:
     if market == "FOREX":
         fetcher = fetch_forex_klines
@@ -439,11 +474,13 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
     sell_confirmed = (consensus["SELL"]["passed"] >= consensus["required"]
                       and sum(v > 0 for v in consensus["SELL"]["timeframe_passes"].values()) >= consensus["minimum_timeframes"]
                       and consensus["volatility_ok"] and consensus["volume_ok"])
-    if buy_ok and buy_confirmed and not sell_confirmed:
+    advanced_buy = advanced_strategy_gate(frames, market, "BUY")
+    advanced_sell = advanced_strategy_gate(frames, market, "SELL")
+    if buy_ok and buy_confirmed and advanced_buy["passed"] and not sell_confirmed:
         side = "BUY"
         tier = "STRONG" if buy_edge >= 4 and higher_edge >= 2 and middle_edge >= 2 and consensus["BUY"]["passed"] >= 16 else "MODERATE"
         reason = " | ".join(buy_reasons[:5]) + f"؛ تأیید {consensus['BUY']['passed']}/30 روش"
-    elif sell_ok and sell_confirmed and not buy_confirmed:
+    elif sell_ok and sell_confirmed and advanced_sell["passed"] and not buy_confirmed:
         side = "SELL"
         tier = "STRONG" if sell_edge >= 4 and higher_edge <= -2 and middle_edge <= -2 and consensus["SELL"]["passed"] >= 16 else "MODERATE"
         reason = " | ".join(sell_reasons[:5]) + f"؛ تأیید {consensus['SELL']['passed']}/30 روش"
@@ -492,6 +529,7 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
         "quality_components": {"direction_edge": direction_edge, "higher_timeframe_alignment": higher_edge if side == "BUY" else -higher_edge if side == "SELL" else 0, "middle_timeframe_alignment": middle_edge if side == "BUY" else -middle_edge if side == "SELL" else 0, "fast_timeframe_counter_pressure": fast_penalty},
         "buy_score": primary_buy, "sell_score": primary_sell,
         "strategy_consensus": consensus,
+        "advanced_strategy_gate": {"BUY": advanced_buy, "SELL": advanced_sell},
         "strategy_signals": {
             "bollinger_breakout": "BUY" if m["close"] > m["bb_upper"] and m["volume_ratio"] >= 1.1 else "SELL" if m["close"] < m["bb_lower"] and m["volume_ratio"] >= 1.1 else "NONE",
             "stochastic": "BUY" if m["stoch_cross_up"] and m["stoch_k"] < 35 else "SELL" if m["stoch_cross_down"] and m["stoch_k"] > 65 else "NONE",
