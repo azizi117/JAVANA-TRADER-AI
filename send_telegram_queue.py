@@ -199,13 +199,11 @@ def main() -> None:
     for item in items:
         # Safety backstop: queued alerts cannot bypass the global validation lock.
         signal = item.get("signal", {}) if isinstance(item, dict) else {}
-        if not LIVE_ALERTS_ENABLED:
-            item["expired_reason"] = "all_live_alerts_paused_pending_cost_aware_out_of_sample_validation"
-            item["expired_at"] = now.isoformat()
-            blocked_sell_items.append(item)
-            continue
-        if isinstance(signal, dict) and signal.get("signal") == "SELL":
-            item["expired_reason"] = "sell_side_temporarily_disabled_after_poor_historical_results"
+        experiment_end = datetime.fromisoformat("2027-01-02T00:00:00+00:00")
+        if (not LIVE_ALERTS_ENABLED or not isinstance(signal, dict)
+                or signal.get("experiment_mode") != "REVERSE_PAPER"
+                or now >= experiment_end):
+            item["expired_reason"] = "not_an_active_reverse_paper_experiment_signal"
             item["expired_at"] = now.isoformat()
             blocked_sell_items.append(item)
             continue
