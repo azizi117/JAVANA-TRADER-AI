@@ -344,6 +344,55 @@ def risk_template(entry: float, stop: float, target1: float, target2: float) -> 
     }
 
 
+def strategy_consensus(frames: dict, market: str) -> dict:
+    """Evaluate 30 explicit rule checks; these are confluence filters, not 30 independent models."""
+    checks = {"BUY": [], "SELL": []}
+    for tf in ("5m", "15m", "1h", "4h"):
+        m = frames[tf]
+        checks["BUY"].extend([
+            (f"{tf}: EMA20>EMA50", m["ema20"] > m["ema50"]),
+            (f"{tf}: price>EMA200", m["price"] > m["ema200"]),
+            (f"{tf}: MACD positive", m["macd_hist"] > 0),
+            (f"{tf}: RSI bullish zone", 50 < m["rsi"] < 70),
+            (f"{tf}: DI bullish trend", m["adx_proxy"] >= 18 and m["plus_di"] > m["minus_di"]),
+            (f"{tf}: bullish structure breakout", m["close"] > m["previous_high"]),
+            (f"{tf}: bullish candle/pullback", m["bullish_engulfing"] or m["bullish_ema_pullback"]),
+        ])
+        checks["SELL"].extend([
+            (f"{tf}: EMA20<EMA50", m["ema20"] < m["ema50"]),
+            (f"{tf}: price<EMA200", m["price"] < m["ema200"]),
+            (f"{tf}: MACD negative", m["macd_hist"] < 0),
+            (f"{tf}: RSI bearish zone", 30 < m["rsi"] < 50),
+            (f"{tf}: DI bearish trend", m["adx_proxy"] >= 18 and m["minus_di"] > m["plus_di"]),
+            (f"{tf}: bearish structure breakdown", m["close"] < m["previous_low"]),
+            (f"{tf}: bearish candle/pullback", m["bearish_engulfing"] or m["bearish_ema_pullback"]),
+        ])
+    # Two additional market-wide confirmations complete the 30-rule matrix.
+    h1 = frames["1h"]
+    checks["BUY"].extend([
+        ("1h: bullish Bollinger breakout with volume", h1["close"] > h1["bb_upper"] and h1["volume_ratio"] >= 1.1),
+        ("1h: bullish stochastic turn", h1["stoch_cross_up"] and h1["stoch_k"] < 35),
+    ])
+    checks["SELL"].extend([
+        ("1h: bearish Bollinger breakout with volume", h1["close"] < h1["bb_lower"] and h1["volume_ratio"] >= 1.1),
+        ("1h: bearish stochastic turn", h1["stoch_cross_down"] and h1["stoch_k"] > 65),
+    ])
+    # 30 checks per direction: 28 timeframe checks + 2 extra 1h setups.
+    results = {}
+    for side in ("BUY", "SELL"):
+        passed = [name for name, ok in checks[side] if ok]
+        tf_counts = {tf: sum(1 for name in passed if name.startswith(tf + ":"))
+                     for tf in ("5m", "15m", "1h", "4h")}
+        results[side] = {"passed": len(passed), "total": 30, "checks": passed,
+                         "timeframe_passes": tf_counts}
+    limit = 1.5 if market == "FOREX" else 8.0
+    results["required"] = 12
+    results["minimum_timeframes"] = 3
+    results["volatility_ok"] = h1["atr_pct"] <= limit
+    results["volume_ok"] = h1["volume_ratio"] >= 0.25
+    return results
+
+
 def analyze(symbol: str, market: str = "CRYPTO") -> dict:
     if market == "FOREX":
         fetcher = fetch_forex_klines
@@ -383,14 +432,21 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
         and frames["1h"]["atr_pct"] <= (3.5 if market == "FOREX" else 8.0)
         and frames["1h"]["volume_ratio"] >= 0.25
     )
-    if buy_ok:
+    consensus = strategy_consensus(frames, market)
+    buy_confirmed = (consensus["BUY"]["passed"] >= consensus["required"]
+                     and sum(v > 0 for v in consensus["BUY"]["timeframe_passes"].values()) >= consensus["minimum_timeframes"]
+                     and consensus["volatility_ok"] and consensus["volume_ok"])
+    sell_confirmed = (consensus["SELL"]["passed"] >= consensus["required"]
+                      and sum(v > 0 for v in consensus["SELL"]["timeframe_passes"].values()) >= consensus["minimum_timeframes"]
+                      and consensus["volatility_ok"] and consensus["volume_ok"])
+    if buy_ok and buy_confirmed and not sell_confirmed:
         side = "BUY"
-        tier = "STRONG" if buy_edge >= 4 and higher_edge >= 2 and middle_edge >= 2 else "MODERATE"
-        reason = " | ".join(buy_reasons[:5]) + "؛ تأیید هم‌جهت ۴ساعته و ۱۵دقیقه"
-    elif sell_ok:
+        tier = "STRONG" if buy_edge >= 4 and higher_edge >= 2 and middle_edge >= 2 and consensus["BUY"]["passed"] >= 16 else "MODERATE"
+        reason = " | ".join(buy_reasons[:5]) + f"؛ تأیید {consensus['BUY']['passed']}/30 روش"
+    elif sell_ok and sell_confirmed and not buy_confirmed:
         side = "SELL"
-        tier = "STRONG" if sell_edge >= 4 and higher_edge <= -2 and middle_edge <= -2 else "MODERATE"
-        reason = " | ".join(sell_reasons[:5]) + "؛ تأیید هم‌جهت ۴ساعته و ۱۵دقیقه"
+        tier = "STRONG" if sell_edge >= 4 and higher_edge <= -2 and middle_edge <= -2 and consensus["SELL"]["passed"] >= 16 else "MODERATE"
+        reason = " | ".join(sell_reasons[:5]) + f"؛ تأیید {consensus['SELL']['passed']}/30 روش"
 
     m = frames["1h"]
     entry = m["price"]
@@ -435,6 +491,7 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
         "quality_method": "rule-based confluence score; not win probability",
         "quality_components": {"direction_edge": direction_edge, "higher_timeframe_alignment": higher_edge if side == "BUY" else -higher_edge if side == "SELL" else 0, "middle_timeframe_alignment": middle_edge if side == "BUY" else -middle_edge if side == "SELL" else 0, "fast_timeframe_counter_pressure": fast_penalty},
         "buy_score": primary_buy, "sell_score": primary_sell,
+        "strategy_consensus": consensus,
         "strategy_signals": {
             "bollinger_breakout": "BUY" if m["close"] > m["bb_upper"] and m["volume_ratio"] >= 1.1 else "SELL" if m["close"] < m["bb_lower"] and m["volume_ratio"] >= 1.1 else "NONE",
             "stochastic": "BUY" if m["stoch_cross_up"] and m["stoch_k"] < 35 else "SELL" if m["stoch_cross_down"] and m["stoch_k"] > 65 else "NONE",
