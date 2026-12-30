@@ -63,7 +63,7 @@ app.get("/api/analysis/:symbol", async (q, r, n) => {
     // News is deliberately fail-closed until a real, validated news provider is integrated.
     const analysis = analyzeMarket(symbol, tf, candles, {
       newsClear: false,
-      maxAgeSeconds: Number(process.env.MARKET_MAX_AGE_SECONDS ?? 180)
+      ...(process.env.MARKET_MAX_AGE_SECONDS ? { maxAgeSeconds: Number(process.env.MARKET_MAX_AGE_SECONDS) } : {})
     });
     await persistAnalysis(analysis, candles);
     r.json(analysis);
