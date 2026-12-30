@@ -12,8 +12,8 @@ services:
         fromDatabase:
           name: javana-postgres
           property: connectionString
-      - key: TWELVE_DATA_API_KEY
-        sync: false
+      - key: TOOBIT_API_BASE_URL
+        value: https://api.toobit.com
       - key: CORS_ORIGIN
         sync: false
   - type: web
