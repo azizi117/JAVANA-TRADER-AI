@@ -1,5 +1,11 @@
 name: JAVANA Forward Paper Analysis
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'engine.py'
+      - 'tests/**'
+      - '.github/workflows/javana-market.yml'
   workflow_dispatch:
   pull_request:
   schedule:
