@@ -83,7 +83,7 @@ async function loadMarket(){
  try{
   // Read a server-fetched snapshot from this repository; browser no longer calls Toobit directly.
   const file=await json(api+"/contents/data/live-market.json?ref="+branch);
-  const raw=atob((file.content||"").replace(/\\n/g,""));
+  const raw=atob((file.content||"").replace(/\n/g,""));
   const payload=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0))));
   const data=payload.data;
   if(!Array.isArray(data)||!data.length)throw Error("داده بازار خالی است");
