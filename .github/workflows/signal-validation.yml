@@ -1,6 +1,12 @@
 name: JAVANA Signal Validation Report
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/validate_signal_history.py'
+      - 'data/signal_history.json'
+      - '.github/workflows/signal-validation.yml'
   workflow_dispatch:
   schedule:
     - cron: "23 5 * * *"
