@@ -127,7 +127,7 @@
       "outcome_note": "حد ضرر (SL) فعال شد",
       "exit_price": 0.049549285714285705,
       "pnl_pct": -1.39,
-      "outcome_alert_sent": false
+      "outcome_alert_sent": true
     },
     {
       "signal_id": "TOOBIT_FUTURES:2Z-SWAP-USDT:SELL:1798570800000",
@@ -796,8 +796,14 @@
       "target2": 0.06177714285714286,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T06:12:52.946570+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.06603714285714286,
+      "pnl_pct": -1.8777,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_FUTURES:ENS-SWAP-USDT:SELL:1798570800000",
@@ -3560,8 +3566,14 @@
       "target2": 0.06168571428571428,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T06:12:56.218103+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.06618571428571429,
+      "pnl_pct": -1.9811,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:ENSOUSDT:SELL:1798570800000",
@@ -8930,8 +8942,14 @@
       "target2": 0.007303214285714285,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 82
+      "status": "LOSS",
+      "quality_score": 82,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T06:13:10.102177+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.007760714285714286,
+      "pnl_pct": -1.7132,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:BARDUSDT:BUY:1798570800000",
@@ -9590,6 +9608,20 @@
       "stop_loss": 229.03142857142856,
       "target1": 232.72785714285715,
       "target2": 234.20642857142857,
+      "opened_at_ms": 1798588800000,
+      "opened_at": "2026-12-30T00:00:00+00:00",
+      "status": "OPEN",
+      "quality_score": 95
+    },
+    {
+      "signal_id": "TOOBIT_FUTURES:ACT-SWAP-USDT:SELL:1798585200000",
+      "market": "TOOBIT_FUTURES",
+      "symbol": "ACT-SWAP-USDT",
+      "side": "SELL",
+      "entry": 0.006858,
+      "stop_loss": 0.006953678571428572,
+      "target1": 0.006714482142857143,
+      "target2": 0.0066188035714285715,
       "opened_at_ms": 1798588800000,
       "opened_at": "2026-12-30T00:00:00+00:00",
       "status": "OPEN",
