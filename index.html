@@ -181,10 +181,10 @@ button span, button .ico { color:#fff !important; -webkit-text-fill-color:#fff !
    const d=document.createElement('article');d.className='live-signal';
    const head=document.createElement('div');head.innerHTML='<b></b> <span></span>';
    head.querySelector('b').textContent=s.symbol;
-   const side=head.querySelector('span');side.textContent=s.side+' · PAPER';side.className=s.side==='BUY'?'side-buy':'side-sell';
+   const side=head.querySelector('span');side.textContent=s.side+' · '+(s.status||'APPROVED')+' · PAPER';side.className=s.side==='BUY'?'side-buy':'side-sell';
    d.append(head);
    const grid=document.createElement('div');grid.className='live-grid';
-   [['ورود',s.entry],['حد ضرر',s.sl],['هدف ۱',s.tp1],['هدف ۲',s.tp2],['RSI',s.rsi14],['حجم',s.volume_ratio+'x']].forEach(([k,v])=>{
+   [['ورود',s.entry],['حد ضرر',s.sl],['هدف ۱',s.tp1],['هدف ۲',s.tp2],['هدف ۳',s.tp3],['R/R','1:'+s.risk_reward],['تأییدها',(s.confirmations||0)+'/'+(s.valid_strategies||30)],['امتیاز توافق',(s.ai_score||0)+'/100']].forEach(([k,v])=>{
      const cell=document.createElement('div'),label=document.createElement('span'),value=document.createElement('b');
      label.textContent=k;value.textContent=fmt(v);cell.append(label,value);grid.append(cell);
    });

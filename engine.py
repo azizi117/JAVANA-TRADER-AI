@@ -83,7 +83,7 @@ def build_levels(side, entry, atr_value):
     if side not in ('BUY','SELL') or entry <= 0 or atr_value <= 0:
         raise ValueError('invalid side, entry or ATR')
     risk=1.5*atr_value
-    if side=='BUY': return {'sl':entry-risk,'tp1':entry+2*risk,'tp2':entry+2.5*risk,'tp3':entry+3*risk,'risk':risk,'rr':3.0}
+    if side=='BUY': return {'sl':entry-risk,'tp1':entry+2*risk,'tp2':entry+2.5*risk,'tp3':entry+3*risk,'risk':risk,'rr':2.0}
     return {'sl':entry+risk,'tp1':entry-2*risk,'tp2':entry-2.5*risk,'tp3':entry-3*risk,'risk':risk,'rr':3.0}
 
 STRATEGIES = [
