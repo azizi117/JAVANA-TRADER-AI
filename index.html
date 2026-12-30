@@ -107,3 +107,28 @@ document.querySelectorAll('.tf button').forEach(b=>b.addEventListener('click',()
 document.querySelectorAll('.local-toggle').forEach(b=>b.addEventListener('click',()=>{b.textContent=b.textContent.trim()==='روشن'?'خاموش':b.textContent.trim()==='خاموش'?'روشن':b.textContent.trim()==='On'?'Off':'On'}));
 </script>
 </body></html>
+<style>
+
+/* User-requested green theme, white typography, larger type and gold emoji/icons */
+:root { color-scheme: dark; }
+html, body { background:#087a3d !important; color:#fff !important; }
+body { font-size:20px !important; }
+body, body * { color:#fff !important; }
+body { background-image:linear-gradient(135deg,#087a3d 0%,#075b32 100%) !important; }
+header, nav, main, section, article, .panel, .card, .widget, .dashboard-card,
+[class*="panel"], [class*="card"], [class*="widget"], [class*="section"] {
+  background-color:rgba(4,75,39,.88) !important;
+  border-color:rgba(255,215,0,.55) !important;
+}
+h1 { font-size:clamp(2rem,4vw,3rem) !important; }
+h2 { font-size:clamp(1.65rem,3vw,2.3rem) !important; }
+h3 { font-size:clamp(1.4rem,2.5vw,1.9rem) !important; }
+p, li, label, button, input, select, textarea, th, td, small, .muted {
+  font-size:1.12em !important;
+}
+button, input, select, textarea { color:#fff !important; }
+input, select, textarea { background:#075b32 !important; border-color:#d4af37 !important; }
+button { border-color:#d4af37 !important; }
+.emoji, [class*="icon"], [class*="emoji"], svg { color:#d4af37 !important; }
+
+</style>
