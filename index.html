@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08111f">
+<title>JAVANA TRADER AI | داشبورد</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#101d30;--line:#22334b;--muted:#91a4bd;--txt:#edf4ff;--cyan:#5eead4;--green:#4ade80;--red:#fb7185;--gold:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#17314a 0,transparent 34%),var(--bg);color:var(--txt);font-family:Tahoma,Arial,sans-serif}
+main{max-width:1120px;margin:auto;padding:24px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#0e7490,#14b8a6);display:grid;place-items:center;font-size:25px}
+h1{font-size:21px;margin:0 0 5px}.sub{color:var(--muted);font-size:12px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--gold);font-size:12px}
+.hero{margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#13283c,#101d30)}
+.hero h2{margin:0 0 8px;font-size:18px}.hero p{margin:0;color:var(--muted);font-size:13px;line-height:2}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}
+.label{color:var(--muted);font-size:12px}.value{font-size:21px;font-weight:bold;margin:10px 0 5px;overflow-wrap:anywhere}.hint{font-size:11px;color:var(--muted)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:12px 16px;border-radius:12px;font-weight:bold;font-size:13px}
+.primary{background:#0f766e;color:white}.secondary{border:1px solid #3a526f;color:var(--txt);background:#15263a}
+section{margin-top:20px}h3{font-size:15px;margin:0 0 12px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}th,td{text-align:right;padding:13px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:normal}tr:last-child td{border-bottom:0}
+.empty{text-align:center;color:var(--muted);padding:26px}.notice{margin-top:16px;border:1px solid #715b2c;background:#2c2415;color:#f5d58b;padding:13px;border-radius:13px;font-size:12px;line-height:1.9}
+.footer{color:var(--muted);font-size:11px;margin-top:22px;line-height:2}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.value{font-size:18px}}@media(max-width:430px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="brand"><div class="logo">⚡</div><div><h1>JAVANA TRADER AI</h1><div class="sub">داشبورد پایش سیگنال‌های معکوس آزمایشی</div></div></div><div class="pill">🧪 فقط PAPER TRADING</div></header>
+<div class="hero"><h2>مرکز کنترل و پایش</h2><p>وضعیت اسکنر و گزارش‌ها از GitHub Actions و فایل ثبت سیگنال خوانده می‌شوند. برای تغییر وضعیت: صفحه Actions را باز کن، Run workflow را بزن و scanner_enabled را روی true (روشن) یا false (خاموش) بگذار؛ سپس Run workflow را اجرا کن. هیچ توکن محرمانه‌ای داخل این سایت ذخیره نمی‌شود.</p>
+<div class="controls"><a class="btn primary" href="https://github.com/azizi117/JAVANA-TRADER-AI/actions/workflows/javana-paper.yml" target="_blank" rel="noopener">⚙️ کنترل روشن / خاموش</a><a class="btn secondary" href="https://github.com/azizi117/JAVANA-TRADER-AI/actions" target="_blank" rel="noopener">مشاهده اجرای کامل</a><button class="btn secondary" id="refresh" type="button">↻ بروزرسانی</button></div></div>
+<div class="grid">
+<div class="card"><div class="label">وضعیت کلید اسکنر</div><div class="value" id="switch">در حال دریافت…</div><div class="hint">از data/control.json</div></div>
+<div class="card"><div class="label">آخرین اجرای گردش‌کار</div><div class="value" id="runstatus">—</div><div class="hint" id="runtime">زمان اجرا نامشخص</div></div>
+<div class="card"><div class="label">آخرین اسکن ثبت‌شده</div><div class="value" id="lastscan">—</div><div class="hint">زمان UTC در فایل ثبت</div></div>
+<div class="card"><div class="label">کل سیگنال‌های ثبت‌شده</div><div class="value" id="count">—</div><div class="hint">سیگنال‌های آزمایشی</div></div>
+<div class="card"><div class="label">وضعیت اتصال تلگرام</div><div class="value" id="telegram">تأیید نشده</div><div class="hint">فقط اجرای موفق ارسال می‌تواند آن را تأیید کند</div></div>
+<div class="card"><div class="label">آخرین نتیجه اجرا</div><div class="value" id="conclusion">—</div><div class="hint">نتیجه آخرین اجرای اسکنر</div></div>
+</div>
+<section><h3>آخرین سیگنال‌های آزمایشی</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>جهت آزمایشی</th><th>ورود مرجع</th><th>حد ضرر</th><th>هدف ۱</th><th>وضعیت</th></tr></thead><tbody id="signals"><tr><td colspan="6" class="empty">در حال دریافت اطلاعات…</td></tr></tbody></table></div></section>
+<div class="notice">⚠️ این داشبورد ابزار آزمایشی است. جهت معکوس‌شده اعتبارسنجی نشده و هیچ تضمینی برای سود ندارد. از آن برای معامله با پول واقعی استفاده نکنید. وضعیت «فعال» فقط به معنی روشن بودن زمان‌بندی اسکن است، نه تضمین ارسال پیام یا اجرای بدون وقفه.</div>
+<div class="footer">منبع داده: مخزن عمومی JAVANA-TRADER-AI · بروزرسانی دستی با دکمه بالا · اطلاعات محرمانه در مرورگر قرار نمی‌گیرد.</div>
+</main>
+<script>
+const owner="azizi117",repo="JAVANA-TRADER-AI",branch="main",api="https://api.github.com/repos/"+owner+"/"+repo;
+const fmt=v=>v==null?"—":new Date(v).toLocaleString("fa-IR");
+async function json(url){const r=await fetch(url,{cache:"no-store",headers:{"Accept":"application/vnd.github+json"}});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
+async function load(){
+ document.getElementById("refresh").textContent="در حال بروزرسانی…";
+ try{
+  const [control,state,runs]=await Promise.all([json(api+"/contents/data/control.json?ref="+branch).then(x=>JSON.parse(atob(x.content.replace(/\n/g,"")))),json(api+"/contents/data/state.json?ref="+branch).then(x=>JSON.parse(atob(x.content.replace(/\n/g,"")))),json(api+"/actions/workflows/javana-paper.yml/runs?per_page=10")]);
+  document.getElementById("switch").textContent=control.enabled?"🟢 روشن":"🔴 خاموش";
+  document.getElementById("lastscan").textContent=fmt(state.last_scan);
+  const sigs=Array.isArray(state.signals)?state.signals.slice().reverse():[];
+  document.getElementById("count").textContent=sigs.length;
+  const run=(runs.workflow_runs||[]).find(x=>x.event!=="pull_request");
+  if(run){
+   document.getElementById("runstatus").textContent=run.status==="completed"?(run.conclusion==="success"?"موفق":run.conclusion==="failure"?"ناموفق":run.conclusion):"در حال اجرا";
+   document.getElementById("runtime").textContent="شروع: "+fmt(run.run_started_at||run.created_at);
+   document.getElementById("conclusion").textContent=run.conclusion||run.status;
+   document.getElementById("telegram").textContent=run.status==="completed"&&run.conclusion==="success"?"اجرای اسکن موفق؛ ارسال تلگرام قطعی نیست":"تأیید نشده";
+  }else{document.getElementById("runstatus").textContent="بدون اجرا";document.getElementById("telegram").textContent="تأیید نشده"}
+  const tbody=document.getElementById("signals");
+  tbody.innerHTML=sigs.length?sigs.slice(0,12).map(s=>"<tr><td>"+esc(s.symbol)+"</td><td>"+esc(s.side)+"</td><td>"+esc(s.entry)+"</td><td>"+esc(s.sl)+"</td><td>"+esc(s.tp1)+"</td><td>"+esc(s.status)+"</td></tr>").join(""):'<tr><td colspan="6" class="empty">هنوز سیگنالی ثبت نشده است.</td></tr>';
+ }catch(e){document.getElementById("switch").textContent="خطا در دریافت";document.getElementById("signals").innerHTML='<tr><td colspan="6" class="empty">دریافت اطلاعات ناموفق بود؛ چند لحظه بعد دوباره تلاش کنید.</td></tr>'}
+ document.getElementById("refresh").textContent="↻ بروزرسانی";
+}
+function esc(v){return String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.getElementById("refresh").addEventListener("click",load);load();setInterval(load,60000);
+</script></body></html>
