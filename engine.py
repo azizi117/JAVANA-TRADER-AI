@@ -324,6 +324,8 @@ def main():
     no_signal=0
     skipped=0
     audit=[]
+    previous_audit=read_json(STRATEGY_AUDIT,{"evaluations":[]})
+    audit_history=previous_audit.get("evaluations",[]) if isinstance(previous_audit,dict) else []
     for _,contract in ranked:
         symbol=contract["symbol"]
         try:
@@ -335,6 +337,7 @@ def main():
             evaluation=analyze(symbol,entry,cs["5m"],cs["15m"],cs["1h"])
             analyzed += 1
             audit.append(evaluation)
+            audit_history.append(evaluation)
             if evaluation.get("status") != "APPROVED":
                 no_signal += 1
                 continue
@@ -362,12 +365,12 @@ def main():
     payload={"schema":1,"mode":"FORWARD_PAPER","source":"Toobit public USDT-M futures market data",
         "updated_at":datetime.now(timezone.utc).isoformat(),"symbols_available":len(contracts),
         "symbols_scanned":len(ranked),"symbols_analyzed":analyzed,"symbols_no_signal":no_signal,
-        "symbols_failed":skipped,"signals_generated":len(new),"errors":errors,"signals":new,"markets":top_markets,"strategy_audit":audit[-200:],
+        "symbols_failed":skipped,"signals_generated":len(new),"errors":errors,"signals":new,"markets":top_markets,"strategy_audit":audit,
         "status":"OK" if not errors else ("PARTIAL" if analyzed else "ERROR")}
     OUT.parent.mkdir(parents=True,exist_ok=True)
     OUT.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     HISTORY.write_text(json.dumps({"schema":1,"mode":"FORWARD_PAPER","signals":history},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    STRATEGY_AUDIT.write_text(json.dumps({"schema":1,"updated_at":payload["updated_at"],"evaluations":audit[-200:]},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    STRATEGY_AUDIT.write_text(json.dumps({"schema":1,"updated_at":payload["updated_at"],"evaluations":audit_history[-10000:]},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({"available":len(contracts),"scanned":len(ranked),"analyzed":analyzed,
         "no_signal":no_signal,"failed":skipped,"new_signals":len(new),"status":payload["status"]}))
 
