@@ -26,7 +26,7 @@ Node.js 20+, npm 10+, PostgreSQL 15+, and a Twelve Data API key.
 ## Current implementation boundaries
 - Thirty separately registered rule evaluators are present. Several advanced methods (SMC, OB, volume profile, multi-timeframe and divergence) are heuristic proxies; they are not equivalent to institutional-grade implementations or trained AI.
 - The news provider is not connected. The critical news gate is fail-closed and therefore prevents signal approval.
-- The API reads Twelve Data and computes an audit response. Database tables are a foundation, but runtime persistence, user authentication, full CRUD and audit-history writes are not yet wired.
+- The API reads Twelve Data and, when DATABASE_URL is configured and the SQL schema is applied, persists candle history, market records, strategy definitions, strategy evaluations and system audit logs. User authentication, full CRUD and signal outcome tracking are not yet wired.
 - The UI currently implements the dashboard and navigation shell. The twelve destinations are not yet twelve fully built pages; chart rendering, analytics, backtesting, adaptive learning, sentiment analysis and full economic calendar remain future milestones.
 - Do not use for live-money decisions. No signal is guaranteed. Paper-test and independently validate before considering any use.
 
