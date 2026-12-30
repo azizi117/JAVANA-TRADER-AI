@@ -40,7 +40,7 @@ jobs:
           }
           with open("data/live-market.json", "w", encoding="utf-8") as f:
               json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-              f.write("\\n")
+              f.write("\n")
           print(f"Saved {len(valid)} Toobit futures tickers")
           PY
       - name: Publish market snapshot
