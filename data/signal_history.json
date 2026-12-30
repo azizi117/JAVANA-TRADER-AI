@@ -107,7 +107,7 @@
       "outcome_note": "حد ضرر (SL) فعال شد",
       "exit_price": 0.003076785714285714,
       "pnl_pct": -1.3768,
-      "outcome_alert_sent": false
+      "outcome_alert_sent": true
     },
     {
       "signal_id": "TOOBIT_FUTURES:1INCH-SWAP-USDT:SELL:1798570800000",
@@ -2992,8 +2992,14 @@
       "target2": 0.011516785714285716,
       "opened_at_ms": 1798574400000,
       "opened_at": "2026-12-29T20:00:00+00:00",
-      "status": "OPEN",
-      "quality_score": 95
+      "status": "LOSS",
+      "quality_score": 95,
+      "realized_r": -1.0,
+      "closed_at": "2026-12-30T05:58:29.301539+00:00",
+      "outcome_note": "حد ضرر (SL) فعال شد",
+      "exit_price": 0.012529285714285713,
+      "pnl_pct": -2.3634,
+      "outcome_alert_sent": false
     },
     {
       "signal_id": "TOOBIT_SPOT:APEUSDT:SELL:1798570800000",
@@ -9574,6 +9580,20 @@
       "opened_at": "2026-12-29T20:00:00+00:00",
       "status": "OPEN",
       "quality_score": 78
+    },
+    {
+      "signal_id": "TOOBIT_FUTURES:ACN-SWAP-USDT:BUY:1798585200000",
+      "market": "TOOBIT_FUTURES",
+      "symbol": "ACN-SWAP-USDT",
+      "side": "BUY",
+      "entry": 230.51,
+      "stop_loss": 229.03142857142856,
+      "target1": 232.72785714285715,
+      "target2": 234.20642857142857,
+      "opened_at_ms": 1798588800000,
+      "opened_at": "2026-12-30T00:00:00+00:00",
+      "status": "OPEN",
+      "quality_score": 95
     }
   ]
 }
