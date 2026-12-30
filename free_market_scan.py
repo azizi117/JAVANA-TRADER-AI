@@ -554,7 +554,7 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
             "sell_enabled": ENABLE_SELL_SIGNALS,
             "sell_block_reason": ("SELL alerts temporarily paused: historical paper outcomes require independent validation."
                                   if not ENABLE_SELL_SIGNALS else None),
-            "buy_enabled": True,
+            "buy_enabled": ENABLE_BUY_SIGNALS,
             "note": "No direction inversion is applied; BUY and SELL are evaluated independently."
         },
         "strategy_signals": {
