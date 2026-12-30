@@ -106,6 +106,35 @@ document.querySelectorAll('.market-switch button').forEach(b=>b.addEventListener
 document.querySelectorAll('.tf button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tf button').forEach(x=>x.classList.toggle('active',x===b))}));
 document.querySelectorAll('.local-toggle').forEach(b=>b.addEventListener('click',()=>{b.textContent=b.textContent.trim()==='روشن'?'خاموش':b.textContent.trim()==='خاموش'?'روشن':b.textContent.trim()==='On'?'Off':'On'}));
 </script>
+
+<style id="javana-button-contrast-fix">
+/* Keep every button readable in normal, hover, focus, pressed and selected states */
+button, button:visited {
+  color:#fff !important;
+  background-color:#26352d !important;
+  border:1px solid #b99735 !important;
+  opacity:1 !important;
+  -webkit-text-fill-color:#fff !important;
+}
+button:hover, button:focus, button:focus-visible, button:active,
+button.active, .nav button.active, .nav button:hover,
+.market-switch button.active, .tf button.active,
+.toggle button:hover, .toggle button:focus {
+  color:#fff !important;
+  background:#765d19 !important;
+  background-image:linear-gradient(135deg,#8a6b1b,#59450f) !important;
+  border-color:#e2c45b !important;
+  -webkit-text-fill-color:#fff !important;
+  outline:2px solid rgba(226,196,91,.35) !important;
+  outline-offset:1px;
+}
+.nav button:not(.active) { background:#1a2821 !important; color:#fff !important; }
+.market-switch button:not(.active), .tf button:not(.active) {
+  background:#1a2821 !important; color:#fff !important;
+}
+button span, button .ico { color:#fff !important; -webkit-text-fill-color:#fff !important; }
+</style>
+
 </body></html>
 <style>
 
