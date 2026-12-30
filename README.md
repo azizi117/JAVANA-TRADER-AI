@@ -16,10 +16,11 @@ The reverse mapping is an experiment, not evidence that the opposite side has an
 ## Setup
 
 Add these repository Actions secrets (never commit or paste the bot token into source code):
-- TELEGRAM_BOT_TOKEN: token from BotFather.
+- JAVANA_NEW_BOT_TOKEN: token for the new bot from BotFather (preferred).
+- TELEGRAM_BOT_TOKEN: optional legacy fallback token.
 - TELEGRAM_CHAT_ID: destination channel ID. The bot must be an administrator allowed to post.
 
-Then open Actions → JAVANA Reverse Paper Scanner → Run workflow. Tests run before scanning. Missing secrets cause a clear failure.
+Then open Actions → JAVANA Reverse Paper Scanner → Run workflow. Tests run before scanning. Missing token or chat ID secrets cause a clear failure. The scanner prefers JAVANA_NEW_BOT_TOKEN and falls back to TELEGRAM_BOT_TOKEN.
 
 ## Schedule and state
 
