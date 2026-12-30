@@ -43,7 +43,7 @@ jobs:
           from pathlib import Path
           Path("data/control.json").write_text(json.dumps({
               "enabled": os.environ["SCANNER_ENABLED"] == "true"
-          }, indent=2) + "\\n")
+          }, indent=2) + "\n")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
