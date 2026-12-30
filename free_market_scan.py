@@ -917,8 +917,14 @@ def main() -> None:
     queued_ids = {item.get("signal_id") for item in queue_data["items"]}
     # Alert once per completed 1H candle, not only when direction/tier changes.
     # The old direction-only state suppressed every later signal while a trend persisted.
+    # Fail closed: never enqueue live Telegram alerts unless the global switch
+    # and the matching direction switch are both explicitly enabled.
+    # Analysis and dashboard data continue to update while alerts are paused.
     candidates = sorted(
-        (x for x in results if x["signal"] in ("BUY", "SELL")
+        (x for x in results
+         if LIVE_ALERTS_ENABLED
+         and ((x["signal"] == "BUY" and ENABLE_BUY_SIGNALS)
+              or (x["signal"] == "SELL" and ENABLE_SELL_SIGNALS))
          and previous.get(x["market"] + ":" + x["symbol"], "NEUTRAL")
              != f"{x['signal']}:{x.get('tier', 'NONE')}:{x['candle_time']}"),
         key=lambda x: (x.get("quality_score", 0), x.get("tier") == "STRONG"),
