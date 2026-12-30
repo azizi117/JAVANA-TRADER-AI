@@ -757,27 +757,41 @@ def outcome_message(record: dict, status: str, detail: str) -> str:
     pnl_pct = ((float(exit_price) - entry) / entry * 100 * side_sign) if entry else 0.0
     realized_r = float(record.get("realized_r", 2.5 if status == "WIN_TP2"
                                   else 1.5 if status == "WIN_TP1" else -1.0))
-    closed_at = record.get("closed_at")
-    closed_text = ""
-    if closed_at:
-        try:
-            closed_dt = datetime.fromisoformat(closed_at.replace("Z", "+00:00")).astimezone(ZoneInfo("Asia/Tehran"))
-            closed_text = f"\n🕒 زمان ثبت نتیجه (ایران): {closed_dt:%Y/%m/%d - %H:%M:%S}"
-        except (ValueError, TypeError):
-            pass
-    return (
-        "📊 JAVANA TRADER AI | 🧪 گزارش آزمایش معکوس\n"
-        f"#{int(record.get('signal_number', 0)):04d} | {label} | {record['market']}\n"
-        f"نماد: {record['symbol']} | جهت: {record['side']}\n"
-        f"ورود مرجع: {entry:.8g}\n"
-        f"قیمت خروج محاسباتی: {float(exit_price):.8g}\n"
-        f"تغییر قیمت تخمینی: {pnl_pct:+.2f}% | نتیجه برنامه‌ریزی‌شده: {realized_r:+.1f}R\n"
-        f"نتیجه: {detail}\n"
-        f"حد ضرر: {float(record['stop_loss']):.8g} | هدف ۱: {float(record['target1']):.8g} | هدف ۲: {float(record['target2']):.8g}"
-        f"{closed_text}\n"
-        "⚠️ گزارش نظری بر پایه کندل‌های ۵دقیقه‌ای فید عمومی است؛ سود واقعی حساب، حجم معامله، کارمزد، اسپرد و لغزش قیمت محاسبه نشده‌اند."
-    )
 
+    # Show elapsed time from the recorded signal opening time to its close.
+    duration_text = "نامشخص"
+    closed_text = ""
+    try:
+        opened_ms = int(record["opened_at_ms"])
+        closed_dt_utc = datetime.fromisoformat(
+            str(record["closed_at"]).replace("Z", "+00:00")
+        )
+        elapsed_seconds = max(0, int(closed_dt_utc.timestamp() - opened_ms / 1000))
+        hours, remainder = divmod(elapsed_seconds, 3600)
+        minutes = remainder // 60
+        duration_text = f"{hours} ساعت و {minutes} دقیقه" if hours else f"{minutes} دقیقه"
+        closed_local = closed_dt_utc.astimezone(ZoneInfo("Asia/Tehran"))
+        closed_text = f"\n🕒 زمان ثبت نتیجه (ایران): {closed_local:%Y/%m/%d - %H:%M:%S}"
+    except (KeyError, ValueError, TypeError, OverflowError):
+        pass
+
+    return (
+        "📊 JAVANA TRADER AI | گزارش نتیجه سیگنال\n\n"
+        f"#{int(record.get('signal_number', 0)):04d} | {label}\n"
+        f"💹 نماد: {record['symbol']} | جهت: {record['side']}\n\n"
+        f"💰 ورود: {entry:.8g}\n"
+        f"🚪 خروج: {float(exit_price):.8g}\n"
+        f"🎯 نتیجه: {detail}\n"
+        f"📈 بازده نظری: {realized_r:+.1f}R\n"
+        f"📊 تغییر قیمت تخمینی: {pnl_pct:+.2f}%\n"
+        f"⏱ مدت معامله: {duration_text}\n"
+        "🧪 نوع: آزمایش معکوس کاغذی\n\n"
+        f"🛑 حد ضرر: {float(record['stop_loss']):.8g}\n"
+        f"🎯 هدف اول: {float(record['target1']):.8g}\n"
+        f"🚀 هدف دوم: {float(record['target2']):.8g}"
+        f"{closed_text}\n\n"
+        "⚠️ نتیجه نظری بر پایه کندل‌های ۵دقیقه‌ای فید عمومی است؛ سود خالص واقعی نیست و کارمزد، اسپرد و لغزش قیمت در آن لحاظ نشده‌اند."
+    )
 
 def update_signal_history(history: dict, new_signals: list[dict]) -> None:
     records = history.setdefault("records", [])
