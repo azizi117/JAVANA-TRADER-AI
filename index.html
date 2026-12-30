@@ -156,8 +156,8 @@ button span, button .ico { color:#fff !important; -webkit-text-fill-color:#fff !
    const box=$('#marketList'); if(!box)return; box.innerHTML='';
    const markets=(analysis&&analysis.markets)||[];
    if(!markets.length){msg($('#feedSummary'),'هنوز داده‌ای از موتور بازار دریافت نشده؛ اجرای موفق Workflow لازم است.');return;}
-   msg($('#feedSummary'),'آخرین به‌روزرسانی: '+when(analysis.updated_at)+' · نمادهای بررسی‌شده: '+analysis.symbols_scanned);
-   markets.slice(0,12).forEach(m=>{
+   msg($('#feedSummary'),'آخرین به‌روزرسانی: '+when(analysis.updated_at)+' · کل قراردادهای فعال: '+analysis.symbols_available+' · اسکن‌شده: '+analysis.symbols_scanned+' · تحلیل‌شده: '+(analysis.symbols_analyzed??'—')+' · خطا: '+(analysis.symbols_failed??'—'));
+   markets.forEach(m=>{
      const row=document.createElement('div');row.className='feed-row';
      const a=document.createElement('b');a.textContent=m.symbol;
      const b=document.createElement('span');b.textContent=fmt(m.price)+' · '+Number(m.change_24h).toFixed(2)+'%';

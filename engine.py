@@ -9,23 +9,23 @@ BASE = "https://api.toobit.com"
 OUT = Path("data/analysis.json")
 HISTORY = Path("data/signals.json")
 TIMEFRAMES = {"5m": 300_000, "15m": 900_000, "1h": 3_600_000}
-MAX_SYMBOLS = 15
-MIN_QUOTE_VOLUME = 1_000_000
-MAX_HISTORY = 250
+REQUEST_DELAY_SECONDS = 0.12
+MAX_HISTORY = 1000
 
 def get_json(path, params=None):
     query = urllib.parse.urlencode(params or {})
     url = BASE + path + (("?" + query) if query else "")
     req = urllib.request.Request(url, headers={"Accept":"application/json","User-Agent":"JAVANA-SMART-TRADING/1.0"})
     last = None
-    for attempt in range(3):
+    for attempt in range(5):
         try:
-            with urllib.request.urlopen(req, timeout=18) as response:
+            time.sleep(REQUEST_DELAY_SECONDS)
+            with urllib.request.urlopen(req, timeout=25) as response:
                 return json.loads(response.read().decode("utf-8"))
         except Exception as exc:
             last = exc
-            if attempt < 2:
-                time.sleep(1 + attempt)
+            if attempt < 4:
+                time.sleep(min(2 ** attempt, 12))
     raise RuntimeError(f"Toobit request failed: {url}: {last}")
 
 def ema(values, period):
@@ -112,6 +112,14 @@ def analyze(symbol, entry, c5, c15, c1h):
         "candle_time":c5[-1]["time"],"created_at":datetime.now(timezone.utc).isoformat(),
         "status":"PAPER_OPEN","mode":"FORWARD_PAPER"}
 
+def eligible_contracts(info):
+    rows = info.get("contracts", []) if isinstance(info, dict) else []
+    return [item for item in rows
+        if item.get("status") == "TRADING"
+        and item.get("quoteAsset") == "USDT"
+        and item.get("inverse") is False
+        and item.get("index")]
+
 def read_json(path, default):
     try: return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError: return default
@@ -119,22 +127,25 @@ def read_json(path, default):
 def main():
     now_ms=int(time.time()*1000)
     info=get_json("/api/v1/exchangeInfo")
-    contracts=[c for c in info.get("contracts",[]) if c.get("status")=="TRADING" and c.get("quoteAsset")=="USDT" and c.get("inverse") is False and c.get("index")]
+    contracts=eligible_contracts(info)
     tickers=get_json("/quote/v1/contract/ticker/24hr")
     ticker_map={x.get("s"):x for x in tickers if isinstance(x,dict)}
     ranked=[]
     for c in contracts:
         try: qv=float(ticker_map.get(c["symbol"],{}).get("qv",0) or 0)
         except (TypeError,ValueError): qv=0
-        if qv>=MIN_QUOTE_VOLUME: ranked.append((qv,c))
+        ranked.append((qv,c))
     ranked.sort(key=lambda x:x[0],reverse=True)
-    selected=ranked[:MAX_SYMBOLS]
+    # No volume threshold and no symbol cap: attempt every eligible active USDT contract.
     old=read_json(HISTORY,{"signals":[]})
     history=old.get("signals",[]) if isinstance(old,dict) else []
     seen={x.get("key") for x in history}
     new=[]
     errors=[]
-    for _,contract in selected:
+    analyzed=0
+    no_signal=0
+    skipped=0
+    for _,contract in ranked:
         symbol=contract["symbol"]
         try:
             index_symbol=contract["index"]
@@ -143,28 +154,34 @@ def main():
             mark=get_json("/quote/v1/markPrice",{"symbol":symbol})
             entry=float(mark.get("price")) if isinstance(mark,dict) and mark.get("price") is not None else float(ticker.get("c"))
             candidate=analyze(symbol,entry,cs["5m"],cs["15m"],cs["1h"])
-            if not candidate: continue
+            analyzed += 1
+            if not candidate:
+                no_signal += 1
+                continue
             key=f'{symbol}:{candidate["candle_time"]}:{candidate["side"]}'
             if key in seen: continue
             candidate["key"]=key
             history.append(candidate); seen.add(key); new.append(candidate)
         except Exception as exc:
+            skipped += 1
             errors.append({"symbol":symbol,"error":str(exc)[:240]})
     history=history[-MAX_HISTORY:]
     top_markets=[]
-    for qv, contract in ranked[:30]:
+    for qv, contract in ranked:
         ticker=ticker_map.get(contract["symbol"],{})
         try:
             top_markets.append({"symbol":contract["symbol"],"price":float(ticker.get("c")),
                 "change_24h":float(ticker.get("P",0) or 0),"quote_volume":qv})
         except (TypeError,ValueError): pass
     payload={"schema":1,"mode":"FORWARD_PAPER","source":"Toobit public USDT-M futures market data",
-        "updated_at":datetime.now(timezone.utc).isoformat(),"symbols_scanned":len(selected),
-        "signals_generated":len(new),"errors":errors,"signals":new,"markets":top_markets,
-        "status":"OK" if not errors else ("PARTIAL" if selected else "ERROR")}
+        "updated_at":datetime.now(timezone.utc).isoformat(),"symbols_available":len(contracts),
+        "symbols_scanned":len(ranked),"symbols_analyzed":analyzed,"symbols_no_signal":no_signal,
+        "symbols_failed":skipped,"signals_generated":len(new),"errors":errors,"signals":new,"markets":top_markets,
+        "status":"OK" if not errors else ("PARTIAL" if analyzed else "ERROR")}
     OUT.parent.mkdir(parents=True,exist_ok=True)
     OUT.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     HISTORY.write_text(json.dumps({"schema":1,"mode":"FORWARD_PAPER","signals":history},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({"scanned":len(selected),"new_signals":len(new),"errors":len(errors),"status":payload["status"]}))
+    print(json.dumps({"available":len(contracts),"scanned":len(ranked),"analyzed":analyzed,
+        "no_signal":no_signal,"failed":skipped,"new_signals":len(new),"status":payload["status"]}))
 
 if __name__=="__main__": main()
