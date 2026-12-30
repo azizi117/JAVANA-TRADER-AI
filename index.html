@@ -12,35 +12,10 @@ button,select{font:inherit}button{cursor:pointer}.app{display:grid;grid-template
 @media(max-width:1050px){.app{grid-template-columns:220px 1fr}.stats{grid-template-columns:repeat(2,1fr)}.main-grid{grid-template-columns:1fr}.quick-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.app{display:block}.side{position:fixed;z-index:20;top:auto;bottom:0;left:0;right:0;height:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-left:0;border-top:1px solid var(--line);background:#0c0c0b}.brand,.nav-label,.side-foot{display:none}.nav{display:flex;justify-content:space-around;gap:3px}.nav button{display:grid;justify-items:center;gap:3px;padding:7px 5px;flex:1;font-size:8px;border-radius:9px}.nav .ico{font-size:15px}.main{padding:17px 12px 105px}.topbar{margin-bottom:18px}.page-head h2{font-size:21px}.stats{gap:8px}.card{padding:13px;border-radius:15px}.stat-value{font-size:18px}.quick-grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.top-actions{gap:5px}.status,.lang{font-size:9px;padding:8px}.chart-empty{height:210px}}
 
-/* LIGHT GOLD EDITION + ROOMIER PANELS */
-:root{--bg:#f3f4f6;--panel:#ffffff;--panel2:#f8f8fa;--line:#e2e4e8;--gold:#a87918;--gold2:#805b0d;--muted:#687080;--txt:#202633;--green:#168657;--red:#c74747;--blue:#426fae;--radius:20px}
-body{background:radial-gradient(ellipse at 82% -12%,#f4e8c8 0,transparent 42%),var(--bg);color:var(--txt)}
-.side{background:#fff;border-left:1px solid #e0e2e7}
-.brand{border-bottom-color:#e5e5e5}.logo{background:linear-gradient(145deg,#fff5d9,#f2e5c3);border-color:#d8bd7a;color:#8b6414}
-.nav-label{color:#858b96}.nav button{color:#4e5664;padding:14px 13px;font-size:13px}
-.nav button:hover,.nav button.active{background:linear-gradient(90deg,#fff8e8,#f8f1df);border-color:#e6d5a8;color:#805b0d}
-.side-foot{border-color:#e5e0d3;color:#687080;background:#fbfaf7}
-.card{background:linear-gradient(145deg,#fff,#fafbfc);border-color:#e0e3e8;box-shadow:0 5px 18px #1d29390a;padding:23px}
-.status,.lang,.icon-btn{background:#fff;border-color:#e0e3e8;color:#495263}
-.status{color:#8a6519}.dot{background:#bd8b28}
-.page-head h2{font-size:29px}.page-head p{font-size:13px}
-.market-switch{background:#fff;border-color:#e0e3e8}.market-switch button{color:#697181}
-.market-switch button.active,.tf button.active{background:#f6edda;color:#805b0d}
-.stat-top{color:#667080;font-size:12px}.stat-icon{background:#f7efdD;color:#956c17}
-.stat-value{font-size:26px}.stat-note{font-size:11px;color:#727b89}
-.card-title h3,.section h3{font-size:15px}
-.tag{border-color:#e1e4e8;color:#6d7582}
-.chart-empty{border-color:#d8c89f;background:repeating-linear-gradient(0deg,transparent,transparent 47px,#7c87920c 48px),repeating-linear-gradient(90deg,transparent,transparent 74px,#7c87920a 75px)}
-.chart-empty p,.signal-empty p{color:#687080}
-.signal-mark{border-color:#e0c987;color:#956c17;background:#fffaf0}
-.notice{border-color:#e6d7b3;background:#fff9e9;color:#705a2d}
-.quick .qicon{background:#f7efdD;color:#956c17}
-.rowitem,.toggle{background:#fff;border-color:#e2e4e8}
-.field select,.field input{background:#fff;border-color:#dfe3e8;color:#252d39}
-.emptybox{border-color:#d8c89f;color:#687080}
-.footer{color:#7b8390}
-@media(max-width:700px){.side{background:#fff;border-top:1px solid #e0e2e7}.nav button{font-size:9px;padding:9px 5px}.card{padding:17px}.page-head h2{font-size:24px}.stat-value{font-size:22px}}
 
+/* Return to the original dark-and-gold design; change only the page background to blue */
+:root{--bg:#071a3a}
+body{background:radial-gradient(ellipse at 82% -12%,#174b91 0,transparent 38%),linear-gradient(145deg,#09285a,#06142e 72%,#050d20);color:var(--txt)}
 </style>
 </head>
 <body>
@@ -136,43 +111,3 @@ button span, button .ico { color:#fff !important; -webkit-text-fill-color:#fff !
 </style>
 
 </body></html>
-<style>
-
-/* User-requested green theme, white typography, larger type and gold emoji/icons */
-:root { color-scheme: dark; }
-html, body { background:#087a3d !important; color:#fff !important; }
-body { font-size:20px !important; }
-body, body * { color:#fff !important; }
-body { background-image:linear-gradient(135deg,#087a3d 0%,#075b32 100%) !important; }
-header, nav, main, section, article, .panel, .card, .widget, .dashboard-card,
-[class*="panel"], [class*="card"], [class*="widget"], [class*="section"] {
-  background-color:rgba(4,75,39,.88) !important;
-  border-color:rgba(255,215,0,.55) !important;
-}
-h1 { font-size:clamp(2rem,4vw,3rem) !important; }
-h2 { font-size:clamp(1.65rem,3vw,2.3rem) !important; }
-h3 { font-size:clamp(1.4rem,2.5vw,1.9rem) !important; }
-p, li, label, button, input, select, textarea, th, td, small, .muted {
-  font-size:1.12em !important;
-}
-button, input, select, textarea { color:#fff !important; }
-input, select, textarea { background:#075b32 !important; border-color:#d4af37 !important; }
-button { border-color:#d4af37 !important; }
-.emoji, [class*="icon"], [class*="emoji"], svg { color:#d4af37 !important; }
-
-</style>
-
-<style id="javana-dark-background-fix">
-/* Darken the entire interface while retaining white text and gold accents */
-html, body { background:#101714 !important; background-color:#101714 !important; color:#fff !important; }
-body { background-image:linear-gradient(135deg,#17231d 0%,#0b100e 100%) !important; }
-header, nav, main, section, article, .panel, .card, .widget, .dashboard-card,
-[class*="panel"], [class*="card"], [class*="widget"], [class*="section"] {
-  background-color:#19251f !important;
-  background-image:none !important;
-  border-color:rgba(212,175,55,.42) !important;
-}
-input, select, textarea { background:#111a15 !important; color:#fff !important; }
-body, body * { color:#fff !important; }
-.emoji, [class*="icon"], [class*="emoji"], svg { color:#d4af37 !important; }
-</style>
