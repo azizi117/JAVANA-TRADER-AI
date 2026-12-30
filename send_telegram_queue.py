@@ -260,6 +260,34 @@ def main() -> None:
         except (TypeError, ValueError):
             print("Ignoring invalid last_sent_at value; continuing with delivery.")
 
+    # Allocate a stable sequential number once per queue item; retries retain it.
+    sequence_path = "data/signal_sequence.json"
+    try:
+        with open(sequence_path, "r", encoding="utf-8") as handle:
+            sequence = json.load(handle)
+        next_number = int(sequence.get("next_number", 1))
+    except (FileNotFoundError, json.JSONDecodeError, TypeError, ValueError):
+        next_number = 1
+    changed_numbers = False
+    for queued_item in items:
+        queued_signal = queued_item.get("signal", {})
+        number = queued_item.get("signal_number") or queued_signal.get("signal_number")
+        if number is None:
+            queued_item["signal_number"] = next_number
+            queued_signal["signal_number"] = next_number
+            next_number += 1
+            changed_numbers = True
+        else:
+            queued_item["signal_number"] = int(number)
+            queued_signal["signal_number"] = int(number)
+            next_number = max(next_number, int(number) + 1)
+    if changed_numbers or not os.path.exists(sequence_path):
+        with open(sequence_path, "w", encoding="utf-8") as handle:
+            json.dump({"version": 1, "next_number": next_number}, handle, ensure_ascii=False, indent=2)
+    if changed_numbers:
+        queue["items"] = items
+        with open(QUEUE_PATH, "w", encoding="utf-8") as handle:
+            json.dump(queue, handle, ensure_ascii=False, indent=2)
     # Send only one signal per run so the channel is not flooded.
     max_messages = 1
     gap_seconds = 0
