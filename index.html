@@ -20,7 +20,7 @@ h1{font-size:21px;margin:0 0 5px}.sub{color:var(--muted);font-size:12px}
 section{margin-top:20px}h3{font-size:15px;margin:0 0 12px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
 table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}th,td{text-align:right;padding:13px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:normal}tr:last-child td{border-bottom:0}
 .empty{text-align:center;color:var(--muted);padding:26px}.notice{margin-top:16px;border:1px solid #715b2c;background:#2c2415;color:#f5d58b;padding:13px;border-radius:13px;font-size:12px;line-height:1.9}
-.footer{color:var(--muted);font-size:11px;margin-top:22px;line-height:2}
+.footer{color:var(--muted);font-size:11px;margin-top:22px;line-height:2}.markethead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.live{font-size:11px;color:var(--green)}.marketmeta{font-size:11px;color:var(--muted);margin:-4px 0 12px}.positive{color:var(--green)}.negative{color:var(--red)}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.value{font-size:18px}}@media(max-width:430px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -36,6 +36,16 @@ table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}th,td{t
 <div class="card"><div class="label">وضعیت اتصال تلگرام</div><div class="value" id="telegram">تأیید نشده</div><div class="hint">فقط اجرای موفق ارسال می‌تواند آن را تأیید کند</div></div>
 <div class="card"><div class="label">آخرین نتیجه اجرا</div><div class="value" id="conclusion">—</div><div class="hint">نتیجه آخرین اجرای اسکنر</div></div>
 </div>
+<section>
+<div class="markethead"><h3>📈 بازار زنده فیوچرز Toobit</h3><span class="live" id="marketstatus">● در حال اتصال…</span></div>
+<div class="marketmeta">قیمت و آمار ۲۴ ساعته از API عمومی Toobit · بروزرسانی خودکار هر ۳۰ ثانیه · زمان آخرین دریافت: <span id="marketupdated">—</span></div>
+<div class="grid" style="margin-bottom:12px">
+ <div class="card"><div class="label">تعداد نمادهای دریافت‌شده</div><div class="value" id="marketcount">—</div><div class="hint">قراردادهای USDT-M</div></div>
+ <div class="card"><div class="label">حجم کل ۲۴ ساعته (نمادهای برتر)</div><div class="value" id="marketvolume">—</div><div class="hint">بر حسب USDT</div></div>
+ <div class="card"><div class="label">منبع داده</div><div class="value">Toobit API</div><div class="hint">داده عمومی، فقط خواندنی</div></div>
+</div>
+<div class="tablewrap"><table><thead><tr><th>نماد</th><th>آخرین قیمت</th><th>تغییر ۲۴ساعته</th><th>بیشترین</th><th>کمترین</th><th>حجم USDT</th></tr></thead><tbody id="marketrows"><tr><td colspan="6" class="empty">در حال دریافت داده بازار…</td></tr></tbody></table></div>
+</section>
 <section><h3>آخرین سیگنال‌های آزمایشی</h3><div class="tablewrap"><table><thead><tr><th>نماد</th><th>جهت آزمایشی</th><th>ورود مرجع</th><th>حد ضرر</th><th>هدف ۱</th><th>وضعیت</th></tr></thead><tbody id="signals"><tr><td colspan="6" class="empty">در حال دریافت اطلاعات…</td></tr></tbody></table></div></section>
 <div class="notice">⚠️ این داشبورد ابزار آزمایشی است. جهت معکوس‌شده اعتبارسنجی نشده و هیچ تضمینی برای سود ندارد. از آن برای معامله با پول واقعی استفاده نکنید. وضعیت «فعال» فقط به معنی روشن بودن زمان‌بندی اسکن است، نه تضمین ارسال پیام یا اجرای بدون وقفه.</div>
 <div class="footer">منبع داده: مخزن عمومی JAVANA-TRADER-AI · بروزرسانی دستی با دکمه بالا · اطلاعات محرمانه در مرورگر قرار نمی‌گیرد.</div>
@@ -65,5 +75,30 @@ async function load(){
  document.getElementById("refresh").textContent="↻ بروزرسانی";
 }
 function esc(v){return String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-document.getElementById("refresh").addEventListener("click",load);load();setInterval(load,60000);
+
+const marketFmt=n=>{const x=Number(n);return Number.isFinite(x)?x.toLocaleString("en-US",{maximumFractionDigits:8}):"—"};
+const compact=n=>{const x=Number(n);return Number.isFinite(x)?x.toLocaleString("en-US",{notation:"compact",maximumFractionDigits:2}):"—"};
+async function loadMarket(){
+ const status=document.getElementById("marketstatus"), rows=document.getElementById("marketrows");
+ try{
+  const data=await json("https://api.toobit.com/quote/v1/contract/ticker/24hr");
+  if(!Array.isArray(data))throw Error("پاسخ نامعتبر بازار");
+  const valid=data.filter(x=>x&&x.s&&Number.isFinite(Number(x.c)));
+  valid.sort((a,b)=>Number(b.qv||0)-Number(a.qv||0));
+  const top=valid.slice(0,20);
+  document.getElementById("marketcount").textContent=valid.length.toLocaleString("en-US");
+  document.getElementById("marketvolume").textContent=compact(top.reduce((sum,x)=>sum+Number(x.qv||0),0));
+  rows.innerHTML=top.map(x=>{
+   const pct=Number.isFinite(Number(x.pcp))?Number(x.pcp):(Number(x.o)?(Number(x.c)-Number(x.o))/Number(x.o)*100:0);
+   return "<tr><td>"+esc(x.s)+"</td><td>"+marketFmt(x.c)+"</td><td class='"+(pct>=0?"positive":"negative")+"'>"+(pct>0?"+":"")+pct.toFixed(2)+"%</td><td>"+marketFmt(x.h)+"</td><td>"+marketFmt(x.l)+"</td><td>"+compact(x.qv)+"</td></tr>";
+  }).join("")||'<tr><td colspan="6" class="empty">داده‌ای دریافت نشد.</td></tr>';
+  document.getElementById("marketupdated").textContent=new Date().toLocaleTimeString("fa-IR");
+  status.textContent="● اتصال برقرار · داده تازه";status.style.color="var(--green)";
+ }catch(e){
+  status.textContent="● اتصال ناموفق";status.style.color="var(--red)";
+  if(!rows.dataset.loaded)rows.innerHTML='<tr><td colspan="6" class="empty">اتصال به API بازار ناموفق بود؛ ممکن است دسترسی مرورگر یا شبکه محدود باشد. دوباره تلاش می‌شود.</td></tr>';
+ }
+ rows.dataset.loaded="1";
+}
+document.getElementById("refresh").addEventListener("click",()=>{load();loadMarket()});load();loadMarket();setInterval(load,60000);setInterval(loadMarket,30000);
 </script></body></html>
