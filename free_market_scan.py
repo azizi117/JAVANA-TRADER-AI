@@ -799,6 +799,12 @@ def update_signal_history(history: dict, new_signals: list[dict]) -> None:
     # Check each open alert against completed 5-minute candles since its entry.
     for record in records:
         if record.get("status") in ("LOSS", "WIN_TP1", "WIN_TP2") and not record.get("outcome_alert_sent"):
+            # Never replay legacy outcomes from before the reverse-paper experiment.
+            # Only records explicitly tagged by the current experiment may generate reports.
+            if record.get("experiment_mode") != "REVERSE_PAPER":
+                record["outcome_alert_sent"] = True
+                record["outcome_suppressed_reason"] = "legacy_record_not_part_of_reverse_paper_experiment"
+                continue
             detail = record.get("outcome_note", "نتیجه ثبت شد")
             if telegram_send(outcome_message(record, record["status"], detail)):
                 record["outcome_alert_sent"] = True
