@@ -107,7 +107,7 @@ def save_state(state):
     temp.write_text(json.dumps(state,ensure_ascii=False,indent=2)+"\n"); temp.replace(STATE_PATH)
 
 def telegram_send(message):
-    token=(os.environ.get("JAVANA_NEW_BOT_TOKEN","").strip() or os.environ.get("TELEGRAM_BOT_TOKEN","").strip()); chat_id=os.environ.get("TELEGRAM_CHAT_ID","").strip()
+    token=(os.environ.get("TELEGRAM_BOT_TOKEN","").strip() or os.environ.get("JAVANA_NEW_BOT_TOKEN","").strip()); chat_id=os.environ.get("TELEGRAM_CHAT_ID","").strip()
     if not token or not chat_id: raise RuntimeError("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID GitHub secret")
     result=http_json(f"https://api.telegram.org/bot{token}/sendMessage",{"chat_id":chat_id,"text":message,"disable_web_page_preview":True})
     if not result.get("ok"): raise RuntimeError(f"Telegram rejected message: {result}")
