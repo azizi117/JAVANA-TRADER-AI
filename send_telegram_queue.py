@@ -105,19 +105,19 @@ def telegram_send_photo(signal: dict, photo_path: str) -> bool:
         "caption": caption[:1024],
     }.items():
         chunks.extend([
-            f"--{boundary}\\r\\n".encode(),
-            f'Content-Disposition: form-data; name="{key}"\\r\\n\\r\\n'.encode(),
-            str(value).encode("utf-8") + b"\\r\\n",
+            f"--{boundary}\r\n".encode(),
+            f'Content-Disposition: form-data; name="{key}"\r\n\r\n'.encode(),
+            str(value).encode("utf-8") + b"\r\n",
         ])
     with open(photo_path, "rb") as photo:
         chunks.extend([
-            f"--{boundary}\\r\\n".encode(),
-            b'Content-Disposition: form-data; name="photo"; filename="javana-signal.png"\\r\\n',
-            b"Content-Type: image/png\\r\\n\\r\\n",
+            f"--{boundary}\r\n".encode(),
+            b'Content-Disposition: form-data; name="photo"; filename="javana-signal.png"\r\n',
+            b"Content-Type: image/png\r\n\r\n",
             photo.read(),
-            b"\\r\\n",
+            b"\r\n",
         ])
-    chunks.append(f"--{boundary}--\\r\\n".encode())
+    chunks.append(f"--{boundary}--\r\n".encode())
     request = Request(
         f"{TELEGRAM_API}/bot{token}/sendPhoto",
         data=b"".join(chunks),
