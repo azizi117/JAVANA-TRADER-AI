@@ -29,8 +29,11 @@ STATE_PATH = "data/telegram_state.json"
 MIN_SCORE = 5
 MIN_EDGE = 2
 
-# Safety switch: historical paper outcomes showed a severe SELL-side failure.
-# Keep SELL alerts disabled until a separate, cost-aware validation passes.
+# Safety switches: historical paper outcomes are deeply negative on both
+# directions. No live alerts are allowed until a cost-aware out-of-sample
+# validation demonstrates positive expectancy and acceptable drawdown.
+LIVE_ALERTS_ENABLED = False
+ENABLE_BUY_SIGNALS = False
 ENABLE_SELL_SIGNALS = False
 
 
@@ -480,8 +483,9 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
                       and consensus["volatility_ok"] and consensus["volume_ok"])
     advanced_buy = advanced_strategy_gate(frames, market, "BUY")
     advanced_sell = advanced_strategy_gate(frames, market, "SELL")
-    buy_candidate = buy_ok and buy_confirmed and advanced_buy["passed"]
-    sell_candidate = (ENABLE_SELL_SIGNALS and sell_ok and sell_confirmed
+    buy_candidate = (LIVE_ALERTS_ENABLED and ENABLE_BUY_SIGNALS and buy_ok
+                    and buy_confirmed and advanced_buy["passed"])
+    sell_candidate = (LIVE_ALERTS_ENABLED and ENABLE_SELL_SIGNALS and sell_ok and sell_confirmed
                       and advanced_sell["passed"])
     if buy_candidate and not sell_candidate:
         side = "BUY"
@@ -537,8 +541,10 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
         "quality_score": quality, "heuristic_confidence": None,
         "quality_method": "rule-based confluence score; not win probability",
         "signal_safety": {
-            "sell_enabled": False,
-            "sell_reason": "Temporarily disabled because historical paper outcomes were severely negative; re-enable only after independent out-of-sample validation."
+            "live_alerts_enabled": LIVE_ALERTS_ENABLED,
+            "buy_enabled": ENABLE_BUY_SIGNALS,
+            "sell_enabled": ENABLE_SELL_SIGNALS,
+            "reason": "All live alerts are paused because historical paper outcomes showed strongly negative expectancy; require cost-aware out-of-sample validation before re-enabling."
         },
         "quality_components": {"direction_edge": direction_edge, "higher_timeframe_alignment": higher_edge if side == "BUY" else -higher_edge if side == "SELL" else 0, "middle_timeframe_alignment": middle_edge if side == "BUY" else -middle_edge if side == "SELL" else 0, "fast_timeframe_counter_pressure": fast_penalty},
         "buy_score": primary_buy, "sell_score": primary_sell,
@@ -866,7 +872,13 @@ def main() -> None:
             "TOOBIT_FUTURES": "Toobit official public USDT-M REST API"
         },
         "mode": "FREE_MULTI_TIMEFRAME_CONFLUENCE_SIGNAL_ONLY",
-        "signal_engine_version": "2.1-confluence",
+        "signal_engine_version": "2.2-validation-lock",
+        "signal_safety": {
+            "live_alerts_enabled": LIVE_ALERTS_ENABLED,
+            "buy_enabled": ENABLE_BUY_SIGNALS,
+            "sell_enabled": ENABLE_SELL_SIGNALS,
+            "reason": "Live alerts remain paused pending cost-aware out-of-sample validation."
+        },
         "interval": "1h", "timeframes": list(TIMEFRAMES),
         "markets": {
             "crypto_symbols": len(CRYPTO_SYMBOLS), "forex_pairs": len(FOREX_SYMBOLS),
