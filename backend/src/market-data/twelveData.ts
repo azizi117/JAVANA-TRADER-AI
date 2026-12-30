@@ -12,7 +12,7 @@ const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw new Ma
 const p=schema.safeParse(await r.json());if(!p.success)throw new MarketDataError("Invalid Twelve Data response","INVALID_RESPONSE");
 if(!p.data.values?.length)throw new MarketDataError(p.data.message??"No candle data","NO_DATA");
 const parsed=p.data.values.map(v=>({time:Math.floor(Date.parse(v.datetime.replace(" ","T")+"Z")/1000),open:+v.open,high:+v.high,low:+v.low,close:+v.close,volume:+(v.volume??0)}));
-const valid=parsed.filter(c=>[c.time,c.open,c.high,c.low,c.close,c.volume].every(Number.isFinite)&&c.time>0&&c.open>0&&c.close>0&&c.low>0&&c.volume>=0&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close));
+const valid=parsed.filter(c=>[c.time,c.open,c.high,c.low,c.close,c.volume].every(Number.isFinite)&&c.time>0&&c.open>0&&c.close>0&&c.low>0&&c.volume>=0&&c.high>=Math.max(c.open,c.close)&&c.low<=Math.min(c.open,c.close)&&c.high>=c.low);
 const unique=new Map<number,Candle>();for(const candle of valid)unique.set(candle.time,candle);
 const rows=[...unique.values()].sort((a,b)=>a.time-b.time);
 if(rows.length<50)throw new MarketDataError("Insufficient valid, unique OHLC candles","INSUFFICIENT_DATA");return rows;
