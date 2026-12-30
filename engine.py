@@ -167,7 +167,7 @@ def main():
             errors.append({"symbol":symbol,"error":str(exc)[:240]})
     history=history[-MAX_HISTORY:]
     top_markets=[]
-    for qv, contract in ranked[:100]:
+    for qv, contract in ranked:
         ticker=ticker_map.get(contract["symbol"],{})
         try:
             top_markets.append({"symbol":contract["symbol"],"price":float(ticker.get("c")),
