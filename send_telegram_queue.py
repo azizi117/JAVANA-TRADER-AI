@@ -186,8 +186,50 @@ def main() -> None:
     except (FileNotFoundError, json.JSONDecodeError):
         queue = {"version": 1, "items": []}
     items = queue.get("items", [])
+    if not isinstance(items, list):
+        items = []
+
+    # Keep the queue useful: never deliver stale market entries. Archive expired
+    # entries instead of deleting them, so the history remains recoverable.
+    ttl_seconds = 2 * 60 * 60
+    now = datetime.now(timezone.utc)
+    fresh_items = []
+    expired_items = []
+    for item in items:
+        try:
+            queued_at = datetime.fromisoformat(str(item.get("queued_at", "")).replace("Z", "+00:00"))
+            if queued_at.tzinfo is None:
+                queued_at = queued_at.replace(tzinfo=timezone.utc)
+            age = (now - queued_at).total_seconds()
+            (expired_items if age > ttl_seconds else fresh_items).append(item)
+        except (TypeError, ValueError, AttributeError):
+            # Unknown timestamps are retained for manual/retry safety.
+            fresh_items.append(item)
+
+    if expired_items:
+        archive_path = "data/expired_signal_events.json"
+        try:
+            with open(archive_path, "r", encoding="utf-8") as handle:
+                archived = json.load(handle)
+            if not isinstance(archived, list):
+                archived = []
+        except (FileNotFoundError, json.JSONDecodeError):
+            archived = []
+        for item in expired_items:
+            item["expired_reason"] = "queue_age_over_2_hours"
+            item["expired_at"] = now.isoformat()
+        archived.extend(expired_items)
+        with open(archive_path, "w", encoding="utf-8") as handle:
+            json.dump(archived[-10000:], handle, ensure_ascii=False, indent=2)
+        print(f"Archived {len(expired_items)} stale queue items; preserved in {archive_path}.")
+
+    items = fresh_items
+    queue["items"] = items
+    with open(QUEUE_PATH, "w", encoding="utf-8") as handle:
+        json.dump(queue, handle, ensure_ascii=False, indent=2)
+
     if not items:
-        print("Telegram queue empty; nothing to send.")
+        print("Telegram queue has no fresh signals; stale items were archived.")
         return
 
     # Enforce a five-minute minimum gap, including overlapping schedule/workflow_run triggers.
