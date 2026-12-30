@@ -476,11 +476,13 @@ def analyze(symbol: str, market: str = "CRYPTO") -> dict:
                       and consensus["volatility_ok"] and consensus["volume_ok"])
     advanced_buy = advanced_strategy_gate(frames, market, "BUY")
     advanced_sell = advanced_strategy_gate(frames, market, "SELL")
-    if buy_ok and buy_confirmed and advanced_buy["passed"] and not sell_confirmed:
+    buy_candidate = buy_ok and buy_confirmed and advanced_buy["passed"]
+    sell_candidate = sell_ok and sell_confirmed and advanced_sell["passed"]
+    if buy_candidate and not sell_candidate:
         side = "BUY"
         tier = "STRONG" if buy_edge >= 4 and higher_edge >= 2 and middle_edge >= 2 and consensus["BUY"]["passed"] >= 16 else "MODERATE"
         reason = " | ".join(buy_reasons[:5]) + f"؛ تأیید {consensus['BUY']['passed']}/30 روش"
-    elif sell_ok and sell_confirmed and advanced_sell["passed"] and not buy_confirmed:
+    elif sell_candidate and not buy_candidate:
         side = "SELL"
         tier = "STRONG" if sell_edge >= 4 and higher_edge <= -2 and middle_edge <= -2 and consensus["SELL"]["passed"] >= 16 else "MODERATE"
         reason = " | ".join(sell_reasons[:5]) + f"؛ تأیید {consensus['SELL']['passed']}/30 روش"
