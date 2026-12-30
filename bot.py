@@ -107,8 +107,8 @@ def save_state(state):
     temp.write_text(json.dumps(state,ensure_ascii=False,indent=2)+"\n"); temp.replace(STATE_PATH)
 
 def telegram_send(message):
-    token=(os.environ.get("TELEGRAM_BOT_TOKEN","").strip() or os.environ.get("JAVANA_NEW_BOT_TOKEN","").strip()); chat_id=os.environ.get("TELEGRAM_CHAT_ID","").strip()
-    if not token or not chat_id: raise RuntimeError("Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID GitHub secret")
+    token=os.environ.get("TELEGRAM_BOT_TOKEN","").strip(); chat_id=os.environ.get("TELEGRAM_CHAT_ID","").strip()
+    if not token or not chat_id: raise RuntimeError("Old bot requires TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID GitHub Actions secrets")
     result=http_json(f"https://api.telegram.org/bot{token}/sendMessage",{"chat_id":chat_id,"text":message,"disable_web_page_preview":True})
     if not result.get("ok"): raise RuntimeError(f"Telegram rejected message: {result}")
 
@@ -123,8 +123,8 @@ def format_signal(s):
             "⚠️ فقط شبیه‌سازی؛ بدون سفارش واقعی و بدون تضمین سود.")
 
 def main():
-    if not (os.getenv("JAVANA_NEW_BOT_TOKEN") or os.getenv("TELEGRAM_BOT_TOKEN")) or not os.getenv("TELEGRAM_CHAT_ID"):
-        raise RuntimeError("Set JAVANA_NEW_BOT_TOKEN (preferred) or TELEGRAM_BOT_TOKEN, plus TELEGRAM_CHAT_ID, in GitHub Actions secrets.")
+    if not os.getenv("TELEGRAM_BOT_TOKEN","").strip() or not os.getenv("TELEGRAM_CHAT_ID","").strip():
+        raise RuntimeError("Old bot is selected: set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in GitHub Actions secrets.")
     state=load_state(); info=get_json("/api/v1/exchangeInfo")
     contracts=[c for c in info.get("contracts",[]) if c.get("status")=="TRADING" and c.get("quoteAsset")=="USDT"
                and c.get("inverse") is False and c.get("index")]
