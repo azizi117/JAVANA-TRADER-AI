@@ -78,6 +78,13 @@ def candles_for(symbol, index_symbol, tf, now_ms):
     if mark and now_ms < mark[-1]["time"] + duration: mark=mark[:-1]
     return mark
 
+def build_levels(side, entry, atr_value):
+    if side not in ('BUY','SELL') or entry <= 0 or atr_value <= 0:
+        raise ValueError('invalid side, entry or ATR')
+    risk=1.5*atr_value
+    if side=='BUY': return {'sl':entry-risk,'tp1':entry+1.5*risk,'tp2':entry+2.5*risk,'risk':risk}
+    return {'sl':entry+risk,'tp1':entry-1.5*risk,'tp2':entry-2.5*risk,'risk':risk}
+
 def analyze(symbol, entry, c5, c15, c1h):
     if min(len(c5),len(c15),len(c1h)) < 60: return None
     close5=[x["close"] for x in c5]
@@ -96,14 +103,10 @@ def analyze(symbol, entry, c5, c15, c1h):
         side="SELL"
     else:
         return None
-    risk=1.5*a
-    if not math.isfinite(risk) or risk<=0 or entry<=0: return None
-    if side=="BUY":
-        sl,tp1,tp2=entry-risk,entry+1.5*risk,entry+2.5*risk
-    else:
-        sl,tp1,tp2=entry+risk,entry-1.5*risk,entry-2.5*risk
-    return {"symbol":symbol,"side":side,"entry":entry,"sl":sl,"tp1":tp1,"tp2":tp2,
-        "risk":risk,"rsi14":round(r,2),"volume_ratio":round(vol_ratio,2),
+    if not math.isfinite(a) or a<=0 or entry<=0: return None
+    levels=build_levels(side,entry,a)
+    return {"symbol":symbol,"side":side,"entry":entry,"sl":levels["sl"],"tp1":levels["tp1"],"tp2":levels["tp2"],
+        "risk":levels["risk"],"rsi14":round(r,2),"volume_ratio":round(vol_ratio,2),
         "ema20":e20,"ema50":e50,"atr14":a,"timeframe":"5m",
         "confirmations":["EMA20/50 aligned on 5m, 15m and 1h","RSI14 in directional band","closed-candle volume >= 1.15x 20-candle average"],
         "candle_time":c5[-1]["time"],"created_at":datetime.now(timezone.utc).isoformat(),
@@ -148,9 +151,16 @@ def main():
         except Exception as exc:
             errors.append({"symbol":symbol,"error":str(exc)[:240]})
     history=history[-MAX_HISTORY:]
+    top_markets=[]
+    for qv, contract in ranked[:30]:
+        ticker=ticker_map.get(contract["symbol"],{})
+        try:
+            top_markets.append({"symbol":contract["symbol"],"price":float(ticker.get("c")),
+                "change_24h":float(ticker.get("P",0) or 0),"quote_volume":qv})
+        except (TypeError,ValueError): pass
     payload={"schema":1,"mode":"FORWARD_PAPER","source":"Toobit public USDT-M futures market data",
         "updated_at":datetime.now(timezone.utc).isoformat(),"symbols_scanned":len(selected),
-        "signals_generated":len(new),"errors":errors,"signals":new,
+        "signals_generated":len(new),"errors":errors,"signals":new,"markets":top_markets,
         "status":"OK" if not errors else ("PARTIAL" if selected else "ERROR")}
     OUT.parent.mkdir(parents=True,exist_ok=True)
     OUT.write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
