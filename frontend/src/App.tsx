@@ -77,6 +77,7 @@ function App(){
  useEffect(()=>{void loadHealth();void loadMarkets();void checkFreshness();const id=window.setInterval(()=>{void loadHealth();void checkFreshness()},30000);return()=>window.clearInterval(id)},[loadHealth,loadMarkets,checkFreshness]);
  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setSession(data.session));const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>setSession(s));return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{void loadSignals();void loadSettings()},[loadSignals,loadSettings]);
+ useEffect(()=>{if(!session){setSignals([]);setHistory([]);setPerformance({closed_trades:0,wins:0,losses:0,pnl_pct:0});setTodaySignalsCount(0);setStrategies([]);setToggles(defaults);}},[session]);
  useEffect(()=>{const client=supabase;if(!client||!session?.user)return;const channel=client.channel("javana-user-live").on("postgres_changes",{event:"*",schema:"public",table:"signals",filter:`user_id=eq.${session.user.id}`},()=>void loadSignals()).on("postgres_changes",{event:"*",schema:"public",table:"signal_history",filter:`user_id=eq.${session.user.id}`},()=>void loadSignals()).subscribe();return()=>{void client.removeChannel(channel)}},[session,loadSignals]);
  async function scan(){setScanBusy(true);setScanError("");try{const r=await fetch(`${API}/analysis/${encodeURIComponent(symbol)}?timeframe=${tf}`,{cache:"no-store"});const j=await r.json();if(!r.ok)throw new Error(j.error||"Analysis request failed");setAnalysis(j);await checkFreshness();}catch(e){setAnalysis(null);setScanError(e instanceof Error?e.message:"Market scan failed");}finally{setScanBusy(false)}}
  async function saveToggle(key:keyof ToggleMap,value:boolean){
@@ -102,7 +103,7 @@ function App(){
    const result=mode==="login"?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password});
    setAuthBusy(false);if(result.error){setAuthError(result.error.message);return;}if(result.data.session){setSession(result.data.session);setAuthOpen(false);notify(t("ورود موفق بود.","Signed in successfully."));}else setAuthError(t("برای تکمیل ثبت‌نام ایمیل خود را تأیید کنید.","Check your email to confirm registration."));
  }
- async function signOut(){if(!supabase)return;await supabase.auth.signOut();setSession(null);setSignals([]);setHistory([]);notify(t("خارج شدید.","Signed out."));}
+ async function signOut(){if(!supabase)return;await supabase.auth.signOut();setSession(null);setSignals([]);setHistory([]);setPerformance({closed_trades:0,wins:0,losses:0,pnl_pct:0});setTodaySignalsCount(0);notify(t("خارج شدید.","Signed out."));}
  const winRate=performance.closed_trades?Math.round(performance.wins/performance.closed_trades*100):null;
  const totalPnl=performance.pnl_pct;
  const activeStrategies=strategies.filter(s=>s.enabled).length;
