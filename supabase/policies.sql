@@ -37,7 +37,7 @@ create policy strategies_manage_own on public.strategies for all to authenticate
 drop policy if exists market_status_read_authenticated on public.market_status;
 create policy market_status_read_authenticated on public.market_status for select to authenticated using (true);
 drop policy if exists market_status_admin_write on public.market_status;
-create policy market_status_admin_write on public.market_status for all to authenticated using ((auth.jwt()->'app_metadata'->>'role')='admin') with check ((auth.jwt()->'app_metadata'->>'role')='admin');
+create policy market_status_admin_write on public.market_status for all to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin') with check (((select auth.jwt())->'app_metadata'->>'role')='admin');
 
 drop policy if exists statistics_manage_own on public.trading_statistics;
 create policy statistics_manage_own on public.trading_statistics for all to authenticated using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);
@@ -46,7 +46,7 @@ create policy notifications_manage_own on public.notifications for all to authen
 drop policy if exists subscriptions_read_own on public.subscriptions;
 create policy subscriptions_read_own on public.subscriptions for select to authenticated using ((select auth.uid())=user_id);
 drop policy if exists system_logs_admin_read on public.system_logs;
-create policy system_logs_admin_read on public.system_logs for select to authenticated using ((auth.jwt()->'app_metadata'->>'role')='admin');
+create policy system_logs_admin_read on public.system_logs for select to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
 
 grant select,insert,update on public.profiles to authenticated;
 grant select,insert,update,delete on public.users_settings to authenticated;
