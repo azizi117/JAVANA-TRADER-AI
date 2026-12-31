@@ -146,6 +146,8 @@ drop policy if exists "profiles_select_own" on public.profiles;
 drop policy if exists "profiles_insert_own" on public.profiles;
 drop policy if exists "profiles_update_own" on public.profiles;
 create policy "profiles_select_own" on public.profiles for select to authenticated using ((select auth.uid()) = id);
+drop policy if exists "profiles_admin_read" on public.profiles;
+create policy "profiles_admin_read" on public.profiles for select to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
 create policy "profiles_insert_own" on public.profiles for insert to authenticated with check ((select auth.uid()) = id);
 create policy "profiles_update_own" on public.profiles for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
 
@@ -156,6 +158,8 @@ drop policy if exists "signals_select_own" on public.signals;
 drop policy if exists "signals_insert_own" on public.signals;
 drop policy if exists "signals_update_own" on public.signals;
 create policy "signals_select_own" on public.signals for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "signals_admin_read" on public.signals;
+create policy "signals_admin_read" on public.signals for select to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
 create policy "signals_insert_own" on public.signals for insert to authenticated with check ((select auth.uid()) = user_id);
 create policy "signals_update_own" on public.signals for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
@@ -185,6 +189,8 @@ create policy "notifications_manage_own" on public.notifications for all to auth
 
 drop policy if exists "subscriptions_read_own" on public.subscriptions;
 create policy "subscriptions_read_own" on public.subscriptions for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "subscriptions_admin_read" on public.subscriptions;
+create policy "subscriptions_admin_read" on public.subscriptions for select to authenticated using (((select auth.jwt())->'app_metadata'->>'role')='admin');
 
 drop policy if exists "system_logs_admin_read" on public.system_logs;
 create policy "system_logs_admin_read" on public.system_logs for select to authenticated using (((select auth.jwt()) -> 'app_metadata' ->> 'role') = 'admin');
