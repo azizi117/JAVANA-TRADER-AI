@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./lib/supabase";
 
-type Page = "dashboard" | "signals" | "history" | "stats" | "profile" | "admin";
+type Page = "dashboard" | "signals" | "history" | "stats" | "profile" | "admin" | "rewards";
 type Health = { ok?: boolean; database?: string; time?: string; mode?: string; service?: string };
 type Market = { symbol: string; status?: string };
 type Candle = { time: number | string; close: number };
@@ -16,8 +16,8 @@ const nav: {id:Page;icon:string;fa:string;en:string}[] = [
  {id:"profile",icon:"♙",fa:"پروفایل کاربری",en:"Profile"},
  {id:"stats",icon:"▥",fa:"آمار و گزارش‌ها",en:"Statistics"},
  {id:"dashboard",icon:"♛",fa:"داشبورد اصلی",en:"Dashboard"},
- {id:"signals",icon:"↗",fa:"سیگنال‌های زنده",en:"Live signals"},
- {id:"history",icon:"◷",fa:"تاریخچه سیگنال",en:"Signal history"}
+ {id:"history",icon:"◷",fa:"تاریخچه سیگنال",en:"Signal history"},
+ {id:"rewards",icon:"🎁",fa:"جوایز ویژه",en:"Special rewards"}
 ];
 const faDate = (value?: string) => value ? new Date(value).toLocaleString("fa-IR",{dateStyle:"short",timeStyle:"short"}) : "—";
 const number = (v?:number|string|null,d=4) => v===undefined||v===null||!Number.isFinite(Number(v))?"—":Number(v).toLocaleString("en-US",{maximumFractionDigits:d});
@@ -148,6 +148,7 @@ function App(){
   </section>}
   {page==="admin"&&session?.user.app_metadata?.role==="admin"&&<PagePanel title={t("پنل مدیریت","ADMIN CONTROL CENTER")} kicker="SECURE ADMIN AREA" description={t("نمای کلی داده‌های سیستم و رخدادهای ثبت‌شده؛ دسترسی بر اساس app_metadata امن.","System overview and audit events; access is gated by trusted app_metadata.")}><AdminOverview client={supabase} isFa={isFa}/></PagePanel>}
   {page==="admin"&&session?.user.app_metadata?.role!=="admin"&&<PagePanel title={t("دسترسی محدود است","ACCESS RESTRICTED")} kicker="ADMIN ONLY" description={t("این بخش فقط برای حساب‌هایی با نقش admin در app_metadata فعال است.","This area is restricted to accounts with admin role in app_metadata.")}><div className="empty-state large">{t("برای دسترسی مدیر، نقش را از سمت امن سرور تنظیم کنید؛ metadata قابل‌ویرایش کاربر پذیرفته نیست.","Grant admin through a trusted server-side app_metadata update. User-editable metadata is not accepted.")}</div></PagePanel>}
+  {page==="rewards"&&<PagePanel title={t("جوایز ویژه","SPECIAL REWARDS")} kicker="JAVANA REWARDS" description={t("نمایش جوایز فقط پس از تعریف کمپین و اعتبارسنجی حساب انجام می‌شود.","Rewards appear only after a campaign is configured and the account is verified.")}><div className="empty-state large">{t("در حال حاضر کمپین جایزه فعالی ثبت نشده است.","There are no active reward campaigns at the moment.")}</div></PagePanel>}
   {page==="signals"&&<PagePanel title={t("سیگنال‌های زنده","LIVE SIGNALS")} kicker="LIVE SIGNAL MONITOR" description={t("فقط سیگنال‌هایی که واقعاً در حساب ذخیره شده‌اند نمایش داده می‌شوند.","Only signals actually saved to your account are shown.")}><SignalTable rows={signals} isFa={isFa} onSelect={setSelectedSignal}/></PagePanel>}
   {page==="history"&&<PagePanel title={t("تاریخچه سیگنال‌ها","SIGNAL HISTORY")} kicker="VERIFIED RECORDS" description={t("سوابق ثبت‌شده و نتایج بسته‌شده؛ بدون آمار ساختگی.","Saved records and closed outcomes; no synthetic statistics.")}><SignalTable rows={history} isFa={isFa} onSelect={setSelectedSignal}/></PagePanel>}
   {page==="stats"&&<PagePanel title={t("آمار و گزارش‌ها","PERFORMANCE ANALYTICS")} kicker="ACCOUNT PERFORMANCE" description={t("آمار فقط بر اساس نتایج ثبت‌شده در تاریخچه محاسبه می‌شود.","Metrics are calculated only from recorded history.")}><div className="report-grid"><ReportStat label={t("معاملات بسته‌شده","Closed trades")} value={String(closed.length)}/><ReportStat label={t("نرخ برد","Win rate")} value={winRate===null?"—":winRate+"%"}/><ReportStat label={t("سود/زیان تجمعی","Cumulative P&L")} value={closed.length?number(totalPnl,2)+"%":"—"}/><ReportStat label={t("سیگنال‌های امروز","Today's signals")} value={configured&&session?String(todaySignals):"—"}/></div><p className="muted-note">{t("نتایج Paper Only معیار قطعی عملکرد در بازار واقعی نیستند.","Paper-only results are not proof of live-market performance.")}</p></PagePanel>}
