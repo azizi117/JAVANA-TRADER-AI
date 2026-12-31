@@ -58,3 +58,6 @@ grant select,insert,update,delete on public.trading_statistics to authenticated;
 grant select,insert,update on public.notifications to authenticated;
 grant select on public.subscriptions to authenticated;
 grant select on public.system_logs to authenticated;
+
+-- Aggregate only the authenticated user's own RLS-visible history.
+grant execute on function public.get_user_performance() to authenticated;
