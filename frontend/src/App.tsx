@@ -38,7 +38,7 @@ function App(){
    try{
      const r=await fetch(`${API}/markets/${encodeURIComponent(symbol)}/candles?interval=1min`,{cache:"no-store"});
      if(!r.ok)throw new Error("market candles unavailable");
-     const j=await r.json();const rows:Candle[]=j.candles??[];const latest=rows.length?new Date(rows[rows.length-1].time).getTime():NaN;
+     const j=await r.json();const rows:Candle[]=j.candles??[];const rawTime=rows.length?Number(rows[rows.length-1].time):NaN;const latest=Number.isFinite(rawTime)?(rawTime<1e12?rawTime*1000:rawTime):NaN;
      if(!Number.isFinite(latest))throw new Error("No timestamp in market candles");
      const age=Math.max(0,Date.now()-latest);setLastMarketAt(new Date(latest).toISOString());setMarketFresh(age<=180000?"live":"stale");
    }catch{setMarketFresh("offline");}
