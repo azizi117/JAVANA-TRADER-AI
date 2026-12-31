@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { timingSafeEqual } from "node:crypto";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -16,6 +17,26 @@ const timeframes = ["1min", "5min", "15min", "30min", "1h", "4h", "1day"] as con
 app.use(helmet());
 app.use(cors({ origin: (process.env.CORS_ORIGIN ?? "http://localhost:5173").split(",") }));
 app.use(express.json({ limit: "32kb" }));
+
+const accessAttempts = new Map<string, { count: number; resetAt: number }>();
+app.post("/api/access/login", (q, r) => {
+  const ip = q.ip || q.socket.remoteAddress || "unknown";
+  const now = Date.now();
+  const current = accessAttempts.get(ip);
+  if (current && current.resetAt > now && current.count >= 10) {
+    return r.status(429).json({ error: "تعداد تلاش زیاد است؛ چند دقیقه دیگر امتحان کنید." });
+  }
+  const next = current && current.resetAt > now
+    ? { count: current.count + 1, resetAt: current.resetAt }
+    : { count: 1, resetAt: now + 10 * 60 * 1000 };
+  accessAttempts.set(ip, next);
+  const submitted = typeof q.body?.code === "string" ? q.body.code : "";
+  const expected = process.env.JAVANA_ACCESS_CODE ?? "";
+  if (!expected || submitted.length !== expected.length) return r.status(401).json({ error: "کد ورود اشتباه است." });
+  if (!timingSafeEqual(Buffer.from(submitted), Buffer.from(expected))) return r.status(401).json({ error: "کد ورود اشتباه است." });
+  accessAttempts.delete(ip);
+  return r.json({ ok: true });
+});
 
 app.get("/api/health", async (_q, r) => {
   let database: "connected" | "not_configured" | "unavailable" = "not_configured";
