@@ -449,6 +449,19 @@ button span, button .ico { color:#fff !important; -webkit-text-fill-color:#fff !
    if(tickerSide)tickerSide.textContent=latest?latest.side:'—';
    if(tickerSymbol)tickerSymbol.textContent=latest?latest.symbol:'در انتظار سیگنال معتبر';
    if(tickerTime)tickerTime.textContent=latest?when(latest.created_at):'—';
+   const mini=document.getElementById('jvLatestSignals');
+   if(mini){
+    mini.textContent='';
+    const recent=history.slice(-2).reverse();
+    if(!recent.length){mini.textContent='در انتظار سیگنال معتبر';}
+    else recent.forEach(item=>{
+      const row=document.createElement('div');row.className='jv-latest-row';
+      const side=document.createElement('b');side.className=String(item.side||'').toUpperCase()==='BUY'?'buy':'sell';side.textContent=String(item.side||'—').toUpperCase();
+      const symbol=document.createElement('span');symbol.textContent=String(item.symbol||'—');
+      const time=document.createElement('time');time.textContent=when(item.created_at);
+      row.append(side,symbol,time);mini.append(row);
+    });
+   }
    if(hero)hero.dataset.state=healthy?'connected':partial?'partial':'waiting';
    const jvLive=document.getElementById('jvLiveLabel');if(jvLive)jvLive.textContent=healthy?'تحلیل بازار در حال اجرا':partial?'دریافت داده ناقص':'در انتظار داده معتبر';
    const jvSymbols=document.getElementById('jvSymbolsMetric');if(jvSymbols)jvSymbols.textContent=String(scanned||'—');
