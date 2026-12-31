@@ -256,13 +256,20 @@ button span, button .ico { color:#fff !important; -webkit-text-fill-color:#fff !
  }
  function updatePanels(){
    const heroStatus=$('#jvHeroStatus'),heroUpdated=$('#jvHeroUpdated'),heroSignals=$('#jvHeroSignals'),heroMode=$('#jvHeroMode'),heroScan=$('#jvHeroScan'),hero=$('#javanaLiveHero');
-   const connected=analysis?.status==='OK';
-   if(heroStatus)heroStatus.textContent=connected?'آنلاین':'در انتظار داده';
+   const updatedAt=analysis?.updated_at?new Date(analysis.updated_at).getTime():0;
+   const fresh=Number.isFinite(updatedAt)&&updatedAt>0&&(Date.now()-updatedAt)<20*60*1000;
+   const healthy=analysis?.status==='OK'&&fresh;
+   const partial=analysis?.status==='PARTIAL'&&fresh;
+   const scanned=Number(analysis?.symbols_scanned||0);
+   const errors=Array.isArray(analysis?.errors)?analysis.errors.length:0;
+   if(heroStatus)heroStatus.textContent=healthy?'آنلاین':partial?'داده ناقص':fresh?'در حال بررسی':'داده قدیمی';
    if(heroUpdated)heroUpdated.textContent='آخرین بروزرسانی: '+when(analysis?.updated_at);
    if(heroSignals)heroSignals.textContent=String(history.length);
-   if(heroMode)heroMode.textContent=connected?'در حال تحلیل':'آماده پایش';
-   if(heroScan)heroScan.innerHTML=connected?'MARKET SCANNER<br>داده دریافت شد · پایش فعال':'MARKET SCANNER<br>در انتظار داده بازار';
-   if(hero)hero.dataset.state=connected?'connected':'waiting';
+   if(heroMode)heroMode.textContent=healthy?'تحلیل فعال':partial?'خطای دریافت کندل':'در انتظار منبع معتبر';
+   if(heroScan)heroScan.innerHTML='MARKET SCANNER<br>'+scanned+' نماد بررسی‌شده · '+errors+' خطا';
+   if(hero)hero.dataset.state=healthy?'connected':partial?'partial':'waiting';
+   const topStatus=document.querySelector('.topbar .status span[data-fa]');
+   if(topStatus)topStatus.textContent=healthy?'داده بازار متصل است':partial?'دریافت داده ناقص است':'داده بازار تازه نیست';
 
    const stats=document.querySelectorAll('#dashboard .stats .stat-value');
    if(stats[0])stats[0].textContent=analysis?.markets?.[0]?fmt(analysis.markets[0].price):'—';
