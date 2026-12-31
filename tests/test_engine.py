@@ -1,5 +1,5 @@
 import unittest
-from engine import ema, rsi, build_levels, parse_mark, eligible_contracts, STRATEGIES, evaluate_strategies, analyze
+from engine import ema, rsi, build_levels, parse_mark, parse_spot, normalize_index_symbol, eligible_contracts, STRATEGIES, evaluate_strategies, analyze
 
 class EngineTests(unittest.TestCase):
     def test_ema_tracks_uptrend(self):
@@ -38,6 +38,16 @@ class EngineTests(unittest.TestCase):
     def test_mark_candles_are_sorted(self):
         rows=[{'t':2000,'o':'2','h':'3','l':'1','c':'2.5'},{'t':1000,'o':'1','h':'2','l':'0.5','c':'1.5'}]
         self.assertEqual([x['time'] for x in parse_mark(rows)],[1000,2000])
+
+    def test_base_index_is_normalized_to_usdt_pair(self):
+        self.assertEqual(normalize_index_symbol("BTC"), "BTCUSDT")
+        self.assertEqual(normalize_index_symbol("BTCUSDT"), "BTCUSDT")
+
+    def test_parse_spot_supports_toobit_array_klines(self):
+        self.assertEqual(parse_spot([[1234,"1","2","0.5","1.5","42"]]), {1234:42.0})
+
+    def test_parse_spot_supports_index_kline_objects(self):
+        self.assertEqual(parse_spot({"data":[{"t":1234,"v":"7.5"}]}), {1234:7.5})
 
 
     def make_candles(self, n=260, offset=0):
