@@ -1,0 +1,44 @@
+name: JAVANA GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/javana-pages.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm install
+      - name: Build JAVANA web app
+        run: npm run build --workspace frontend
+        env:
+          VITE_API_BASE_URL: https://javana-api.onrender.com/api
+          VITE_SUPABASE_URL: https://vvlmuzrfzybggykxzupm.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_hlUrWTwnGFCXLRGuO32zLw_EveiQmPF
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
