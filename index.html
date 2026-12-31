@@ -61,6 +61,36 @@ body:has(#dashboard.active) .page-head{display:none}
 @keyframes jvOrbit{to{transform:rotate(360deg)}}@keyframes jvFloat{50%{transform:translateY(-6px)}}@keyframes jvScan{to{transform:translateY(300px)}}@keyframes liveBlink{50%{opacity:.35}}
 @media(max-width:760px){.jv-hero{grid-template-columns:minmax(0,1fr) minmax(150px,1.1fr) minmax(0,1fr);gap:5px;min-height:270px;padding:10px 8px}.jv-hero-side{padding-top:62px}.jv-hero-card{min-height:130px;padding:11px 7px}.jv-card-label{font-size:9px}.jv-hero-card strong{font-size:17px}.jv-hero-card .jv-gold-number{font-size:27px}.jv-hero-card small{font-size:7px}.jv-robot-stage{min-height:205px;margin-top:48px}.jv-robot{width:90px;height:110px;font-size:47px}.jv-robot-orbit{width:145px;height:145px}.orbit-two{width:115px;height:115px}.jv-holo-panel{left:-8px;bottom:13px;width:112px;font-size:7px}.jv-analysis-tag{right:-7px;font-size:7px}.jv-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.jv-metric{display:grid;justify-items:center;text-align:center;padding:8px 3px;gap:4px;border-radius:13px}.jv-metric-icon{width:28px;height:28px;flex-basis:28px;font-size:16px}.jv-metric small{font-size:7px}.jv-metric strong{font-size:11px;margin:3px 0}.jv-metric em{font-size:6px}.jv-market-section{padding:11px}.jv-market-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.jv-market-card{padding:8px 5px}.jv-market-top{gap:4px}.jv-market-symbol{width:25px;height:25px;flex-basis:25px;font-size:15px}.jv-market-top b{font-size:8px}.jv-market-top small{font-size:6px}.jv-market-bottom{font-size:7px;gap:2px}.jv-switch{min-width:43px;padding:5px 6px;font-size:7px}.jv-market-foot{font-size:6px}.jv-strategy-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.jv-strategy-card{padding:9px 3px;gap:4px}.jv-strategy-icon{font-size:20px}.jv-strategy-card b{font-size:8px}.jv-strategy-card small{font-size:6px}.jv-chip{font-size:6px;padding:3px 5px}.jv-section-head h3,.jv-data-head h3{font-size:12px}.jv-section-head p{font-size:7px}.jv-outline{padding:7px;font-size:7px}.jv-lower-grid{grid-template-columns:1fr}.jv-signal-ticker{gap:6px;padding:9px;font-size:8px}.jv-ticker-brand{display:none}.side .nav{gap:3px}.side .nav button{display:none!important}.side .nav button:nth-child(1),.side .nav button:nth-child(3),.side .nav button:nth-child(8),.side .nav button:nth-child(10),.side .nav button:nth-child(14){display:grid!important;flex:1;order:initial}.side .nav button:nth-child(1){order:3}.side .nav button:nth-child(3){order:4}.side .nav button:nth-child(8){order:5}.side .nav button:nth-child(10){order:2}.side .nav button:nth-child(14){order:1}.side .nav button{font-size:7px;padding:6px 2px}.main{padding:12px 8px 100px}.topbar{margin-bottom:10px}.jv-hero{margin-bottom:10px}}
 @media(max-width:390px){.jv-hero{min-height:250px}.jv-hero-card{padding:8px 4px}.jv-analysis-tag{display:none}.jv-holo-panel{width:95px}.jv-brand small{font-size:6px}.jv-metric em{display:none}}
+</style><style id="javana-mobile-final-fix">
+/* Mobile viewport: reserve real space for the fixed bottom navigation. */
+@media(max-width:700px){
+ .main{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}
+ .side{height:auto!important;min-height:82px;padding:7px 8px calc(9px + env(safe-area-inset-bottom))!important;background:rgba(8,10,24,.97)!important;backdrop-filter:blur(18px);box-shadow:0 -9px 28px #0009;z-index:50}
+ .side .nav{min-height:64px;align-items:stretch;gap:4px}
+ .side .nav button{min-width:0;min-height:62px;align-content:center;justify-items:center;white-space:normal;line-height:1.35;padding:7px 2px!important;border:1px solid #78632e!important;background:linear-gradient(145deg,#111a2b,#101326)!important;color:#e9d9a8!important}
+ .side .nav button.active{background:linear-gradient(145deg,#6b4b0b,#211b12)!important;border-color:#f1c65a!important;box-shadow:0 0 13px #dcae3b55,inset 0 0 12px #ffcf4a22}
+ .side .nav button .ico{font-size:17px!important}
+ .jv-hero{grid-template-columns:minmax(0,1fr) minmax(112px,1.05fr) minmax(0,1fr);gap:5px;padding:13px 8px;min-height:320px}
+ .jv-hero-side{padding-top:72px}
+ .jv-hero-card{min-height:138px;padding:11px 6px;display:flex;flex-direction:column;justify-content:center}
+ .jv-hero-card strong{line-height:1.35;overflow-wrap:anywhere}
+ .jv-robot-stage{min-height:220px;margin-top:54px}
+ .jv-holo-panel{left:-8px;bottom:10px;width:105px}
+ .jv-analysis-tag{right:-7px;max-width:105px;text-align:center}
+ .jv-market-section{margin-bottom:18px}
+ .jv-market-cards{align-items:stretch}
+ .jv-market-card{min-height:140px}
+ .jv-strategy-grid{margin-bottom:18px}
+ .jv-lower-grid{margin-bottom:10px}
+}
+@media(max-width:390px){
+ .main{padding-bottom:calc(195px + env(safe-area-inset-bottom))!important}
+ .jv-hero{min-height:300px}
+ .jv-hero-card{min-height:132px}
+ .jv-hero-card .jv-card-line{margin:6px 0}
+ .jv-hero-card small{overflow-wrap:anywhere}
+ .jv-market-card{min-height:145px}
+}
 </style></head>
 <body>
 <div class="app">
