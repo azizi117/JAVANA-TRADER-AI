@@ -136,9 +136,9 @@ body{background:radial-gradient(ellipse at 48% -12%,#124b9b 0,transparent 43%),r
   <div class="jv-market-section">
    <div class="jv-section-head"><div><span class="jv-eyebrow">MARKET CONTROL</span><h3>مدیریت بازارها</h3><p>کنترل نمایشی رابط؛ اتصال به API مدیریت سرور هنوز انجام نشده است.</p></div><span class="jv-section-icon">⚙</span></div>
    <div class="jv-market-cards">
-    <article class="jv-market-card futures"><div class="jv-market-top"><span class="jv-market-symbol">₿</span><div><b>فیوچرز توبیت</b><small>TOOBIT · USDT-M</small></div><span class="jv-market-state" id="jvFuturesState">پایش داده</span></div><div class="jv-market-bottom"><span>نمایش وضعیت</span><button class="jv-switch local-toggle" type="button" aria-label="تغییر وضعیت نمایشی فیوچرز">روشن</button></div><div class="jv-market-foot">منبع داده عمومی · حالت Paper</div></article>
-    <article class="jv-market-card forex"><div class="jv-market-top"><span class="jv-market-symbol">€$</span><div><b>فارکس</b><small>FOREX · FX</small></div><span class="jv-market-state">منبع متصل نیست</span></div><div class="jv-market-bottom"><span>نمایش وضعیت</span><button class="jv-switch local-toggle" type="button" aria-label="تغییر وضعیت نمایشی فارکس">خاموش</button></div><div class="jv-market-foot">تا اتصال قیمت معتبر، سیگنال صادر نمی‌شود</div></article>
-    <article class="jv-market-card options"><div class="jv-market-top"><span class="jv-market-symbol">◈</span><div><b>پاکت آپشن</b><small>OPTIONS</small></div><span class="jv-market-state">غیرفعال</span></div><div class="jv-market-bottom"><span>نمایش وضعیت</span><button class="jv-switch local-toggle" type="button" aria-label="تغییر وضعیت نمایشی آپشن">خاموش</button></div><div class="jv-market-foot">اتصال سرویس در دسترس نیست</div></article>
+    <article class="jv-market-card futures"><div class="jv-market-top"><span class="jv-market-symbol">₿</span><div><b>فیوچرز توبیت</b><small>TOOBIT · USDT-M</small></div><span class="jv-market-state" id="jvFuturesState">پایش داده</span></div><div class="jv-market-bottom"><span>نمایش وضعیت</span><button class="jv-switch" type="button" aria-label="تغییر وضعیت نمایشی فیوچرز">روشن</button></div><div class="jv-market-foot">منبع داده عمومی · حالت Paper</div></article>
+    <article class="jv-market-card forex"><div class="jv-market-top"><span class="jv-market-symbol">€$</span><div><b>فارکس</b><small>FOREX · FX</small></div><span class="jv-market-state">منبع متصل نیست</span></div><div class="jv-market-bottom"><span>نمایش وضعیت</span><button class="jv-switch" type="button" aria-label="تغییر وضعیت نمایشی فارکس">خاموش</button></div><div class="jv-market-foot">تا اتصال قیمت معتبر، سیگنال صادر نمی‌شود</div></article>
+    <article class="jv-market-card options"><div class="jv-market-top"><span class="jv-market-symbol">◈</span><div><b>پاکت آپشن</b><small>OPTIONS</small></div><span class="jv-market-state">غیرفعال</span></div><div class="jv-market-bottom"><span>نمایش وضعیت</span><button class="jv-switch" type="button" aria-label="تغییر وضعیت نمایشی آپشن">خاموش</button></div><div class="jv-market-foot">اتصال سرویس در دسترس نیست</div></article>
    </div>
   </div>
   <div class="jv-section-head jv-strategy-head"><div><span class="jv-eyebrow">STRATEGY ENGINE</span><h3>استراتژی‌های فعال</h3><p>وضعیت واقعی فقط پس از ارزیابی موتور نمایش داده می‌شود.</p></div><button class="jv-outline" type="button" data-open-panel="strategies">مدیریت استراتژی‌ها <span>←</span></button></div>
@@ -352,4 +352,13 @@ button span, button .ico { color:#fff !important; -webkit-text-fill-color:#fff !
  }
  const observer=new MutationObserver(sync);['jvHeroStatus','jvHeroUpdated','jvHeroSignals','jvHeroScan'].forEach(id=>{const el=byId(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true});});sync();
 })();
-</script></body></html>
+</script><style id="javana-final-control-polish">
+.jv-switch{background:linear-gradient(135deg,#087d4b,#06452e)!important;border:1px solid #00e68a!important;color:#eafff5!important}
+.jv-switch[aria-pressed="false"]{background:#1a2235!important;border-color:#7585a5!important;color:#f4f7ff!important}
+.jv-outline,.jv-text-action{background:linear-gradient(130deg,#30230b,#121323)!important;border:1px solid #d4a943!important;color:#ffe39a!important}
+@media(max-width:600px){
+ .side .nav button{display:none!important}
+ .side .nav button:nth-child(1),.side .nav button:nth-child(3),.side .nav button:nth-child(8),.side .nav button:nth-child(10),.side .nav button:nth-child(14){display:grid!important;flex:1}
+ .side .nav button:nth-child(8){order:1}.side .nav button:nth-child(3){order:2}.side .nav button:nth-child(1){order:3}.side .nav button:nth-child(10){order:4}.side .nav button:nth-child(14){order:5}
+}
+</style></body></html>
