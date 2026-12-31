@@ -56,7 +56,16 @@ function App(){
    if(!supabase||!session?.user)return;
    const {data,error}=await supabase.from("users_settings").select("value").eq("user_id",session.user.id).eq("key","dashboard").maybeSingle();
    if(!error&&data?.value)setToggles({...defaults,...data.value});
-   const q=await supabase.from("strategies").select("id,name,enabled,timeframe").eq("user_id",session.user.id).order("sort_order");
+   let q=await supabase.from("strategies").select("id,slug,name,enabled,timeframe").eq("user_id",session.user.id).order("sort_order");
+   if(!q.error&&!q.data?.length){
+     const seed=[
+       {user_id:session.user.id,slug:"scalp",name:"اسکالپ یک دقیقه",enabled:true,timeframe:"1min",sort_order:1},
+       {user_id:session.user.id,slug:"pro",name:"تحلیل حرفه‌ای ده دقیقه",enabled:true,timeframe:"10min",sort_order:2},
+       {user_id:session.user.id,slug:"classic",name:"استراتژی کلاسیک Forex",enabled:true,timeframe:"15min",sort_order:3}
+     ];
+     const inserted=await supabase.from("strategies").insert(seed);
+     if(!inserted.error)q=await supabase.from("strategies").select("id,slug,name,enabled,timeframe").eq("user_id",session.user.id).order("sort_order");
+   }
    if(!q.error)setStrategies(q.data??[]);
  },[session]);
  useEffect(()=>{void loadHealth();void loadMarkets();void checkFreshness();const id=window.setInterval(()=>{void loadHealth();void checkFreshness()},30000);return()=>window.clearInterval(id)},[loadHealth,loadMarkets,checkFreshness]);
@@ -68,7 +77,13 @@ function App(){
    if(!supabase||!session?.user){notify(t("برای ذخیره تنظیمات ابتدا وارد حساب شوید و اتصال Supabase را تنظیم کنید.","Sign in and configure Supabase to save settings."));return;}
    setToggleBusy(true);const next={...toggles,[key]:value};
    const {error}=await supabase.from("users_settings").upsert({user_id:session.user.id,key:"dashboard",value:next,updated_at:new Date().toISOString()},{onConflict:"user_id,key"});
-   setToggleBusy(false);if(error){notify(error.message);return;}setToggles(next);notify(t("تنظیمات در دیتابیس ذخیره شد.","Settings saved to database."));
+   setToggleBusy(false);if(error){notify(error.message);return;}
+   if(["scalp","pro","classic"].includes(key)){
+     const strategyUpdate=await supabase.from("strategies").update({enabled:value,updated_at:new Date().toISOString()}).eq("user_id",session.user.id).eq("slug",key);
+     if(strategyUpdate.error){notify(strategyUpdate.error.message);return;}
+     setStrategies(v=>v.map(s=>s.id===key||s.name===key?{...s,enabled:value}:s));
+   }
+   setToggles(next);notify(t("تنظیمات در دیتابیس ذخیره شد.","Settings saved to database."));
  }
  async function saveStrategy(id:string,enabled:boolean){
    if(!supabase||!session?.user){notify(t("برای ذخیره استراتژی وارد حساب شوید.","Sign in to save strategy settings."));return;}
