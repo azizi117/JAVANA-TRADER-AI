@@ -62,21 +62,50 @@ def parse_mark(rows):
         except (TypeError,ValueError): continue
     return sorted(out,key=lambda x:x["time"])
 
+def normalize_index_symbol(index_symbol):
+    """Toobit contract metadata commonly returns the base index (e.g. BTC).
+    The index/spot kline endpoints require the full quote pair (e.g. BTCUSDT).
+    """
+    value=str(index_symbol or "").strip().upper()
+    if not value:
+        raise ValueError("contract is missing its underlying index symbol")
+    return value if value.endswith("USDT") else value+"USDT"
+
 def parse_spot(rows):
-    rows = rows.get("data",[]) if isinstance(rows,dict) else rows
+    if isinstance(rows,dict):
+        rows=rows.get("data",rows.get("result",[]))
     out=[]
     for x in rows or []:
-        try: out.append((int(x[0]),float(x[5])))
-        except (TypeError,ValueError,IndexError): continue
+        try:
+            if isinstance(x,dict):
+                stamp=x.get("time",x.get("t"))
+                volume=x.get("volume",x.get("v",0))
+            else:
+                stamp=x[0]
+                volume=x[5]
+            out.append((int(stamp),float(volume or 0)))
+        except (TypeError,ValueError,IndexError,KeyError):
+            continue
     return dict(out)
 
 def candles_for(symbol, index_symbol, tf, now_ms):
     duration=TIMEFRAMES[tf]
-    mark=parse_mark(get_json("/quote/v1/markPrice/klines",{"symbol":symbol,"interval":tf,"from":now_ms-duration*260,"to":now_ms,"limit":260}))
-    spot=parse_spot(get_json("/quote/v1/klines",{"symbol":index_symbol,"interval":tf,"startTime":now_ms-duration*260,"endTime":now_ms,"limit":260}))
+    start=now_ms-duration*260
+    mark=parse_mark(get_json("/quote/v1/markPrice/klines",{"symbol":symbol,"interval":tf,"from":start,"to":now_ms,"limit":260}))
+    underlying=normalize_index_symbol(index_symbol)
+    # Prefer the underlying spot pair for real traded volume. Some futures
+    # indices (commodities/equity indices) have no spot pair, so fall back to
+    # Toobit's dedicated index-price candles rather than failing the symbol.
+    try:
+        spot_rows=get_json("/quote/v1/klines",{"symbol":underlying,"interval":tf,"startTime":start,"endTime":now_ms,"limit":260})
+    except Exception:
+        spot_rows=get_json("/quote/v1/index/klines",{"symbol":underlying,"interval":tf,"from":start,"to":now_ms,"limit":260})
+    spot=parse_spot(spot_rows)
     for c in mark: c["volume"]=spot.get(c["time"],0.0)
     # Discard the currently-forming candle. All indicators use closed candles only.
     if mark and now_ms < mark[-1]["time"] + duration: mark=mark[:-1]
+    if len(mark)<60:
+        raise ValueError(f"insufficient mark-price candles for {symbol}/{tf}: {len(mark)}")
     return mark
 
 def build_levels(side, entry, atr_value):
