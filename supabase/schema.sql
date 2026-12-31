@@ -216,3 +216,22 @@ begin
     alter publication supabase_realtime add table public.signal_history;
   end if;
 end $$;
+
+-- Aggregate performance inside Postgres so the dashboard never estimates totals from a truncated page.
+create or replace function public.get_user_performance()
+returns table(closed_trades bigint, wins bigint, losses bigint, pnl_pct numeric)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select
+    count(*)::bigint,
+    count(*) filter (where result = 'WIN')::bigint,
+    count(*) filter (where result = 'LOSS')::bigint,
+    coalesce(sum(pnl_pct), 0)::numeric
+  from public.signal_history
+  where user_id = (select auth.uid())
+    and result in ('WIN','LOSS','BREAKEVEN')
+$$;
+grant execute on function public.get_user_performance() to authenticated;
