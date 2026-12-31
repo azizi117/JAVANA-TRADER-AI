@@ -91,6 +91,10 @@ body:has(#dashboard.active) .page-head{display:none}
  .jv-hero-card small{overflow-wrap:anywhere}
  .jv-market-card{min-height:145px}
 }
+</style><style id="javana-armored-robot">
+.jv-robot{width:clamp(125px,18vw,190px)!important;height:auto!important;aspect-ratio:13/15!important;display:grid!important;place-items:center!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;animation:jvFloat 3s ease-in-out infinite!important}
+.jv-robot-art{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 12px #168dffb0)}
+@media(max-width:700px){.jv-robot{width:clamp(104px,27vw,145px)!important}}
 </style></head>
 <body>
 <div class="app">
@@ -125,7 +129,44 @@ body:has(#dashboard.active) .page-head{display:none}
   </div>
   <div class="jv-robot-stage">
    <div class="jv-robot-orbit orbit-one"></div><div class="jv-robot-orbit orbit-two"></div>
-   <div class="jv-robot-crown">♛</div><div class="jv-robot">🤖</div><div class="jv-robot-beam"></div>
+   <div class="jv-robot-crown">♛</div><div class="jv-robot" role="img" aria-label="Armored JAVANA AI trading robot">
+<svg class="jv-robot-art" viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <linearGradient id="jvArmor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2fbff"/><stop offset=".2" stop-color="#7799c4"/><stop offset=".48" stop-color="#182c50"/><stop offset=".72" stop-color="#a9c8ef"/><stop offset="1" stop-color="#101b35"/></linearGradient>
+ <linearGradient id="jvDark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#263f68"/><stop offset="1" stop-color="#050c1c"/></linearGradient>
+ <linearGradient id="jvVisor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08172d"/><stop offset=".5" stop-color="#020712"/><stop offset="1" stop-color="#123a69"/></linearGradient>
+ <linearGradient id="jvGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a0"/><stop offset=".5" stop-color="#e3a92e"/><stop offset="1" stop-color="#754313"/></linearGradient>
+ <filter id="jvGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<!-- shoulder armor and chest -->
+<path d="M48 286Q45 242 72 221L99 205H161L188 221Q215 242 212 286Z" fill="url(#jvArmor)" stroke="#65caff" stroke-width="3"/>
+<path d="M78 286L91 229L130 214L169 229L182 286Z" fill="url(#jvDark)" stroke="#9cc9f4" stroke-width="2"/>
+<path d="M108 246L130 234L152 246L145 272H115Z" fill="#102b4c" stroke="#32caff" stroke-width="2"/>
+<path d="M119 250L130 244L141 250L137 263H123Z" fill="#00caff" filter="url(#jvGlow)"/>
+<path d="M48 239L25 253L18 286H64L77 258Z" fill="url(#jvArmor)" stroke="#73caff" stroke-width="3"/>
+<path d="M212 239L235 253L242 286H196L183 258Z" fill="url(#jvArmor)" stroke="#73caff" stroke-width="3"/>
+<!-- neck -->
+<path d="M106 192H154L161 226L130 244L99 226Z" fill="url(#jvDark)" stroke="#88b8e9" stroke-width="3"/>
+<!-- helmet silhouette -->
+<path d="M57 105Q57 43 130 34Q203 43 203 105L196 166Q188 205 130 216Q72 205 64 166Z" fill="url(#jvArmor)" stroke="#b9dcff" stroke-width="4"/>
+<path d="M69 111Q71 59 130 53Q189 59 191 111L185 159Q177 190 130 199Q83 190 75 159Z" fill="url(#jvDark)" stroke="#4f8cc8" stroke-width="3"/>
+<!-- faceplate -->
+<path d="M78 111Q82 83 130 81Q178 83 182 111L176 151Q169 177 130 183Q91 177 84 151Z" fill="url(#jvVisor)" stroke="#75d7ff" stroke-width="3"/>
+<path d="M91 124Q103 111 116 124" fill="none" stroke="#20d8ff" stroke-width="7" stroke-linecap="round" filter="url(#jvGlow)"/>
+<path d="M144 124Q157 111 169 124" fill="none" stroke="#20d8ff" stroke-width="7" stroke-linecap="round" filter="url(#jvGlow)"/>
+<path d="M112 155Q130 163 148 155" fill="none" stroke="#8eeaff" stroke-width="3" stroke-linecap="round"/>
+<!-- side ear modules -->
+<path d="M58 112L43 124L46 158L65 170L73 151L69 119Z" fill="url(#jvArmor)" stroke="#4bbcff" stroke-width="3"/>
+<path d="M202 112L217 124L214 158L195 170L187 151L191 119Z" fill="url(#jvArmor)" stroke="#4bbcff" stroke-width="3"/>
+<circle cx="55" cy="143" r="7" fill="#00d8ff" filter="url(#jvGlow)"/><circle cx="205" cy="143" r="7" fill="#00d8ff" filter="url(#jvGlow)"/>
+<!-- crown crest -->
+<path d="M99 43L91 17L111 29L130 7L149 29L169 17L161 43Z" fill="url(#jvGold)" stroke="#ffe89a" stroke-width="3"/>
+<path d="M99 43H161L156 52H104Z" fill="#b67b1e" stroke="#ffe89a" stroke-width="2"/>
+<circle cx="130" cy="20" r="4" fill="#fff6c9"/>
+<!-- small panel details -->
+<path d="M83 206L102 198L112 211L94 222Z M177 206L158 198L148 211L166 222Z" fill="#142b4a" stroke="#67caff" stroke-width="2"/>
+<path d="M105 282H155" stroke="#e2b64d" stroke-width="3" stroke-linecap="round"/>
+</svg></div><div class="jv-robot-beam"></div>
    <div class="jv-holo-panel"><b>AI MARKET SCANNER</b><span id="jvHeroScan">در انتظار داده بازار</span><i class="jv-wave"></i></div>
    <span class="jv-analysis-tag">◉ در حال پایش و تحلیل</span>
   </div>
