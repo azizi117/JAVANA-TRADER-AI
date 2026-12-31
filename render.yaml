@@ -24,6 +24,10 @@ services:
     envVars:
       - key: VITE_API_BASE_URL
         value: https://javana-api.onrender.com/api
+      - key: VITE_SUPABASE_URL
+        value: https://vvlmuzrfzybggykxzupm.supabase.co
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_hlUrWTwnGFCXLRGuO32zLw_EveiQmPF
 databases:
   - name: javana-postgres
     databaseName: javana
