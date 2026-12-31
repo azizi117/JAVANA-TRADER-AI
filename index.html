@@ -43,7 +43,39 @@ body{background:radial-gradient(ellipse at 82% -12%,#174b91 0,transparent 38%),l
 }
 
 </style>
-<style id="javana-intelligent-panels">#scanner .feed-row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}#scanner .feed-row b{color:var(--gold2)}#scanner .feed-row span{overflow-wrap:anywhere}@media(max-width:700px){.nav{overflow-x:auto;justify-content:flex-start}.nav button{flex:0 0 70px}.side{overflow:hidden}.main{padding-bottom:110px}}</style></head>
+<style id="javana-intelligent-panels">#scanner .feed-row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}#scanner .feed-row b{color:var(--gold2)}#scanner .feed-row span{overflow-wrap:anywhere}@media(max-width:700px){.nav{overflow-x:auto;justify-content:flex-start}.nav button{flex:0 0 70px}.side{overflow:hidden}.main{padding-bottom:110px}}</style><style id="javana-live-dashboard">
+:root{--neon:#13c9ff;--violet:#8b42ff;--emerald:#00e58a}
+body{background:radial-gradient(ellipse at 50% -18%,#123e78 0,transparent 42%),radial-gradient(ellipse at 92% 28%,#28105a 0,transparent 32%),linear-gradient(155deg,#030712,#07142c 55%,#08051b)!important}
+.card{background:linear-gradient(145deg,rgba(11,22,52,.96),rgba(5,10,28,.98));border-color:rgba(39,146,255,.38);box-shadow:inset 0 0 24px rgba(0,128,255,.07),0 8px 26px rgba(0,0,0,.2)}
+.brand .logo{border-color:#00bfff;background:linear-gradient(145deg,#123c77,#120b31);box-shadow:0 0 18px #087bff66;color:#fff}
+.nav button:hover,.nav button.active{background:linear-gradient(90deg,#101d4a,#201044);border-color:#247dff;color:#9feaff}
+.status{border-color:#087bff;color:#6af2b2}.dot{background:#00e58a;box-shadow:0 0 10px #00e58a;animation:liveBlink 1.3s infinite}
+.jv-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(145px,1fr) minmax(190px,1.25fr) minmax(145px,1fr);align-items:center;gap:12px;min-height:265px;margin:0 0 17px;padding:20px;border:1px solid #176cff;border-radius:25px;background:radial-gradient(ellipse at 50% 90%,#064b9d88,transparent 48%),linear-gradient(135deg,#050b22,#0a1231 55%,#16072d);box-shadow:0 0 25px #005dff55,inset 0 0 32px #0c70ff22}
+.jv-hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.22;background:repeating-linear-gradient(0deg,transparent 0 34px,#168bff 35px),repeating-linear-gradient(90deg,transparent 0 48px,#168bff 49px);mask-image:linear-gradient(transparent,#000)}
+.jv-brand{position:absolute;top:15px;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:2}
+.jv-brand b{display:block;font-size:clamp(18px,3vw,29px);letter-spacing:2px;color:#f8fbff;text-shadow:0 0 15px #169cff}
+.jv-brand span{font-size:10px;letter-spacing:2px;color:#f4c95f}
+.jv-live{display:inline-flex;align-items:center;gap:8px;border:1px solid #087bff;border-radius:30px;padding:8px 12px;background:#07142be8;color:#a9efff;font-size:10px}
+.jv-live i{width:8px;height:8px;border-radius:50%;background:#00e58a;box-shadow:0 0 12px #00e58a;animation:liveBlink 1s infinite}
+.jv-side{display:grid;gap:10px;align-content:center;margin-top:26px}
+.jv-mini{border:1px solid #327dff;border-radius:17px;padding:14px;background:linear-gradient(145deg,#0a1740dd,#100b2bdd);box-shadow:inset 0 0 18px #146dff1c}
+.jv-mini small{display:block;color:#a7b7d9;font-size:10px;margin-bottom:8px}
+.jv-mini strong{display:block;color:#00ef91;font-size:clamp(17px,2vw,25px)}
+.jv-mini em{display:block;font-style:normal;color:#8d9cbd;font-size:9px;margin-top:7px}
+.jv-core{position:relative;display:grid;place-items:center;min-height:205px;margin-top:25px}
+.jv-orbit{position:absolute;width:185px;height:185px;border:1px solid #09baff88;border-radius:50%;box-shadow:0 0 20px #087bff55,inset 0 0 25px #087bff33;animation:orbitSpin 13s linear infinite}
+.jv-orbit:before,.jv-orbit:after{content:"";position:absolute;border:1px solid #9b48ff88;border-radius:50%;inset:17px;transform:rotateX(65deg)}
+.jv-orbit:after{inset:34px;border-color:#00e5ff99;transform:rotateY(65deg)}
+.jv-bot{position:relative;z-index:1;display:grid;place-items:center;width:116px;height:132px;border:1px solid #5bceff;border-radius:48% 48% 35% 35%;background:linear-gradient(145deg,#dceeff 0,#537eb5 23%,#101d45 55%,#030a1c 100%);box-shadow:0 0 28px #078cff99,inset 0 0 18px #fff8;color:#00eaff;font-size:58px;text-shadow:0 0 14px #00cfff;animation:botFloat 3s ease-in-out infinite}
+.jv-crown{position:absolute;top:-18px;z-index:2;color:#ffd46b;font-size:29px;text-shadow:0 0 14px #ffb700}
+.jv-beam{position:absolute;bottom:0;width:150px;height:18px;border-radius:50%;background:#00bfff;filter:blur(13px);opacity:.8}
+.jv-holo{position:absolute;right:-7px;top:42%;transform:translateY(-50%);padding:8px 10px;border:1px solid #04d5ff;border-radius:10px;background:#052a52d9;color:#8ceeff;font-size:9px;box-shadow:0 0 18px #00bfff88;animation:holoPulse 2s infinite}
+.jv-holo:after{content:"";display:block;width:74px;height:23px;margin-top:5px;background:linear-gradient(135deg,transparent 43%,#00efff 44% 47%,transparent 48%),linear-gradient(0deg,transparent 47%,#00aaff 48% 51%,transparent 52%);background-size:20px 20px}
+.jv-scanline{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#00eaff,transparent);box-shadow:0 0 14px #00dfff;animation:scanMove 4s linear infinite}
+@keyframes liveBlink{50%{opacity:.35}}@keyframes orbitSpin{to{transform:rotate(360deg)}}@keyframes botFloat{50%{transform:translateY(-7px)}}@keyframes holoPulse{50%{box-shadow:0 0 28px #00bfff;opacity:.7}}@keyframes scanMove{to{transform:translateY(260px)}} 
+@media(max-width:700px){.jv-hero{grid-template-columns:1fr 1fr;gap:8px;padding:13px;min-height:255px}.jv-brand{top:12px}.jv-core{grid-column:1/-1;grid-row:2;min-height:145px;margin:25px 0 0}.jv-orbit{width:135px;height:135px}.jv-bot{width:88px;height:98px;font-size:43px}.jv-side{margin-top:36px}.jv-side.left{grid-column:1;grid-row:1}.jv-side.right{grid-column:2;grid-row:1}.jv-mini{padding:9px}.jv-mini strong{font-size:16px}.jv-holo{right:auto;left:-8px;top:50%}.jv-brand b{font-size:18px}.jv-live{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.jv-orbit,.jv-bot,.jv-holo,.jv-scanline,.dot{animation:none}}
+</style></head>
 <body>
 <div class="app">
 <aside class="side">
@@ -69,6 +101,19 @@ body{background:radial-gradient(ellipse at 82% -12%,#174b91 0,transparent 38%),l
 </aside>
 <main class="main">
  <div class="topbar"><div class="crumb">JAVANA / <b id="crumb">داشبورد اصلی</b></div><div class="top-actions"><span class="status"><i class="dot"></i><span data-fa="داده بازار متصل نیست" data-en="Market data offline">داده بازار متصل نیست</span></span><button class="lang" id="langBtn">EN / فارسی</button></div></div>
+ <section class="jv-hero" id="javanaLiveHero" aria-label="JAVANA live market analysis">
+  <div class="jv-scanline"></div>
+  <div class="jv-brand"><b>♛ JAVANA</b><span>TRADER AI · SMART MARKET INTELLIGENCE</span></div>
+  <div class="jv-side left">
+   <div class="jv-mini"><small>وضعیت کلی ربات</small><strong id="jvHeroStatus">در انتظار داده</strong><em id="jvHeroUpdated">آخرین بروزرسانی: —</em></div>
+   <div class="jv-mini"><small>موتور تحلیل بازار</small><strong style="color:#39caff">◉ پایش بازار</strong><em>بررسی داده‌های معتبر و فیلترها</em></div>
+  </div>
+  <div class="jv-core"><div class="jv-orbit"></div><div class="jv-crown">♛</div><div class="jv-bot" aria-hidden="true">🤖</div><div class="jv-beam"></div><div class="jv-holo" id="jvHeroScan">MARKET SCANNER<br>در انتظار داده بازار</div></div>
+  <div class="jv-side right">
+   <div class="jv-mini"><small>سیگنال‌های ثبت‌شده امروز</small><strong id="jvHeroSignals">—</strong><em>فقط داده‌های ثبت‌شده</em></div>
+   <div class="jv-mini"><small>وضعیت اجرای تحلیل</small><strong style="color:#ffd36c" id="jvHeroMode">آماده پایش</strong><em>حالت آزمایشی · Paper Only</em></div>
+  </div>
+ </section>
  <div class="page-head"><div><div class="eyebrow">ULTIMATE PRO • AI SIGNAL SYSTEM</div><h2 id="pageTitle">داشبورد اصلی</h2><p id="pageDesc">نمای کلی بازارهای کریپتو و فارکس، وضعیت سیستم و آخرین رویدادها.</p></div><div class="market-switch"><button class="active" data-market="crypto">CRYPTO</button><button data-market="forex">FOREX</button></div></div>
  <section class="panel active" id="dashboard">
   <div class="grid stats">
@@ -210,6 +255,15 @@ button span, button .ico { color:#fff !important; -webkit-text-fill-color:#fff !
    });
  }
  function updatePanels(){
+   const heroStatus=$('#jvHeroStatus'),heroUpdated=$('#jvHeroUpdated'),heroSignals=$('#jvHeroSignals'),heroMode=$('#jvHeroMode'),heroScan=$('#jvHeroScan'),hero=$('#javanaLiveHero');
+   const connected=analysis?.status==='OK';
+   if(heroStatus)heroStatus.textContent=connected?'آنلاین':'در انتظار داده';
+   if(heroUpdated)heroUpdated.textContent='آخرین بروزرسانی: '+when(analysis?.updated_at);
+   if(heroSignals)heroSignals.textContent=String(history.length);
+   if(heroMode)heroMode.textContent=connected?'در حال تحلیل':'آماده پایش';
+   if(heroScan)heroScan.innerHTML=connected?'MARKET SCANNER<br>داده دریافت شد · پایش فعال':'MARKET SCANNER<br>در انتظار داده بازار';
+   if(hero)hero.dataset.state=connected?'connected':'waiting';
+
    const stats=document.querySelectorAll('#dashboard .stats .stat-value');
    if(stats[0])stats[0].textContent=analysis?.markets?.[0]?fmt(analysis.markets[0].price):'—';
    if(stats[1])stats[1].textContent=analysis?.status==='OK'?'متصل':'نامشخص';
