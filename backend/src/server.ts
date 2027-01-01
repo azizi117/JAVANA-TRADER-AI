@@ -16,13 +16,44 @@ const timeframes = ["1min", "5min", "15min", "30min", "1h", "4h", "1day"] as con
 
 app.use(helmet());
 app.use(cors({ origin: (process.env.CORS_ORIGIN ?? "http://localhost:5173").split(",") }));
-app.use(express.json({ limit: "32kb" }));
+app.use(express.json({ limit: "32kb", strict: true }));
+app.use("/api", (_q, r, next) => {
+  r.setHeader("Cache-Control", "no-store");
+  next();
+});
+
+// Bounded per-IP API limiter. It protects public read-only market endpoints and
+// the database-backed analysis route from accidental or automated request floods.
+const requestBuckets = new Map<string, { count: number; resetAt: number }>();
+app.use((q, r, next) => {
+  const now = Date.now();
+  const key = q.ip || q.socket.remoteAddress || "unknown";
+  let bucket = requestBuckets.get(key);
+  if (!bucket || bucket.resetAt <= now) {
+    bucket = { count: 0, resetAt: now + 60_000 };
+    requestBuckets.set(key, bucket);
+  }
+  bucket.count += 1;
+  if (bucket.count > 240) {
+    r.setHeader("Retry-After", String(Math.max(1, Math.ceil((bucket.resetAt - now) / 1000))));
+    return r.status(429).json({ error: "تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره امتحان کنید.", code: "RATE_LIMITED" });
+  }
+  if (requestBuckets.size > 5000) {
+    for (const [ip, item] of requestBuckets) if (item.resetAt <= now) requestBuckets.delete(ip);
+    while (requestBuckets.size > 5000) requestBuckets.delete(requestBuckets.keys().next().value!);
+  }
+  next();
+});
 
 const accessAttempts = new Map<string, { count: number; resetAt: number }>();
 app.post("/api/access/login", (q, r) => {
   const ip = q.ip || q.socket.remoteAddress || "unknown";
   const now = Date.now();
   const current = accessAttempts.get(ip);
+  if (accessAttempts.size > 5000) {
+    for (const [address, item] of accessAttempts) if (item.resetAt <= now) accessAttempts.delete(address);
+    while (accessAttempts.size > 5000) accessAttempts.delete(accessAttempts.keys().next().value!);
+  }
   if (current && current.resetAt > now && current.count >= 10) {
     return r.status(429).json({ error: "تعداد تلاش زیاد است؛ چند دقیقه دیگر امتحان کنید." });
   }
@@ -92,11 +123,16 @@ app.get("/api/analysis/:symbol", async (q, r, n) => {
   } catch (e) { n(e); }
 });
 
-app.use((e: unknown, _q: express.Request, r: express.Response, _n: express.NextFunction) =>
-  r.status(e instanceof z.ZodError ? 400 : e instanceof BinanceMarketDataError ? 502 : 500).json({
-    error: e instanceof Error ? e.message : "Unexpected server error",
-    code: e instanceof BinanceMarketDataError ? e.code : "REQUEST_FAILED"
-  })
-);
+app.use((e: unknown, _q: express.Request, r: express.Response, _n: express.NextFunction) => {
+  const status = e instanceof z.ZodError ? 400 : e instanceof BinanceMarketDataError ? 502 : 500;
+  const code = e instanceof BinanceMarketDataError ? e.code : e instanceof z.ZodError ? "INVALID_REQUEST" : "REQUEST_FAILED";
+  if (status >= 500) console.error("JAVANA API request failed:", code);
+  return r.status(status).json({
+    error: status === 400 ? "پارامترهای درخواست معتبر نیستند." :
+      status === 502 ? "دریافت اطلاعات بازار موقتاً ناموفق بود." :
+      "خطای داخلی سرور؛ جزئیات فنی ثبت شد.",
+    code
+  });
+});
 
 app.listen(port, "0.0.0.0", () => console.log("JAVANA API listening on " + port + " — Binance USDⓈ-M Futures / PAPER_ONLY"));
