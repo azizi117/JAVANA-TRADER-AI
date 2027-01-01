@@ -124,8 +124,9 @@ app.get("/api/analysis/:symbol", async (q, r, n) => {
 });
 
 app.use((e: unknown, _q: express.Request, r: express.Response, _n: express.NextFunction) => {
-  const status = e instanceof z.ZodError ? 400 : e instanceof BinanceMarketDataError ? 502 : 500;
-  const code = e instanceof BinanceMarketDataError ? e.code : e instanceof z.ZodError ? "INVALID_REQUEST" : "REQUEST_FAILED";
+  const malformedJson = e instanceof SyntaxError && "status" in e && (e as SyntaxError & { status?: number }).status === 400;
+  const status = e instanceof z.ZodError || malformedJson ? 400 : e instanceof BinanceMarketDataError ? 502 : 500;
+  const code = e instanceof BinanceMarketDataError ? e.code : malformedJson ? "INVALID_JSON" : e instanceof z.ZodError ? "INVALID_REQUEST" : "REQUEST_FAILED";
   if (status >= 500) console.error("JAVANA API request failed:", code);
   return r.status(status).json({
     error: status === 400 ? "پارامترهای درخواست معتبر نیستند." :
