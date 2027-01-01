@@ -4,13 +4,13 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { z } from "zod";
-import { ToobitFuturesClient, ToobitMarketDataError } from "./market-data/toobitFutures.js";
+import { BinanceFuturesClient, BinanceMarketDataError } from "./market-data/binanceFutures.js";
 import { analyzeMarket } from "../../engine/confirmation/engine.js";
 import { persistAnalysis } from "./database/persistence.js";
 import { pool } from "./database/pool.js";
 
 const app = express();
-const market = new ToobitFuturesClient();
+const market = new BinanceFuturesClient();
 const port = Number(process.env.PORT ?? 10000);
 const timeframes = ["1min", "5min", "15min", "30min", "1h", "4h", "1day"] as const;
 
@@ -49,7 +49,7 @@ app.get("/api/health", async (_q, r) => {
     ok: healthy,
     service: "JAVANA TRADING INTELLIGENT",
     mode: "PAPER_ONLY",
-    marketDataProvider: "TOOBIT_USDT_M_FUTURES",
+    marketDataProvider: "BINANCE_USDT_M_FUTURES",
     marketDataPublicApi: true,
     database,
     time: new Date().toISOString()
@@ -57,29 +57,29 @@ app.get("/api/health", async (_q, r) => {
 });
 
 app.get("/api/markets", async (_q, r, n) => {
-  try { r.json({ source: "Toobit USDT-M Futures", markets: await market.markets() }); }
+  try { r.json({ source: "Binance USDⓈ-M Futures", markets: await market.markets() }); }
   catch (e) { n(e); }
 });
 
 app.get("/api/markets/search", async (q, r, n) => {
   try {
     const query = z.string().max(30).default("").parse(q.query.q);
-    r.json({ source: "Toobit USDT-M Futures", markets: await market.markets(query) });
+    r.json({ source: "Binance USDⓈ-M Futures", markets: await market.markets(query) });
   } catch (e) { n(e); }
 });
 
 app.get("/api/markets/:symbol/candles", async (q, r, n) => {
   try {
-    const symbol = z.string().min(8).max(40).parse(q.params.symbol);
+    const symbol = z.string().min(5).max(40).parse(q.params.symbol);
     const tf = z.enum(timeframes).default("5min").parse(q.query.interval);
     const candles = await market.candles(symbol, tf);
-    r.json({ symbol, timeframe: tf, source: "Toobit USDT-M Futures", candles });
+    r.json({ symbol, timeframe: tf, source: "Binance USDⓈ-M Futures", candles });
   } catch (e) { n(e); }
 });
 
 app.get("/api/analysis/:symbol", async (q, r, n) => {
   try {
-    const symbol = z.string().min(8).max(40).parse(q.params.symbol);
+    const symbol = z.string().min(5).max(40).parse(q.params.symbol);
     const tf = z.enum(timeframes).default("5min").parse(q.query.timeframe);
     const candles = await market.candles(symbol, tf);
     // Keep approval blocked until a real, validated economic-news provider is connected.
@@ -88,15 +88,15 @@ app.get("/api/analysis/:symbol", async (q, r, n) => {
       ...(process.env.MARKET_MAX_AGE_SECONDS ? { maxAgeSeconds: Number(process.env.MARKET_MAX_AGE_SECONDS) } : {})
     });
     await persistAnalysis(analysis, candles);
-    r.json({ ...analysis, marketDataSource: "Toobit USDT-M Futures", executionMode: "PAPER_ONLY" });
+    r.json({ ...analysis, marketDataSource: "Binance USDⓈ-M Futures", executionMode: "PAPER_ONLY" });
   } catch (e) { n(e); }
 });
 
 app.use((e: unknown, _q: express.Request, r: express.Response, _n: express.NextFunction) =>
-  r.status(e instanceof z.ZodError ? 400 : e instanceof ToobitMarketDataError ? 502 : 500).json({
+  r.status(e instanceof z.ZodError ? 400 : e instanceof BinanceMarketDataError ? 502 : 500).json({
     error: e instanceof Error ? e.message : "Unexpected server error",
-    code: e instanceof ToobitMarketDataError ? e.code : "REQUEST_FAILED"
+    code: e instanceof BinanceMarketDataError ? e.code : "REQUEST_FAILED"
   })
 );
 
-app.listen(port, "0.0.0.0", () => console.log("JAVANA API listening on " + port + " — Toobit USDT-M Futures / PAPER_ONLY"));
+app.listen(port, "0.0.0.0", () => console.log("JAVANA API listening on " + port + " — Binance USDⓈ-M Futures / PAPER_ONLY"));

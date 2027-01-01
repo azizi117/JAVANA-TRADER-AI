@@ -12,8 +12,8 @@ services:
         fromDatabase:
           name: javana-postgres
           property: connectionString
-      - key: TOOBIT_API_BASE_URL
-        value: https://api.toobit.com
+      - key: BINANCE_API_BASE_URL
+        value: https://fapi.binance.com
       - key: CORS_ORIGIN
         value: https://azizi117.github.io,https://javana-web.onrender.com
   - type: web

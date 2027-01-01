@@ -8,7 +8,7 @@ JAVANA is a responsive market-analysis and **paper-signal** dashboard. The mobil
 
 - React 18 + TypeScript + Vite frontend
 - Node.js + Express backend
-- Toobit USDT-M public market data
+- Binance USDⓈ-M Futures public market data
 - Supabase Auth, Postgres, RLS and Realtime
 - Existing PostgreSQL persistence for the market-analysis service
 
@@ -20,7 +20,7 @@ Requirements: Node.js 20+, npm 10+.
    - `VITE_API_BASE_URL`
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_PUBLISHABLE_KEY`
-2. Copy root `.env.example` to `.env` and configure the backend `DATABASE_URL`, Toobit endpoint and CORS origin.
+2. Copy root `.env.example` to `.env` and configure the backend `DATABASE_URL`, Binance endpoint and CORS origin.
 3. Install dependencies: `npm install`.
 4. Start API: `npm run dev`.
 5. Start frontend: `npm run dev:web`.
@@ -53,7 +53,7 @@ The workflow `.github/workflows/javana-pages.yml` builds `frontend/dist` and dep
 
 ## Dashboard behavior
 
-- Market status is determined by a real Toobit one-minute candle request and its timestamp, not by a decorative online label.
+- Market status is determined by a real Binance one-minute candle request and its timestamp, not by a decorative online label.
 - API health and market freshness are separate states.
 - Signal cards and performance figures are sourced from the signed-in user's Supabase records only.
 - The market switches and strategy switches persist to the signed-in user's database row.
@@ -62,7 +62,7 @@ The workflow `.github/workflows/javana-pages.yml` builds `frontend/dist` and dep
 
 ## Known implementation boundaries
 
-- Options and retail Forex providers are not connected in this Toobit-focused deployment. Their controls are stored as preferences only; they do not start an external feed.
+- Options and retail Forex providers are not connected in this Binance-futures deployment. Their controls are stored as preferences only; they do not start an external feed.
 - The current backend analysis route deliberately blocks signal approval while the real economic-news provider is unavailable.
 - The dashboard does not yet provide a fully featured billing/subscription workflow, user administration UI, or server-side signal outcome resolver. Those must be implemented before treating the product as a complete commercial trading platform.
 - Validate every strategy in forward paper trading. No result is guaranteed; do not use these outputs as instructions to trade real money.
